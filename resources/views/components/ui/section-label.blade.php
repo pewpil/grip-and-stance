@@ -7,6 +7,7 @@
 
 @php
     $sizes = [
+        'micro' => 'text-[9px] tracking-[0.04em]',
         'xs' => 'text-[8px] tracking-[0.1em]',
         'sm' => 'text-[10px] tracking-[0.04em]',
         'base' => 'text-[12px] tracking-[0.1em]',

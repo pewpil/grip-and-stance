@@ -12,6 +12,7 @@
         'md' => 'h-11 px-7 text-[11px] tracking-[0.1em]',
         'feature' => 'h-14 w-[240px] px-6 text-[10px] tracking-[0.04em]',
         'feature-sm' => 'h-12 w-[200px] px-5 text-[10px] tracking-[0.04em]',
+        'feature-mobile' => 'h-12 w-[200px] px-5 text-[11px] tracking-[0.02em]',
         'lg' => 'h-[88px] w-full max-w-[380px] px-10 text-[13px] tracking-[0.02em]',
     ];
 
