@@ -1,8 +1,48 @@
+import { For } from "solid-js";
+import { CategoryTile } from "../../components/landing/CategoryTile";
+import { EditorialBand } from "../../components/landing/EditorialBand";
+import { Footer } from "../../components/landing/Footer";
+import { Header } from "../../components/landing/Header";
+import { Hero } from "../../components/landing/Hero";
+import { Newsletter } from "../../components/landing/Newsletter";
+import { ProductCard } from "../../components/landing/ProductCard";
+import { SectionHeader } from "../../components/landing/SectionHeader";
+import { categories, products } from "../../data/landing";
+import style from "../../styles/pages/(gui)/index.module.css";
+
 export default function Home() {
   return (
-    <main>
-      <h1>Grip &amp; Stance</h1>
-      <p>Solid 2 start-mode platform scaffold is ready.</p>
-    </main>
+    <div id={style.page}>
+      <a id={style.skipLink} href={`#${style.main}`} target="_self">
+        Skip to content
+      </a>
+      <Header />
+      <main id={style.main} tabindex="-1">
+        <Hero />
+        <section id={style.categories}>
+          <SectionHeader eyebrow="02 / Categories" title="Shop by sport" />
+          <div id={style.categoryGrid}>
+            <For each={categories}>
+              {(category) => <CategoryTile category={category} />}
+            </For>
+          </div>
+        </section>
+        <section id={style.featured}>
+          <SectionHeader
+            eyebrow="03 / New arrivals"
+            title="New this week"
+            action={{ label: "View all", href: "/shop" }}
+          />
+          <div id={style.productGrid}>
+            <For each={products}>
+              {(product) => <ProductCard product={product} />}
+            </For>
+          </div>
+        </section>
+        <EditorialBand />
+        <Newsletter />
+      </main>
+      <Footer />
+    </div>
   );
 }

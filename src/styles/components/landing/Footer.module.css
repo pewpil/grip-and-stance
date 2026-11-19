@@ -1,0 +1,227 @@
+footer#footer {
+  background: var(--surface-fixed-dark);
+  color: var(--text-on-fixed-dark);
+
+  & a:focus-visible,
+  & summary:focus-visible {
+    outline-color: var(--focus-on-fixed-dark);
+  }
+}
+
+div#footerInner {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--spacing-32) var(--spacing-24) 0;
+}
+
+div#footerTop {
+  display: grid;
+  gap: var(--spacing-32);
+}
+
+div#footerBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+p#footerDescription {
+  max-width: 22rem;
+  margin-top: var(--spacing-16);
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  color: var(--text-on-fixed-dark-secondary);
+}
+
+ul#footerSocial {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-24);
+  margin-top: var(--spacing-8);
+}
+
+ul#footerSocial > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+div#footerColumns {
+  display: grid;
+  gap: 0;
+}
+
+div#footerColumns > details {
+  border-top: var(--border-width-hairline) solid var(--border-on-fixed-dark);
+}
+
+div#footerColumns > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  min-height: 44px;
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  color: var(--text-on-fixed-dark-secondary);
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-right: var(--border-width-control) solid currentColor;
+    border-bottom: var(--border-width-control) solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 150ms ease;
+  }
+}
+
+div#footerColumns > details[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+div#footerColumns > details > ul {
+  padding-bottom: var(--spacing-8);
+}
+
+div#footerColumns > details > ul > li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  overflow-wrap: anywhere;
+}
+
+div#footerColumns > details > ul > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+ul#footerContact > li > span {
+  color: var(--text-on-fixed-dark);
+}
+
+div#footerLegal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-24);
+  margin-top: var(--spacing-24);
+  padding-block: var(--spacing-16);
+  border-top: var(--border-width-hairline) solid var(--border-on-fixed-dark);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  color: var(--text-on-fixed-dark-secondary);
+}
+
+p#footerNote {
+  display: none;
+}
+
+ul#footerLegalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-24);
+}
+
+ul#footerLegalLinks > li > a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-family: var(--font-ui-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  color: var(--text-on-fixed-dark);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (min-width: 64em) {
+  div#footerInner {
+    padding: var(--spacing-40) var(--spacing-40) 0;
+  }
+
+  div#footerTop {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--spacing-64);
+  }
+
+  div#footerColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-24);
+  }
+
+  div#footerColumns > details {
+    border-top: 0;
+  }
+
+  div#footerColumns > details > summary {
+    cursor: default;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  div#footerColumns > details > ul {
+    padding-bottom: 0;
+  }
+
+  div#footerLegal {
+    margin-top: var(--spacing-32);
+    padding-block: var(--spacing-16);
+  }
+
+  p#footerNote {
+    display: block;
+  }
+}
+
+@media (min-width: 80em) {
+  div#footerTop {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  }
+
+  div#footerColumns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div#footerColumns > details > summary::after {
+    transition-duration: 0.01ms;
+  }
+}

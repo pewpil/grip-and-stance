@@ -1,1 +1,83 @@
-/* Global stylesheet. Component styling lives in CSS Modules under src/styles/. */
+@import "./styles/tokens.rem.css";
+@import "./styles/font-stacks.css";
+@import "./styles/elevation.css";
+
+/* Global reset. Component and page styling lives in CSS Modules under src/styles/. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol {
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui-stack);
+  font-size: var(--text-16);
+  line-height: var(--leading-16);
+  -webkit-font-smoothing: antialiased;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--border-width-control) solid var(--focus);
+  outline-offset: var(--border-width-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  a:active,
+  button:active {
+    transform: none !important;
+  }
+}

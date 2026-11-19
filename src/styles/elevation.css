@@ -1,0 +1,15 @@
+/* Grip & Stance — elevation.
+ * Declared once. Mirrors the FigCraft effect styles `elevation/card` and
+ * `elevation/overlay`; there are no shadow variables in FigCraft because the
+ * exporter cannot emit a multi-layer shadow. Change the effect style on the
+ * canvas, then update this file and re-publish.
+ *
+ * Dark mode does not use shadows: depth comes from surface steps
+ * (bg -> surface -> surface-raised), so these are light-mode values only.
+ */
+
+:root {
+  --elevation-none: none;
+  --elevation-card: 0 4px 8px rgba(11, 11, 12, 0.12), 0 0 24px 4px rgba(11, 11, 12, 0.05);
+  --elevation-overlay: 0 8px 24px rgba(11, 11, 12, 0.16), 0 2px 6px rgba(11, 11, 12, 0.06);
+}

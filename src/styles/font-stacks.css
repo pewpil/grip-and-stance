@@ -1,0 +1,20 @@
+/* Grip & Stance — full font stacks.
+ *
+ * The exported --font-* variables carry one family name only (the FigCraft
+ * exporter quotes string variables), so the fallback chains live here. These
+ * three stacks are the same strings published in references/tokens.md §3 —
+ * change both together.
+ *
+ * Import order (see SKILL.md §Consuming the tokens):
+ *   tokens.rem.css -> font-stacks.css -> elevation.css
+ * Load the files with @font-face / font-display: swap, as described in SKILL.md §Fonts.
+ */
+
+:root {
+  --font-display-stack: Anton, "Archivo Narrow", "Arial Narrow",
+    "Helvetica Neue Condensed", sans-serif;
+  --font-ui-stack: Inter, "Helvetica Neue", Arial, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono-stack: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo,
+    Consolas, monospace;
+}

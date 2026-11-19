@@ -1,0 +1,176 @@
+article#productCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &:hover > figure {
+    box-shadow: var(--elevation-card);
+  }
+}
+
+article#productCard > figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  margin: 0;
+  overflow: hidden;
+  background: var(--media-placeholder);
+  transition: box-shadow 100ms ease;
+}
+
+article#productCard > figure > img {
+  width: 82%;
+  max-width: 13.5rem;
+  height: auto;
+}
+
+span#productMediaLabel {
+  padding: var(--spacing-16);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text);
+}
+
+span#productMediaName {
+  display: none;
+}
+
+article#productCard > figure > span.badgeNew,
+article#productCard > figure > span.badgeSoldOut {
+  position: absolute;
+  top: var(--spacing-12);
+  left: var(--spacing-12);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-inline: var(--spacing-8);
+  border-radius: var(--radius-chip);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+article#productCard > figure > span.badgeNew {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+article#productCard > figure > span.badgeSoldOut {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+article#productCard > span {
+  display: block;
+  margin-top: var(--spacing-16);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+article#productCard > h3 {
+  margin-top: var(--spacing-4);
+  font-size: var(--text-16);
+  line-height: var(--leading-16);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+article#productCard > h3 > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+article#productCard > p {
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  color: var(--text-secondary);
+}
+
+article#productCard > data {
+  display: block;
+  margin-top: var(--spacing-4);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+article#productCard > a,
+article#productCard > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--spacing-16);
+  padding-inline: var(--spacing-16);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+article#productCard > a {
+  transition:
+    background-color 100ms ease,
+    transform 100ms ease;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+article#productCard > button:disabled {
+  border-color: transparent;
+  background: var(--border);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+article#productCard.productCardSoldOut > h3 > a,
+article#productCard.productCardSoldOut > p,
+article#productCard.productCardSoldOut > data {
+  color: var(--text-secondary);
+}
+
+@media (min-width: 64em) {
+  article#productCard > figure > img {
+    width: 13.5rem;
+  }
+
+  article#productCard > figure > span.badgeNew,
+  article#productCard > figure > span.badgeSoldOut {
+    top: var(--spacing-16);
+    left: var(--spacing-16);
+  }
+
+  span#productMediaName {
+    display: inline;
+  }
+}
