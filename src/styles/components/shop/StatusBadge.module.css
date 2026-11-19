@@ -1,0 +1,30 @@
+span#statusBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-inline: var(--spacing-8);
+  border-radius: var(--radius-chip);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+span#statusBadge.statusBadgeSuccess {
+  background: var(--status-success-surface);
+  color: var(--status-success);
+}
+
+span#statusBadge.statusBadgeWarning {
+  background: var(--status-warning-surface);
+  color: var(--status-warning);
+}
+
+span#statusBadge.statusBadgeCritical {
+  background: var(--status-critical-surface);
+  color: var(--status-critical);
+}

@@ -1,0 +1,61 @@
+div#inlineBanner {
+  display: grid;
+  gap: var(--spacing-4);
+  padding: var(--spacing-16);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--bg-subtle);
+}
+
+div#inlineBanner.inlineBannerInfo {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+div#inlineBanner.inlineBannerWarning {
+  border-color: var(--status-warning);
+  background: var(--status-warning-surface);
+}
+
+div#inlineBanner.inlineBannerCritical {
+  border-color: var(--status-critical);
+  background: var(--status-critical-surface);
+}
+
+p#bannerTitle {
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 600;
+  color: var(--text);
+}
+
+div#inlineBanner.inlineBannerWarning > p#bannerTitle {
+  color: var(--status-warning);
+}
+
+div#inlineBanner.inlineBannerCritical > p#bannerTitle {
+  color: var(--status-critical);
+}
+
+p#bannerMessage {
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  color: var(--text);
+}
+
+a#bannerAction {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}

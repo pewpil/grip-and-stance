@@ -1,0 +1,125 @@
+div#checkoutPage {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--spacing-8) var(--spacing-24) var(--spacing-64);
+}
+
+header#checkoutHeader {
+  display: grid;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-8);
+  margin-bottom: var(--spacing-24);
+}
+
+p#eyebrow {
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+header#checkoutHeader > h1 {
+  font-family: var(--font-display-stack);
+  font-size: var(--text-40);
+  line-height: var(--leading-40);
+  font-weight: 400;
+  letter-spacing: -0.8px;
+  text-transform: uppercase;
+}
+
+p#checkoutLead {
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  color: var(--text-secondary);
+}
+
+div#emptyWrap {
+  margin-top: var(--spacing-32);
+}
+
+form#checkoutForm {
+  margin-top: var(--spacing-8);
+}
+
+div#checkoutLayout {
+  display: grid;
+  gap: var(--spacing-32);
+}
+
+div#formSections {
+  display: grid;
+  gap: var(--spacing-40);
+  align-content: start;
+  min-width: 0;
+}
+
+section#formSection {
+  display: grid;
+  gap: var(--spacing-16);
+  min-width: 0;
+}
+
+section#formSection > h2,
+fieldset#paymentSection > legend {
+  padding: 0;
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+div#fieldRow {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+fieldset#paymentSection {
+  display: grid;
+  gap: var(--spacing-16);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+div#paymentOptions {
+  display: grid;
+  gap: var(--spacing-12);
+}
+
+p#paymentError {
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+  color: var(--status-critical);
+}
+
+@media (min-width: 48em) {
+  div#fieldRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  div#checkoutPage {
+    padding: var(--spacing-16) var(--spacing-40) var(--spacing-96);
+  }
+}
+
+@media (min-width: 80em) {
+  div#checkoutLayout {
+    grid-template-columns: minmax(0, 1fr) 23.75rem;
+    gap: var(--spacing-40);
+    align-items: start;
+  }
+}
+
+@media (min-width: 90em) {
+  div#checkoutLayout {
+    grid-template-columns: minmax(0, 1fr) 27.5rem;
+  }
+}

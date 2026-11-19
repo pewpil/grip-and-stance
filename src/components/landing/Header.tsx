@@ -9,7 +9,12 @@ import style from "../../styles/components/landing/Header.module.css";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { BrandMark } from "./BrandMark";
 
-export function Header() {
+export type HeaderProps = {
+  /** Pieces in the bag. Hidden when absent or zero, so the landing header is unchanged. */
+  bagCount?: number;
+};
+
+export function Header(props: HeaderProps) {
   const [menuOpen, setMenuOpen] = createSignal(false);
 
   return (
@@ -62,8 +67,21 @@ export function Header() {
           <a href="/account" aria-label="Account">
             <img src={userIcon} alt="" width="24" height="24" />
           </a>
-          <a href="/cart" aria-label="Bag">
+          <a
+            id={style.bagLink}
+            href="/bag"
+            aria-label={
+              props.bagCount !== undefined && props.bagCount > 0
+                ? `Bag, ${props.bagCount} ${
+                    props.bagCount === 1 ? "piece" : "pieces"
+                  }`
+                : "Bag"
+            }
+          >
             <img src={bagIcon} alt="" width="24" height="24" />
+            <Show when={(props.bagCount ?? 0) > 0}>
+              <span id={style.bagCount}>{props.bagCount}</span>
+            </Show>
           </a>
         </div>
       </div>

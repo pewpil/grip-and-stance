@@ -136,6 +136,28 @@ div#headerActions img {
   height: 24px;
 }
 
+a#bagLink {
+  position: relative;
+}
+
+span#bagCount {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: var(--spacing-24);
+  height: var(--spacing-24);
+  padding-inline: var(--spacing-4);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  font-variant-numeric: tabular-nums;
+}
+
 nav#mobileNav {
   border-top: var(--border-width-hairline) solid var(--border);
   background: var(--bg);

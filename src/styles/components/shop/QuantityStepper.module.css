@@ -1,0 +1,58 @@
+div#quantityStepper {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+div#quantityStepper > button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-20);
+  line-height: 1;
+  transition:
+    background-color 100ms ease,
+    transform 100ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline-color: var(--focus);
+  }
+
+  &:disabled {
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+  }
+}
+
+span#stepperValue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-16);
+  line-height: var(--leading-16);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+div#quantityStepper.quantityStepperDisabled {
+  opacity: 0.6;
+}

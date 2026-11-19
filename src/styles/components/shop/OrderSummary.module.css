@@ -1,0 +1,168 @@
+aside#orderSummary {
+  display: grid;
+  gap: var(--spacing-8);
+  padding: var(--spacing-24);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+}
+
+h2#orderSummaryTitle {
+  font-size: var(--text-24);
+  line-height: var(--leading-24);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+p#orderSummaryCount {
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  color: var(--text-secondary);
+}
+
+ul#orderItems {
+  margin-top: var(--spacing-16);
+  padding: 0 var(--spacing-12);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+
+ul#orderItems > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-12);
+  padding-block: var(--spacing-12);
+  border-bottom: var(--border-width-hairline) solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+span#orderItemName {
+  grid-column: 1;
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  font-weight: 500;
+}
+
+span#orderItemMeta {
+  grid-column: 1;
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+  color: var(--text-secondary);
+}
+
+data#orderItemTotal {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+dl#orderTotals {
+  display: grid;
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-16);
+  padding-top: var(--spacing-16);
+  border-top: var(--border-width-hairline) solid var(--border);
+}
+
+dl#orderTotals > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+}
+
+dl#orderTotals dt {
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  color: var(--text-secondary);
+}
+
+dl#orderTotals dd {
+  margin: 0;
+}
+
+dl#orderTotals data {
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-variant-numeric: tabular-nums;
+}
+
+dl#orderTotals > div#orderTotal dt {
+  font-size: var(--text-16);
+  line-height: var(--leading-16);
+  font-weight: 600;
+  color: var(--text);
+}
+
+dl#orderTotals > div#orderTotal data {
+  font-size: var(--text-20);
+  line-height: var(--leading-20);
+}
+
+p#orderNote {
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+  color: var(--text-secondary);
+}
+
+button#placeOrder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  width: 100%;
+  min-height: 56px;
+  margin-top: var(--spacing-16);
+  padding-inline: var(--spacing-16);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--text-16);
+  line-height: var(--leading-16);
+  font-weight: 600;
+  transition:
+    background-color 100ms ease,
+    transform 100ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline-color: var(--focus);
+  }
+
+  &:disabled {
+    background: var(--border);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+  }
+}
+
+span#orderSpinner {
+  width: 14px;
+  height: 14px;
+  border: var(--border-width-control) solid var(--accent-contrast);
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: orderSpin 800ms linear infinite;
+}
+
+@keyframes orderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

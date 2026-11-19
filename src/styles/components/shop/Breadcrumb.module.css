@@ -1,0 +1,48 @@
+nav#breadcrumb {
+  width: 100%;
+}
+
+nav#breadcrumb > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-4);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  color: var(--text-secondary);
+}
+
+nav#breadcrumb > ol > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-4);
+
+  &:not(:last-child)::after {
+    content: "/";
+    color: var(--text-tertiary);
+  }
+}
+
+nav#breadcrumb > ol > li > a,
+nav#breadcrumb > ol > li > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+nav#breadcrumb > ol > li > a {
+  min-width: 44px;
+  color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+nav#breadcrumb > ol > li > span {
+  color: var(--text);
+}
