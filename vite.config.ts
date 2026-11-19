@@ -2,7 +2,6 @@ import { fileURLToPath } from 'node:url';
 import { fileRoutes } from 'filesystem-routing/vite';
 import { defineConfig } from 'vitest/config';
 import solid from '@solidjs/vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [
@@ -16,7 +15,6 @@ export default defineConfig({
       extensions: ['.jsx', '.tsx'],
     }),
     fileRoutes({ httpMethods: true, types: true }),
-    tailwindcss(),
   ],
   server: {
     port: 3000,

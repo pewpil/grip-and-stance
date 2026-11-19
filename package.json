@@ -36,7 +36,6 @@
     "@solidjs/diagnostics": "^2.0.0",
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.1",
-    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.0",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.15.5",
@@ -45,7 +44,6 @@
     "jsdom": "^31.0.0",
     "oxlint": "~1.92.0",
     "prisma": "^7.10.1",
-    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
