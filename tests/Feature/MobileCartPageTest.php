@@ -36,15 +36,14 @@ class MobileCartPageTest extends TestCase
 
         $xpath = $this->xpath((string) $response->getContent());
         $header = $this->first(
-            '//header//div[contains(concat(" ", normalize-space(@class), " "), " md:hidden ")][.//button[normalize-space(.)="MENU"]]',
+            '//header//div[contains(concat(" ", normalize-space(@class), " "), " site-header__mobile ")][.//button[normalize-space(.)="MENU"]]',
             $xpath,
         );
         $cart = $this->first('.//a[starts-with(normalize-space(.), "CART (")]', $xpath, $header);
 
         $this->assertSame('CART (03)', $this->normalizedText($cart));
-        $this->assertTrue($this->hasClassToken($cart, 'text-[10px]'));
-        $this->assertTrue($this->hasClassToken($cart, 'justify-center'));
-        $this->assertTrue($this->hasClassToken($cart, 'text-center'));
+        $this->assertTrue($this->hasClassToken($cart, 'site-header__mobile-action--size-10'));
+        $this->assertTrue($this->hasClassToken($cart, 'is-centered'));
     }
 
     public function test_mobile_cart_lists_three_rows_with_rules_prices_and_steppers(): void

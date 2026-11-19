@@ -1,34 +1,36 @@
 @php
     $rows = [
         [
-            'tone' => 'text-brand',
-            'animation' => 'animate-marquee-left',
+            'tone' => 'brand',
+            'direction' => 'left',
             'content' => 'GRIP & STANCE — NEW DROP 001 — ',
         ],
         [
-            'tone' => 'text-white/80',
-            'animation' => 'animate-marquee-right',
+            'tone' => 'paper',
+            'direction' => 'right',
             'content' => 'NATIONWIDE DELIVERY INCLUDED — 30-DAY RETURNS — MANILA TO THE WORLD — ',
         ],
     ];
 @endphp
 
-<section aria-label="Grip &amp; Stance announcements" class="group relative mt-[60px] h-[330px] overflow-hidden">
-    <p class="sr-only">
+<section aria-label="Grip &amp; Stance announcements" class="marquee">
+    <p class="visually-hidden">
         GRIP &amp; STANCE — NEW DROP 001 — NATIONWIDE DELIVERY INCLUDED — 30-DAY RETURNS — MANILA TO THE WORLD
     </p>
 
-    <div
-        aria-hidden="true"
-        class="absolute -inset-x-[60px] inset-y-0 -rotate-2 overflow-hidden bg-ink"
-    >
-        <div class="flex flex-col pb-[16px] pt-[28px]">
+    <div aria-hidden="true" class="marquee__viewport">
+        <div class="marquee__rows">
             @foreach ($rows as $row)
-                <div class="marquee-track ml-[88px] flex w-max {{ $row['animation'] }} motion-reduce:animate-none {{ $loop->first ? '' : 'mt-[26px]' }}">
-                    <span class="shrink-0 whitespace-nowrap pl-10 font-display text-[144px] uppercase leading-[130px] tracking-[-0.04em] {{ $row['tone'] }}">
+                <div @class([
+                    'marquee__track',
+                    'marquee__track--' . $row['direction'],
+                    'marquee__row--' . $row['tone'],
+                    'marquee__track--spaced' => ! $loop->first,
+                ])>
+                    <span class="marquee__text">
                         {{ $row['content'] }}
                     </span>
-                    <span aria-hidden="true" class="shrink-0 whitespace-nowrap pl-10 font-display text-[144px] uppercase leading-[130px] tracking-[-0.04em] {{ $row['tone'] }}">
+                    <span aria-hidden="true" class="marquee__text">
                         {{ $row['content'] }}
                     </span>
                 </div>

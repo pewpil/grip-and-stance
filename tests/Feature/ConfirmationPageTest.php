@@ -84,7 +84,7 @@ class ConfirmationPageTest extends TestCase
 
         $xpath = $this->xpath((string) $response->getContent());
         $header = $this->first(
-            '//header//div[contains(concat(" ", normalize-space(@class), " "), " md:hidden ")][.//button[normalize-space(.)="MENU"]]',
+            '//header//div[contains(concat(" ", normalize-space(@class), " "), " site-header__mobile ")][.//button[normalize-space(.)="MENU"]]',
             $xpath,
         );
         $cart = $this->first('.//a[starts-with(normalize-space(.), "CART (")]', $xpath, $header);
@@ -93,9 +93,8 @@ class ConfirmationPageTest extends TestCase
         $this->assertSame('CART (0)', $this->normalizedText($cart));
 
         foreach ([$cart, $menu] as $label) {
-            $this->assertTrue($this->hasClassToken($label, 'text-[10px]'));
-            $this->assertTrue($this->hasClassToken($label, 'justify-center'));
-            $this->assertTrue($this->hasClassToken($label, 'text-center'));
+            $this->assertTrue($this->hasClassToken($label, 'site-header__mobile-action--size-10'));
+            $this->assertTrue($this->hasClassToken($label, 'is-centered'));
         }
     }
 

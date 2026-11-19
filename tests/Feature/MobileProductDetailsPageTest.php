@@ -243,7 +243,7 @@ class MobileProductDetailsPageTest extends TestCase
 
         foreach ($controls as $label => $control) {
             $this->assertTrue(
-                $this->hasClassToken($control, 'text-[10px]'),
+                $this->hasClassToken($control, 'site-header__mobile-action--size-10'),
                 sprintf('%s should use the 10px mobile label size.', $label),
             );
         }
@@ -264,7 +264,7 @@ class MobileProductDetailsPageTest extends TestCase
 
         foreach ($controls as $label => $control) {
             $this->assertTrue(
-                $this->hasClassToken($control, 'justify-center') || $this->hasClassToken($control, 'text-center'),
+                $this->hasClassToken($control, 'is-centered'),
                 sprintf('%s should be centered inside the mobile header block.', $label),
             );
         }
@@ -286,13 +286,11 @@ class MobileProductDetailsPageTest extends TestCase
 
         foreach ($controls as $label => $control) {
             $this->assertTrue(
-                $this->hasClassToken($control, 'text-[9px]'),
+                $this->hasClassToken($control, 'site-header__mobile-action--size-9'),
                 sprintf('%s should use the 9px mobile label size on %s.', $label, $path),
             );
-            $this->assertFalse($this->hasClassToken($control, 'text-[10px]'));
-            $this->assertFalse($this->hasClassToken($control, 'justify-center'));
-            $this->assertFalse($this->hasClassToken($control, 'text-center'));
-            $this->assertFalse($this->hasClassToken($control, 'text-right'));
+            $this->assertFalse($this->hasClassToken($control, 'site-header__mobile-action--size-10'));
+            $this->assertFalse($this->hasClassToken($control, 'is-centered'));
         }
     }
 
@@ -314,10 +312,10 @@ class MobileProductDetailsPageTest extends TestCase
             $name = $this->normalizedText($this->first('.//h3', $xpath, $card));
 
             $this->assertTrue(
-                $this->hasClassToken($stockLabel, 'text-[7.5px]'),
+                $this->hasClassToken($stockLabel, 'mobile-product-card__stock--compact'),
                 sprintf('%s should use the compact 7.5px stock label.', $name),
             );
-            $this->assertFalse($this->hasClassToken($stockLabel, 'text-[9px]'));
+            $this->assertTrue($this->hasClassToken($stockLabel, 'mobile-product-card__stock'));
         }
     }
 
@@ -342,9 +340,10 @@ class MobileProductDetailsPageTest extends TestCase
             $name = $this->normalizedText($this->first('.//h3', $xpath, $card));
 
             $this->assertTrue(
-                $this->hasClassToken($stockLabel, 'text-[9px]'),
+                $this->hasClassToken($stockLabel, 'mobile-product-card__stock'),
                 sprintf('%s should keep the 9px stock label on %s.', $name, $path),
             );
+            $this->assertFalse($this->hasClassToken($stockLabel, 'mobile-product-card__stock--compact'));
         }
     }
 
@@ -491,14 +490,14 @@ class MobileProductDetailsPageTest extends TestCase
         $xpath = $this->xpath((string) $response->getContent());
 
         $desktopFooter = $this->first(
-            '//footer//div[contains(concat(" ", normalize-space(@class), " "), " hidden md:block ")]',
+            '//footer//div[contains(concat(" ", normalize-space(@class), " "), " inner-footer__desktop ")]',
             $xpath,
         );
 
         $this->assertSame(
             1,
             $xpath->query(
-                './/div[contains(concat(" ", normalize-space(@class), " "), " max-w-[1440px] ")]',
+                './/div[contains(concat(" ", normalize-space(@class), " "), " inner-footer__inner ")]',
                 $desktopFooter,
             )->count(),
         );
@@ -515,7 +514,7 @@ class MobileProductDetailsPageTest extends TestCase
 
         $mobileFooter = $this->mobileFooter($xpath);
 
-        $this->assertStringContainsString('md:hidden', ' '.$mobileFooter->getAttribute('class').' ');
+        $this->assertStringContainsString(' mobile-footer ', ' '.$mobileFooter->getAttribute('class').' ');
         $this->assertStringContainsString(
             'SAMPLE CONTACT: hello@gripandstance.test / +63 900 000 0000',
             $this->normalizedText($mobileFooter),
@@ -576,7 +575,7 @@ class MobileProductDetailsPageTest extends TestCase
     private function mobileHeader(DOMXPath $xpath): DOMElement
     {
         return $this->first(
-            '//header//div[contains(concat(" ", normalize-space(@class), " "), " md:hidden ")][.//button[normalize-space(.)="MENU"]]',
+            '//header//div[contains(concat(" ", normalize-space(@class), " "), " site-header__mobile ")][.//button[normalize-space(.)="MENU"]]',
             $xpath,
         );
     }
@@ -584,7 +583,7 @@ class MobileProductDetailsPageTest extends TestCase
     private function mobileFooter(DOMXPath $xpath): DOMElement
     {
         return $this->first(
-            '//footer//div[contains(concat(" ", normalize-space(@class), " "), " md:hidden ")][.//nav[@aria-label="Social"]]',
+            '//footer//div[contains(concat(" ", normalize-space(@class), " "), " mobile-footer ")][.//nav[@aria-label="Social"]]',
             $xpath,
         );
     }

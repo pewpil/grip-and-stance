@@ -3,7 +3,7 @@
     description="Grip & Stance is a Manila-based footwear and apparel label built for the uncompromising. Shop the SS26 drop: sneakers, boots, tees, hoodies and limited releases."
     header-offset="landing"
 >
-    <div class="hidden md:block">
+    <div class="desktop-only">
         <x-landing.hero />
         <x-landing.featured />
         <x-landing.marquee />
@@ -14,10 +14,10 @@
         <x-landing.letter />
     </div>
 
-    <div class="md:hidden">
+    <div class="mobile-only">
         <x-landing.mobile-hero />
         <x-landing.mobile-categories />
         <x-landing.mobile-featured :products="$mobileFeatured" />
-        <div class="h-5" aria-hidden="true"></div>
+        <div class="mobile-landing__spacer" aria-hidden="true"></div>
     </div>
 </x-layouts.customer>

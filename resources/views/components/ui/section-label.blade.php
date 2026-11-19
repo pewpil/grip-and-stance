@@ -7,30 +7,30 @@
 
 @php
     $sizes = [
-        'micro' => 'text-[9px] tracking-[0.04em]',
-        'xs' => 'text-[8px] tracking-[0.1em]',
-        'sm' => 'text-[10px] tracking-[0.04em]',
-        'base' => 'text-[12px] tracking-[0.1em]',
-        'md' => 'text-[13px] tracking-[0.02em]',
-        'lg' => 'text-[14px] tracking-[0.1em]',
+        'micro' => 'section-label--micro',
+        'xs' => 'section-label--xs',
+        'sm' => 'section-label--sm',
+        'base' => 'section-label--base',
+        'md' => 'section-label--md',
+        'lg' => 'section-label--lg',
     ];
 
     $tones = [
-        'ink' => 'text-ink',
-        'paper' => 'text-white',
-        'brand' => 'text-brand',
-        'muted' => 'text-ink/65',
-        'muted-paper' => 'text-white/65',
+        'ink' => 'section-label--ink',
+        'paper' => 'section-label--paper',
+        'brand' => 'section-label--brand',
+        'muted' => 'section-label--muted',
+        'muted-paper' => 'section-label--muted-paper',
     ];
 
     $classes = [
-        'font-mono uppercase',
+        'section-label',
         $sizes[$size] ?? $sizes['base'],
         $tones[$tone] ?? $tones['ink'],
     ];
 
     if ($weight === 'bold') {
-        $classes[] = 'font-bold';
+        $classes[] = 'section-label--bold';
     }
 @endphp
 

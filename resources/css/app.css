@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import './components/customer-shell.css';
+@import './components/ui.css';
+@import './components/mobile-product-card.css';
+@import './pages/landing.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -83,7 +87,3 @@
     }
 }
 
-/* Pause the marquee while it is hovered so the copy can be read. */
-.group:hover .marquee-track {
-    animation-play-state: paused;
-}

@@ -22,11 +22,8 @@
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body id="top" class="bg-brand font-sans text-ink antialiased">
-        <a
-            href="#content"
-            class="sr-only focus:not-sr-only focus:absolute focus:left-6 focus:top-6 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:font-mono focus:text-[11px] focus:uppercase focus:leading-none focus:tracking-[0.1em] focus:text-white"
-        >SKIP TO CONTENT</a>
+    <body id="top" class="site-body">
+        <a href="#content" class="skip-link">SKIP TO CONTENT</a>
 
         <x-landing.header
             :offset="$headerOffset"

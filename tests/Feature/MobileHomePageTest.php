@@ -177,7 +177,7 @@ class MobileHomePageTest extends TestCase
         $response->assertOk();
 
         $xpath = $this->xpath((string) $response->getContent());
-        $footer = $xpath->query('//footer//div[contains(@class, "md:hidden")]')->item(0);
+        $footer = $xpath->query('//footer//div[contains(concat(" ", normalize-space(@class), " "), " mobile-footer ")]')->item(0);
 
         $this->assertInstanceOf(\DOMElement::class, $footer);
 
@@ -210,10 +210,10 @@ class MobileHomePageTest extends TestCase
         $xpath = $this->xpath((string) $response->getContent());
 
         $desktopWrapper = $xpath
-            ->query('//main/div[contains(concat(" ", normalize-space(@class), " "), " hidden md:block ")]')
+            ->query('//main/div[contains(concat(" ", normalize-space(@class), " "), " desktop-only ")]')
             ->item(0);
         $mobileWrapper = $xpath
-            ->query('//main/div[contains(concat(" ", normalize-space(@class), " "), " md:hidden ")]')
+            ->query('//main/div[contains(concat(" ", normalize-space(@class), " "), " mobile-only ")]')
             ->item(0);
 
         $this->assertInstanceOf(\DOMElement::class, $desktopWrapper);
@@ -262,7 +262,7 @@ class MobileHomePageTest extends TestCase
     private function mobileHeader(\DOMXPath $xpath): ?\DOMElement
     {
         $header = $xpath
-            ->query('//header//div[contains(@class, "md:hidden")][.//button[normalize-space(.)="MENU"]]')
+            ->query('//header//div[contains(concat(" ", normalize-space(@class), " "), " site-header__mobile ")][.//button[normalize-space(.)="MENU"]]')
             ->item(0);
 
         return $header instanceof \DOMElement ? $header : null;

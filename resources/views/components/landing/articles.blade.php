@@ -23,31 +23,31 @@
     ];
 @endphp
 
-<section id="articles" aria-labelledby="articles-heading" class="min-h-[560px]">
-    <div class="h-0.5 w-full bg-ink" aria-hidden="true"></div>
+<section id="articles" aria-labelledby="articles-heading" class="articles">
+    <div class="articles__rule" aria-hidden="true"></div>
 
-    <div class="px-10 pt-[38px]">
-        <div class="mx-auto max-w-[1440px]">
-            <div class="flex flex-wrap items-center justify-between gap-4 pb-[22px]">
+    <div class="articles__body">
+        <div class="articles__inner">
+            <div class="articles__header">
                 <x-ui.section-label as="h2" id="articles-heading" weight="bold">JOURNAL / SS26</x-ui.section-label>
                 <x-ui.section-label>04 ARTICLES</x-ui.section-label>
             </div>
 
-            <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <ul class="articles__grid">
                 @foreach ($articles as $article)
-                    <li class="flex min-h-[430px] flex-col border-2 border-ink bg-paper">
-                        <x-ui.media-placeholder class="aspect-[325/200] w-full border-b-2 border-ink" />
+                    <li class="articles__card">
+                        <x-ui.media-placeholder class="articles__media" />
 
-                        <div class="flex flex-1 flex-col p-[18px]">
-                            <h3 class="font-display text-[24px] uppercase leading-[0.9] tracking-[-0.04em] text-ink">
+                        <div class="articles__content">
+                            <h3 class="articles__title">
                                 {{ $article['title'] }}
                             </h3>
 
-                            <p class="mt-9 font-mono text-[10px] uppercase leading-[1.5] tracking-[0.04em] text-ink/65">
+                            <p class="articles__tags">
                                 {{ $article['tags'] }}
                             </p>
 
-                            <p class="mt-3 font-sans text-[14px] leading-[21px] text-ink/80">
+                            <p class="articles__synopsis">
                                 {{ $article['synopsis'] }}
                             </p>
                         </div>

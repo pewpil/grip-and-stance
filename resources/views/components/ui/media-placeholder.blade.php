@@ -4,10 +4,10 @@
 ])
 
 @php
-    $classes = ['flex items-center justify-center bg-paper'];
+    $classes = ['media-placeholder'];
 
     if ($dashed) {
-        $classes[] = 'relative';
+        $classes[] = 'media-placeholder--dashed';
     }
 @endphp
 
@@ -17,7 +17,7 @@
         height="{{ $icon }}"
         viewBox="0 0 64 64"
         fill="none"
-        class="shrink-0 text-ink"
+        class="media-placeholder__icon"
         aria-hidden="true"
         focusable="false"
     >
@@ -27,6 +27,6 @@
     </svg>
 
     @if ($dashed)
-        <span class="dashed-edge pointer-events-none absolute inset-0 text-ink"></span>
+        <span class="media-placeholder__edge"></span>
     @endif
 </div>
