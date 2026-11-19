@@ -35,22 +35,22 @@ declare module "virtual:file-routes" {
   /** The flat route manifest, in scan order. */
   const routes: readonly [
     {
-      path: "/*404";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
-    },
-    {
-      path: "/api/health";
+      path: "/(api)/health";
       page: false;
-      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/api/health"), Extract<"GET", keyof typeof import("./src/routes/api/health")>>>;
-      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/api/health"), Extract<"GET", keyof typeof import("./src/routes/api/health")>>>;
+      $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/(api)/health"), Extract<"GET", keyof typeof import("./src/routes/(api)/health")>>>;
+      $HEAD: FileRouteLazyRef<Pick<typeof import("./src/routes/(api)/health"), Extract<"GET", keyof typeof import("./src/routes/(api)/health")>>>;
       $$route?: undefined;
     },
     {
-      path: "/";
+      path: "/(gui)/*404";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/[...404]"), Extract<"default", keyof typeof import("./src/routes/(gui)/[...404]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/(gui)/[...404]"), Extract<"route", keyof typeof import("./src/routes/(gui)/[...404]")>>>;
+    },
+    {
+      path: "/(gui)/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/index")>>>;
       $$route?: undefined;
     }
   ];
@@ -60,18 +60,18 @@ declare module "virtual:file-routes" {
   export const pageRoutes: readonly [
     {
       path: "/";
-      id: "/";
+      id: "/(gui)/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/index")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
       path: "/*404";
-      id: "/*404";
+      id: "/(gui)/*404";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/[...404]"), Extract<"default", keyof typeof import("./src/routes/(gui)/[...404]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/(gui)/[...404]"), Extract<"route", keyof typeof import("./src/routes/(gui)/[...404]")>>>;
       children?: undefined;
     }
   ];
