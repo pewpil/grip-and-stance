@@ -1,20 +1,22 @@
 import { createSignal, Show } from "solid-js";
+import type { Signal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import style from "../../styles/components/landing/Newsletter.module.css";
 
 type NewsletterStatus = "idle" | "error" | "success";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function Newsletter() {
-  const [email, setEmail] = createSignal("");
-  const [status, setStatus] = createSignal<NewsletterStatus>("idle");
-  const [message, setMessage] = createSignal("");
+export function Newsletter(): JSX.Element {
+  const [email, setEmail]: Signal<string> = createSignal<string>("");
+  const [status, setStatus]: Signal<NewsletterStatus> = createSignal<NewsletterStatus>("idle");
+  const [message, setMessage]: Signal<string> = createSignal<string>("");
 
-  const handleSubmit = (
+  const handleSubmit: (event: SubmitEvent & { currentTarget: HTMLFormElement; }) => void = (
     event: SubmitEvent & { currentTarget: HTMLFormElement },
   ) => {
     event.preventDefault();
-    const value = email().trim();
+    const value: string = email().trim();
 
     if (!value) {
       setStatus("error");
@@ -32,7 +34,7 @@ export function Newsletter() {
     setMessage("You are on the list. Watch your inbox for the next drop.");
   };
 
-  const handleInput = (
+  const handleInput: (event: InputEvent & { currentTarget: HTMLInputElement; }) => void = (
     event: InputEvent & { currentTarget: HTMLInputElement },
   ) => {
     setEmail(event.currentTarget.value);

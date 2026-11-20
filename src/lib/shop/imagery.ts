@@ -21,14 +21,14 @@ const garmentAssets: Record<string, string> = {
 };
 
 export function resolveProductImage(reference: string): string | undefined {
-  const value = reference.trim();
+  const value: string = reference.trim();
   if (value.length === 0) return undefined;
 
   if (value.startsWith("https://")) return value;
   if (value.startsWith("/") && !value.startsWith("//")) return value;
 
   if (value.startsWith("src/assets/garments/")) {
-    const name = value.slice("src/assets/garments/".length);
+    const name: string = value.slice("src/assets/garments/".length);
     return garmentAssets[name];
   }
 

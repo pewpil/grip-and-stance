@@ -1,5 +1,8 @@
 import { createMemo, Errored, For, Loading, Show } from "solid-js";
+import type { SourceAccessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { useParams } from "@solidjs/router";
+import type { Params } from "@solidjs/router";
 import checkIcon from "../../../assets/icons/icon-check.svg";
 import { EmptyState } from "../../../components/shop/EmptyState";
 import { LoadingState } from "../../../components/shop/LoadingState";
@@ -10,6 +13,7 @@ import {
 import { StoreLayout } from "../../../components/shop/StoreLayout";
 import {
   type OrderStatus,
+  type OrderView,
   type PaymentMethod,
 } from "../../../lib/shop/contract";
 import { formatPeso } from "../../../lib/shop/format";
@@ -33,10 +37,10 @@ function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? fullName;
 }
 
-export default function OrderPage() {
-  const params = useParams();
+export default function OrderPage(): JSX.Element {
+  const params: Params = useParams<Params>();
 
-  const order = createMemo(() =>
+  const order: SourceAccessor<OrderView | null> = createMemo<OrderView | null>(() =>
     getOrderByNumber(params.orderNumber ?? ""),
   );
 

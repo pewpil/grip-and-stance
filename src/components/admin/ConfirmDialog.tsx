@@ -1,6 +1,7 @@
 import { createUniqueId, onSettled, Show } from "solid-js";
 import style from "../../styles/components/admin/ConfirmDialog.module.css";
 import { AdminButton } from "./AdminButton";
+import type { JSX } from "@solidjs/web";
 
 export type ConfirmDialogTone = "primary" | "critical";
 
@@ -17,26 +18,27 @@ export type ConfirmDialogProps = {
   onCancel: () => void;
 };
 
-export function ConfirmDialog(props: ConfirmDialogProps) {
-  const titleId = createUniqueId();
-  const messageId = createUniqueId();
+export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
+  const titleId: string = createUniqueId();
+  const messageId: string = createUniqueId();
 
   let panel: HTMLElement | undefined;
   let cancelButton: HTMLButtonElement | undefined;
 
-  const cancel = () => {
+  const cancel: () => void = () => {
     if (props.pending === true) return;
     props.onCancel();
   };
 
   onSettled(() => {
     if (typeof document === "undefined") return;
-    const trigger = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
+    const trigger: HTMLElement | null =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow: string = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     cancelButton?.focus();
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown: (event: KeyboardEvent) => void = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         cancel();
@@ -45,7 +47,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
 
       if (event.key !== "Tab" || !panel) return;
 
-      const focusable = Array.from(
+      const focusable: HTMLElement[] = Array.from<HTMLElement>(
         panel.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
@@ -53,9 +55,9 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
 
       if (focusable.length === 0) return;
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
+      const first: HTMLElement = focusable[0];
+      const last: HTMLElement = focusable[focusable.length - 1];
+      const active: Element | null = document.activeElement;
 
       if (event.shiftKey && active === first) {
         event.preventDefault();

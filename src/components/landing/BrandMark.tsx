@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import wordmarkInverse from "../../assets/brand/wordmark-inverse.svg";
 import wordmark from "../../assets/brand/wordmark.svg";
 import style from "../../styles/components/landing/BrandMark.module.css";
@@ -7,7 +8,7 @@ export type BrandMarkProps = {
   size?: "header" | "footer";
 };
 
-export function BrandMark(props: BrandMarkProps) {
+export function BrandMark(props: BrandMarkProps): JSX.Element {
   return (
     <span
       id={style.brandMark}

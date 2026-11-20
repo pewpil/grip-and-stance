@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { Category } from "../../data/landing";
 import style from "../../styles/components/landing/CategoryTile.module.css";
 
@@ -5,7 +6,7 @@ export type CategoryTileProps = {
   category: Category;
 };
 
-export function CategoryTile(props: CategoryTileProps) {
+export function CategoryTile(props: CategoryTileProps): JSX.Element {
   return (
     <a id={style.categoryTile} href={props.category.href}>
       <figure>

@@ -1,7 +1,14 @@
 import { createEffect, Show } from "solid-js";
 import style from "../../styles/components/admin/Toast.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type ToastTone = "success" | "error" | "info";
+
+/** The value an admin page keeps in its toast signal. */
+export type ToastMessage = {
+  message: string;
+  tone: ToastTone;
+};
 
 export type ToastProps = {
   message: string;
@@ -11,12 +18,15 @@ export type ToastProps = {
   onDismiss: () => void;
 };
 
-export function Toast(props: ToastProps) {
-  createEffect(
+export function Toast(props: ToastProps): JSX.Element {
+  createEffect<string>(
     () => props.message,
     (message) => {
       if (message.length === 0) return;
-      const timer = setTimeout(() => props.onDismiss(), 5000);
+      const timer: ReturnType<typeof setTimeout> = setTimeout(
+        () => props.onDismiss(),
+        5000,
+      );
       return () => clearTimeout(timer);
     },
   );

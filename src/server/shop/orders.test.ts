@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { AdminCustomerView, OrderTimelineStep } from '../../lib/shop/contract';
 import type { CartProduct } from './cart';
 import {
   buildOrderLines,
@@ -8,6 +9,7 @@ import {
   formatOrderNumber,
   isOrderAmountSupported,
   MAX_ORDER_TOTAL_CENTS,
+  type OrderLinesDraft,
 } from './orders';
 
 function product(overrides: Partial<CartProduct> & Pick<CartProduct, 'id'>): CartProduct {
@@ -34,12 +36,12 @@ describe('order numbers', () => {
 
 describe('order snapshots', () => {
   it('freezes the product name and unit price and computes line totals', () => {
-    const map = new Map<string, CartProduct>([
+    const map: Map<string, CartProduct> = new Map<string, CartProduct>([
       ['tee', product({ id: 'tee', name: 'Stance Pro Tee', priceCents: 129000 })],
       ['sock', product({ id: 'sock', name: 'Anchor Crew Sock', priceCents: 39000 })],
     ]);
 
-    const draft = buildOrderLines(
+    const draft: OrderLinesDraft = buildOrderLines(
       [
         { productId: 'tee', quantity: 2 },
         { productId: 'sock', quantity: 1 },
@@ -69,13 +71,13 @@ describe('order snapshots', () => {
   });
 
   it('cannot snapshot a product missing from the transaction read', () => {
-    expect(() => buildOrderLines([{ productId: 'gone', quantity: 1 }], new Map())).toThrow(
+    expect(() => buildOrderLines([{ productId: 'gone', quantity: 1 }], new Map<string, CartProduct>())).toThrow(
       /missing product/,
     );
   });
 
   it('keeps line totals and subtotals inside the PostgreSQL int4 range', () => {
-    const map = new Map<string, CartProduct>([
+    const map: Map<string, CartProduct> = new Map<string, CartProduct>([
       ['a', product({ id: 'a', priceCents: 2_000_000, stock: 999 })],
       ['b', product({ id: 'b', priceCents: 2_000_000, stock: 999 })],
     ]);
@@ -107,7 +109,7 @@ describe('order snapshots', () => {
 
 describe('order timeline', () => {
   it('marks reached steps and leaves future steps null', () => {
-    const timeline = buildOrderTimeline({
+    const timeline: OrderTimelineStep[] = buildOrderTimeline({
       status: 'Shipped',
       createdAt: '2026-11-11T05:02:00.000Z',
       confirmedAt: '2026-11-11T05:40:00.000Z',
@@ -128,7 +130,7 @@ describe('order timeline', () => {
   });
 
   it('shows only the reached part of a cancelled order', () => {
-    const timeline = buildOrderTimeline({
+    const timeline: OrderTimelineStep[] = buildOrderTimeline({
       status: 'Cancelled',
       createdAt: '2026-11-09T08:45:00.000Z',
       confirmedAt: '2026-11-09T09:02:00.000Z',
@@ -147,7 +149,7 @@ describe('order timeline', () => {
 
 describe('derived customers', () => {
   it('dedupes by normalized email and keeps the latest name and contact', () => {
-    const customers = deriveCustomers([
+    const customers: AdminCustomerView[] = deriveCustomers([
       {
         emailNormalized: 'mara.reyes@example.com',
         customerName: 'Mara Reyes',
@@ -179,7 +181,7 @@ describe('derived customers', () => {
 
     expect(customers).toHaveLength(2);
 
-    const mara = customers.find((c) => c.emailNormalized === 'mara.reyes@example.com');
+    const mara: AdminCustomerView | undefined = customers.find((c) => c.emailNormalized === 'mara.reyes@example.com');
     expect(mara).toMatchObject({
       name: 'Mara R. Reyes',
       email: 'mara.reyes@example.com',
@@ -189,7 +191,7 @@ describe('derived customers', () => {
       completedTotalCents: 0,
     });
 
-    const diego = customers.find((c) => c.emailNormalized === 'diego.villanueva@example.com');
+    const diego: AdminCustomerView | undefined = customers.find((c) => c.emailNormalized === 'diego.villanueva@example.com');
     expect(diego).toMatchObject({ orderCount: 1, completedTotalCents: 508000 });
 
     // Newest customer first.
@@ -197,7 +199,7 @@ describe('derived customers', () => {
   });
 
   it('counts only Completed totals while counting every order', () => {
-    const [customer] = deriveCustomers([
+    const [customer]: AdminCustomerView[] = deriveCustomers([
       {
         emailNormalized: 'a@example.com',
         customerName: 'A',

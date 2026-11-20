@@ -1,18 +1,20 @@
 import { Show } from "solid-js";
-import type { AdminProductView } from "../../lib/shop/contract";
 import { formatPeso } from "../../lib/shop/format";
 import { resolveProductImage } from "../../lib/shop/imagery";
 import { productStatus } from "../../lib/admin/format";
+import type { ProductStatusLabel, StatusTone } from "../../lib/admin/format";
 import { StatusBadge } from "../shop/StatusBadge";
 import style from "../../styles/components/admin/AdminProductRow.module.css";
+import type { AdminProductView } from "../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
 export type AdminProductRowProps = {
   product: AdminProductView;
 };
 
-export function AdminProductRow(props: AdminProductRowProps) {
-  const status = () => productStatus(props.product);
-  const image = () => resolveProductImage(props.product.image);
+export function AdminProductRow(props: AdminProductRowProps): JSX.Element {
+  const status: () => { label: ProductStatusLabel; tone: StatusTone; } = () => productStatus(props.product);
+  const image: () => string | undefined = () => resolveProductImage(props.product.image);
 
   return (
     <tr id={style.productRow}>

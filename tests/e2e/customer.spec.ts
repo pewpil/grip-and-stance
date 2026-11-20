@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 /**
  * Database-backed customer flow.
@@ -23,7 +24,7 @@ test.describe("customer purchase", () => {
       page.getByRole("heading", { name: "Shop all" }),
     ).toBeVisible();
 
-    const firstCard = page.locator("article").first();
+    const firstCard: Locator = page.locator("article").first();
     await expect(firstCard).toBeVisible();
     await firstCard.getByRole("button", { name: "Add to bag" }).click();
 

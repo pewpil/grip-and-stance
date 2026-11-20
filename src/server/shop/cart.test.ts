@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CartView } from '../../lib/shop/contract';
 import {
   buildCartView,
   cartIssues,
@@ -32,12 +33,12 @@ function product(overrides: Partial<CartProduct> & Pick<CartProduct, 'id'>): Car
 }
 
 function productMap(...products: CartProduct[]): Map<string, CartProduct> {
-  return new Map(products.map((item) => [item.id, item]));
+  return new Map<string, CartProduct>(products.map((item) => [item.id, item]));
 }
 
 describe('cart cookie sanitizing', () => {
   it('drops malformed entries and merges duplicate product ids', () => {
-    const lines = sanitizeCartLines([
+    const lines: CartCookieLine[] = sanitizeCartLines([
       { productId: 'a', quantity: 2, priceAtAddCents: 1000 },
       { productId: 'a', quantity: 3 },
       { productId: '', quantity: 1 },
@@ -67,18 +68,18 @@ describe('cart cookie sanitizing', () => {
   });
 
   it('caps distinct lines so the signed cookie stays under the 4 KB limit', () => {
-    const raw = Array.from({ length: MAX_CART_LINES + 5 }, (_, index) => ({
+    const raw: { productId: string; quantity: number; }[] = Array.from<unknown, { productId: string; quantity: number; }>({ length: MAX_CART_LINES + 5 }, (_, index) => ({
       productId: `p${index}`,
       quantity: 1,
     }));
-    const lines = sanitizeCartLines(raw);
+    const lines: CartCookieLine[] = sanitizeCartLines(raw);
     expect(lines).toHaveLength(MAX_CART_LINES);
     expect(lines.at(-1)?.productId).toBe(`p${MAX_CART_LINES - 1}`);
   });
 
   it('prunes lines whose product no longer exists', () => {
-    const map = productMap(product({ id: 'kept' }));
-    const result = pruneMissingCartLines(
+    const map: Map<string, CartProduct> = productMap(product({ id: 'kept' }));
+    const result: { lines: CartCookieLine[]; removed: number; } = pruneMissingCartLines(
       [
         { productId: 'kept', quantity: 1 },
         { productId: 'gone', quantity: 2 },
@@ -94,10 +95,10 @@ describe('cart cookie sanitizing', () => {
 
 describe('cart line mutations', () => {
   it('adds a new line and merges a repeated product instead of duplicating it', () => {
-    const first = upsertCartLine([], 'tee', 2, 12000);
+    const first: CartCookieLine[] = upsertCartLine([], 'tee', 2, 12000);
     expect(first).toEqual([{ productId: 'tee', quantity: 2, priceAtAddCents: 12000 }]);
 
-    const merged = upsertCartLine(first, 'tee', 1, 12500);
+    const merged: CartCookieLine[] = upsertCartLine(first, 'tee', 1, 12500);
     expect(merged).toEqual([{ productId: 'tee', quantity: 3, priceAtAddCents: 12500 }]);
     expect(quantityInCart(merged, 'tee')).toBe(3);
   });
@@ -119,11 +120,11 @@ describe('cart line mutations', () => {
 
 describe('cart view', () => {
   it('computes the PHP 325.50 example from database prices', () => {
-    const map = productMap(
+    const map: Map<string, CartProduct> = productMap(
       product({ id: 'a', priceCents: 12000, name: 'Two at 120' }),
       product({ id: 'b', priceCents: 8550, name: 'One at 85.50' }),
     );
-    const view = buildCartView(
+    const view: CartView = buildCartView(
       [
         { productId: 'a', quantity: 2, priceAtAddCents: 12000 },
         { productId: 'b', quantity: 1, priceAtAddCents: 8550 },
@@ -140,8 +141,8 @@ describe('cart view', () => {
   });
 
   it('uses the current price even when the line captured an older price', () => {
-    const map = productMap(product({ id: 'a', priceCents: 14000 }));
-    const view = buildCartView([{ productId: 'a', quantity: 2, priceAtAddCents: 12000 }], map);
+    const map: Map<string, CartProduct> = productMap(product({ id: 'a', priceCents: 14000 }));
+    const view: CartView = buildCartView([{ productId: 'a', quantity: 2, priceAtAddCents: 12000 }], map);
 
     expect(view.subtotalCents).toBe(28000);
     expect(view.issues).toHaveLength(1);
@@ -156,13 +157,13 @@ describe('cart view', () => {
   });
 
   it('flags inactive, insufficient, and missing lines but keeps active lines visible', () => {
-    const map = productMap(
+    const map: Map<string, CartProduct> = productMap(
       product({ id: 'tee', name: 'Tee', priceCents: 129000, stock: 10 }),
       product({ id: 'hoodie', name: 'Hoodie', priceCents: 289000, stock: 1 }),
       product({ id: 'slide', name: 'Slide', priceCents: 189000, stock: 5, active: false }),
     );
 
-    const view = buildCartView(
+    const view: CartView = buildCartView(
       [
         { productId: 'tee', quantity: 2, priceAtAddCents: 129000 },
         { productId: 'hoodie', quantity: 2, priceAtAddCents: 289000 },
@@ -185,7 +186,7 @@ describe('cart view', () => {
   });
 
   it('diffCartForCheckout reports the same change list', () => {
-    const map = productMap(product({ id: 'a', priceCents: 12000, stock: 0 }));
+    const map: Map<string, CartProduct> = productMap(product({ id: 'a', priceCents: 12000, stock: 0 }));
     expect(diffCartForCheckout([{ productId: 'a', quantity: 1 }], map).map((i) => i.kind)).toEqual([
       'out-of-stock',
     ]);
@@ -193,7 +194,7 @@ describe('cart view', () => {
   });
 
   it('a clean cart has no issues; an empty cart is never checkout-ready', () => {
-    const map = productMap(product({ id: 'a', stock: 3 }));
+    const map: Map<string, CartProduct> = productMap(product({ id: 'a', stock: 3 }));
     expect(cartIssues([{ productId: 'a', quantity: 3 }], map)).toEqual([]);
     expect(emptyCartView()).toMatchObject({
       lines: [],

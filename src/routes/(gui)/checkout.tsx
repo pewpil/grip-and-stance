@@ -8,7 +8,10 @@ import {
   onSettled,
   Show,
 } from "solid-js";
+import type { Signal, StoreSetter } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { useNavigate } from "@solidjs/router";
+import type { Navigator } from "@solidjs/router";
 import { Breadcrumb } from "../../components/shop/Breadcrumb";
 import { CheckoutField } from "../../components/shop/CheckoutField";
 import { EmptyState } from "../../components/shop/EmptyState";
@@ -20,7 +23,12 @@ import { LoadingState } from "../../components/shop/LoadingState";
 import { OrderSummary } from "../../components/shop/OrderSummary";
 import { PaymentOption } from "../../components/shop/PaymentOption";
 import { StoreLayout } from "../../components/shop/StoreLayout";
-import type { PaymentMethod } from "../../lib/shop/contract";
+import type {
+  CartIssue,
+  CheckoutResult,
+  PaymentMethod,
+} from "../../lib/shop/contract";
+import type { CartState } from "../../lib/shop/cart-state";
 import { createCartState } from "../../lib/shop/cart-state";
 import {
   emptyCheckoutErrors,
@@ -61,7 +69,7 @@ const paymentMethods: readonly {
   },
 ];
 
-const serverFieldKeys: Record<string, keyof CheckoutErrors> = {
+const serverFieldKeys: Partial<Record<string, keyof CheckoutErrors>> = {
   name: "name",
   email: "email",
   contact: "contact",
@@ -72,23 +80,23 @@ const serverFieldKeys: Record<string, keyof CheckoutErrors> = {
 
 /** Client-generated UUID so a retry cannot create a second order. */
 function makeIdempotencyKey(): string {
-  const cryptoRef = globalThis.crypto;
+  const cryptoRef: Crypto = globalThis.crypto;
   if (typeof cryptoRef?.randomUUID === "function") {
     return cryptoRef.randomUUID();
   }
 
-  const bytes = new Uint8Array(16);
+  const bytes: Uint8Array<ArrayBuffer> = new Uint8Array(16);
   if (typeof cryptoRef?.getRandomValues === "function") {
     cryptoRef.getRandomValues(bytes);
   } else {
-    for (let index = 0; index < bytes.length; index += 1) {
+    for (let index: number = 0; index < bytes.length; index += 1) {
       bytes[index] = Math.floor(Math.random() * 256);
     }
   }
 
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (byte) =>
+  const hex: string = Array.from<number, string>(bytes, (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
 
@@ -98,21 +106,21 @@ function makeIdempotencyKey(): string {
   )}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export default function CheckoutPage() {
-  const cartState = createCartState();
-  const navigate = useNavigate();
+export default function CheckoutPage(): JSX.Element {
+  const cartState: CartState = createCartState();
+  const navigate: Navigator = useNavigate();
 
-  const [name, setName] = createSignal("");
-  const [email, setEmail] = createSignal("");
-  const [contact, setContact] = createSignal("");
-  const [address, setAddress] = createSignal("");
-  const [payment, setPayment] = createSignal<PaymentMethod>("cod");
-  const [notes, setNotes] = createSignal("");
-  const [submitting, setSubmitting] = createSignal(false);
-  const [idempotencyKey, setIdempotencyKey] = createSignal("");
-  const [banner, setBanner] = createSignal<Banner>();
+  const [name, setName]: Signal<string> = createSignal<string>("");
+  const [email, setEmail]: Signal<string> = createSignal<string>("");
+  const [contact, setContact]: Signal<string> = createSignal<string>("");
+  const [address, setAddress]: Signal<string> = createSignal<string>("");
+  const [payment, setPayment]: Signal<PaymentMethod> = createSignal<PaymentMethod>("cod");
+  const [notes, setNotes]: Signal<string> = createSignal<string>("");
+  const [submitting, setSubmitting]: Signal<boolean> = createSignal<boolean>(false);
+  const [idempotencyKey, setIdempotencyKey]: Signal<string> = createSignal<string>("");
+  const [banner, setBanner]: Signal<Banner | undefined> = createSignal<Banner>();
 
-  const [errors, setErrors] = createStore<CheckoutErrors>({
+  const [errors, setErrors]: [get: CheckoutErrors, set: StoreSetter<CheckoutErrors>] = createStore<CheckoutErrors>({
     ...emptyCheckoutErrors,
   });
 
@@ -124,53 +132,53 @@ export default function CheckoutPage() {
     }
   });
 
-  const ready = () => idempotencyKey().length > 0;
+  const ready: () => boolean = () => idempotencyKey().length > 0;
 
-  const cartIssues = () => dedupeCartIssues(cartState.cart().issues);
-  const needsReview = () =>
+  const cartIssues: () => CartIssue[] = () => dedupeCartIssues(cartState.cart().issues);
+  const needsReview: () => boolean = () =>
     cartIssues().length > 0 || banner()?.action?.href === "/bag";
 
-  const fieldError = (value: string) =>
+  const fieldError: (value: string) => string | undefined = (value: string) =>
     value.length > 0 ? value : undefined;
 
-  const clearError = (key: keyof CheckoutErrors) => {
+  const clearError: (key: keyof CheckoutErrors) => void = (key: keyof CheckoutErrors) => {
     if (errors[key].length === 0) return;
     setErrors((draft) => {
       draft[key] = "";
     });
   };
 
-  const changeName = (value: string) => {
+  const changeName: (value: string) => void = (value: string) => {
     setName(value);
     clearError("name");
   };
 
-  const changeEmail = (value: string) => {
+  const changeEmail: (value: string) => void = (value: string) => {
     setEmail(value);
     clearError("email");
   };
 
-  const changeContact = (value: string) => {
+  const changeContact: (value: string) => void = (value: string) => {
     setContact(value);
     clearError("contact");
   };
 
-  const changeAddress = (value: string) => {
+  const changeAddress: (value: string) => void = (value: string) => {
     setAddress(value);
     clearError("address");
   };
 
-  const changePayment = (value: PaymentMethod) => {
+  const changePayment: (value: PaymentMethod) => void = (value: PaymentMethod) => {
     setPayment(value);
     clearError("payment");
   };
 
-  const changeNotes = (value: string) => {
+  const changeNotes: (value: string) => void = (value: string) => {
     setNotes(value);
     clearError("notes");
   };
 
-  const validate = (): CheckoutErrors =>
+  const validate: () => CheckoutErrors = (): CheckoutErrors =>
     validateCheckout({
       name: name(),
       email: email(),
@@ -179,7 +187,7 @@ export default function CheckoutPage() {
       notes: notes(),
     });
 
-  const applyErrors = (next: CheckoutErrors) => {
+  const applyErrors: (next: CheckoutErrors) => void = (next: CheckoutErrors) => {
     setErrors((draft) => {
       draft.name = next.name;
       draft.email = next.email;
@@ -190,13 +198,13 @@ export default function CheckoutPage() {
     });
   };
 
-  const focusFirstInvalid = () => {
+  const focusFirstInvalid: () => void = () => {
     onFlush(() => {
       focusFirstInvalidCheckout(formElement);
     });
   };
 
-  const submitOrder = async () => {
+  const submitOrder: () => Promise<void> = async () => {
     if (submitting() || !ready()) return;
 
     if (cartIssues().length > 0 || !cartState.cart().checkoutReady) {
@@ -213,7 +221,7 @@ export default function CheckoutPage() {
       return;
     }
 
-    const next = validate();
+    const next: CheckoutErrors = validate();
     applyErrors(next);
 
     if (Object.values(next).some((message) => message.length > 0)) {
@@ -230,7 +238,7 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     try {
-      const result = await checkout({
+      const result: CheckoutResult = await checkout({
         name: name().trim(),
         email: email().trim(),
         contact: contact().trim(),
@@ -249,7 +257,7 @@ export default function CheckoutPage() {
       if (result.code === "validation") {
         const mapped: CheckoutErrors = { ...emptyCheckoutErrors };
         for (const [key, message] of Object.entries(result.fieldErrors)) {
-          const localKey = serverFieldKeys[key];
+          const localKey: keyof CheckoutErrors | undefined = serverFieldKeys[key];
           if (localKey !== undefined) mapped[localKey] = message;
         }
         applyErrors(mapped);

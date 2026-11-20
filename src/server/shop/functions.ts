@@ -40,7 +40,6 @@ import type {
   CartView,
   CheckoutInput,
   CheckoutResult,
-  FieldErrors,
   OrderStatus,
   OrderView,
   Paginated,
@@ -71,27 +70,27 @@ function adminFailure(error: unknown): AdminAccessFailure | null {
       ok: false,
       code: 'validation',
       message: error.message,
-      fieldErrors: error.fieldErrors as FieldErrors,
+      fieldErrors: error.fieldErrors,
     };
   }
   return null;
 }
 
-async function adminRead<T>(run: () => Promise<T>): Promise<AdminReadResult<T>> {
+async function adminRead<T>(task: () => Promise<T>): Promise<AdminReadResult<T>> {
   try {
-    return { ok: true, data: await run() };
+    return { ok: true, data: await task() };
   } catch (error) {
-    const failure = adminFailure(error);
+    const failure: AdminAccessFailure | null = adminFailure(error);
     if (failure) return failure;
     throw error;
   }
 }
 
-async function adminMutation<R>(run: () => Promise<R>): Promise<R | AdminAccessFailure> {
+async function adminMutation<R>(task: () => Promise<R>): Promise<R | AdminAccessFailure> {
   try {
-    return await run();
+    return await task();
   } catch (error) {
-    const failure = adminFailure(error);
+    const failure: AdminAccessFailure | null = adminFailure(error);
     if (failure) return failure;
     throw error;
   }
@@ -163,7 +162,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
 }
 
 export async function getAdminOverview(): Promise<AdminReadResult<AdminOverview>> {
-  return adminRead(() => shop.getAdminOverview());
+  return adminRead<AdminOverview>(() => shop.getAdminOverview());
 }
 
 /* Products */
@@ -171,56 +170,56 @@ export async function getAdminOverview(): Promise<AdminReadResult<AdminOverview>
 export async function listAdminProducts(
   input: AdminProductListInput = {},
 ): Promise<AdminReadResult<AdminProductListResult>> {
-  return adminRead(() => shop.listAdminProducts(input));
+  return adminRead<AdminProductListResult>(() => shop.listAdminProducts(input));
 }
 
 export async function getAdminProduct(
   id: string,
 ): Promise<AdminReadResult<AdminProductView | null>> {
-  return adminRead(() => shop.getAdminProduct(id));
+  return adminRead<AdminProductView | null>(() => shop.getAdminProduct(id));
 }
 
 export async function createProduct(input: AdminProductInput): Promise<AdminProductMutationResult> {
-  return adminMutation(() => shop.createProduct(input));
+  return adminMutation<AdminProductMutationResult>(() => shop.createProduct(input));
 }
 
 export async function updateProduct(
   id: string,
   input: AdminProductInput,
 ): Promise<AdminProductMutationResult> {
-  return adminMutation(() => shop.updateProduct(id, input));
+  return adminMutation<AdminProductMutationResult>(() => shop.updateProduct(id, input));
 }
 
 export async function setProductActive(
   id: string,
   active: boolean,
 ): Promise<AdminProductMutationResult> {
-  return adminMutation(() => shop.setProductActive(id, active));
+  return adminMutation<AdminProductMutationResult>(() => shop.setProductActive(id, active));
 }
 
 export async function deleteProduct(id: string): Promise<AdminProductDeleteResult> {
-  return adminMutation(() => shop.deleteProduct(id));
+  return adminMutation<AdminProductDeleteResult>(() => shop.deleteProduct(id));
 }
 
 /* Categories */
 
 export async function listAdminCategories(): Promise<AdminReadResult<AdminCategoryView[]>> {
-  return adminRead(() => shop.listAdminCategories());
+  return adminRead<AdminCategoryView[]>(() => shop.listAdminCategories());
 }
 
 export async function createCategory(input: AdminCategoryInput): Promise<AdminCategoryMutationResult> {
-  return adminMutation(() => shop.createCategory(input));
+  return adminMutation<AdminCategoryMutationResult>(() => shop.createCategory(input));
 }
 
 export async function updateCategory(
   id: string,
   input: AdminCategoryInput,
 ): Promise<AdminCategoryMutationResult> {
-  return adminMutation(() => shop.updateCategory(id, input));
+  return adminMutation<AdminCategoryMutationResult>(() => shop.updateCategory(id, input));
 }
 
 export async function deleteCategory(id: string): Promise<AdminCategoryDeleteResult> {
-  return adminMutation(() => shop.deleteCategory(id));
+  return adminMutation<AdminCategoryDeleteResult>(() => shop.deleteCategory(id));
 }
 
 /* Orders */
@@ -228,28 +227,28 @@ export async function deleteCategory(id: string): Promise<AdminCategoryDeleteRes
 export async function listAdminOrders(
   input: AdminOrderListInput = {},
 ): Promise<AdminReadResult<Paginated<AdminOrderSummary>>> {
-  return adminRead(() => shop.listAdminOrders(input));
+  return adminRead<Paginated<AdminOrderSummary>>(() => shop.listAdminOrders(input));
 }
 
 export async function getAdminOrder(
   id: string,
 ): Promise<AdminReadResult<AdminOrderDetail | null>> {
-  return adminRead(() => shop.getAdminOrder(id));
+  return adminRead<AdminOrderDetail | null>(() => shop.getAdminOrder(id));
 }
 
 export async function updateOrderStatus(input: {
   orderId: string;
   status: OrderStatus;
 }): Promise<AdminOrderStatusResult> {
-  return adminMutation(() => shop.updateOrderStatus(input));
+  return adminMutation<AdminOrderStatusResult>(() => shop.updateOrderStatus(input));
 }
 
 export async function cancelOrder(orderId: string): Promise<AdminOrderStatusResult> {
-  return adminMutation(() => shop.cancelOrder(orderId));
+  return adminMutation<AdminOrderStatusResult>(() => shop.cancelOrder(orderId));
 }
 
 /* Customers */
 
 export async function listAdminCustomers(): Promise<AdminReadResult<AdminCustomerView[]>> {
-  return adminRead(() => shop.listAdminCustomers());
+  return adminRead<AdminCustomerView[]>(() => shop.listAdminCustomers());
 }

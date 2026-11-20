@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import { formatPeso } from "../../lib/shop/format";
 import type { CartLineView } from "../../lib/shop/contract";
@@ -15,10 +16,10 @@ export type OrderSummaryProps = {
   reviewHref?: string;
 };
 
-export function OrderSummary(props: OrderSummaryProps) {
-  const itemLabel = () => (props.lineCount === 1 ? "item" : "items");
-  const pieceLabel = () => (props.pieceCount === 1 ? "piece" : "pieces");
-  const disabled = () => props.disabled || props.submitting;
+export function OrderSummary(props: OrderSummaryProps): JSX.Element {
+  const itemLabel: () => "item" | "items" = () => (props.lineCount === 1 ? "item" : "items");
+  const pieceLabel: () => "piece" | "pieces" = () => (props.pieceCount === 1 ? "piece" : "pieces");
+  const disabled: () => boolean = () => props.disabled || props.submitting;
 
   return (
     <aside id={style.orderSummary} aria-labelledby={style.orderSummaryTitle}>

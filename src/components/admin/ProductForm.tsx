@@ -6,14 +6,14 @@ import {
   onSettled,
   Show,
 } from "solid-js";
+import type { Signal, StoreReturn } from "solid-js";
 import { useNavigate } from "@solidjs/router";
-import type {
-  AdminCategoryView,
-  AdminProductView,
-  FieldErrors,
-} from "../../lib/shop/contract";
+import type { Navigator } from "@solidjs/router";
+import type { ZodSafeParseResult } from "zod";
 import { adminProductInputSchema } from "../../lib/shop/contract";
+import type { AdminCategoryView, AdminProductDeleteResult, AdminProductInput, AdminProductMutationResult, AdminProductView, FieldErrors } from "../../lib/shop/contract";
 import { formatPesoInput } from "../../lib/admin/format";
+import type { ProductStatusLabel, StatusTone } from "../../lib/admin/format";
 import { parsePesoToCents } from "../../lib/shop/format";
 import { resolveProductImage } from "../../lib/shop/imagery";
 import {
@@ -26,10 +26,11 @@ import { StatusBadge } from "../shop/StatusBadge";
 import { InlineBanner, type InlineBannerTone } from "../shop/InlineBanner";
 import { AdminButton } from "./AdminButton";
 import { AdminFormField } from "./AdminFormField";
-import { AdminSelect } from "./AdminSelect";
+import { AdminSelect, type AdminSelectOption } from "./AdminSelect";
 import { AdminTextarea } from "./AdminTextarea";
 import { ConfirmDialog } from "./ConfirmDialog";
 import style from "../../styles/components/admin/ProductForm.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type ProductFormProps = {
   initial: AdminProductView | null;
@@ -53,6 +54,10 @@ type FormErrors = {
   active: string;
 };
 
+type ValidationResult =
+  | { ok: true; cents: number }
+  | { ok: false; next: FormErrors };
+
 const emptyErrors: FormErrors = {
   name: "",
   categoryId: "",
@@ -63,24 +68,26 @@ const emptyErrors: FormErrors = {
   active: "",
 };
 
-export function ProductForm(props: ProductFormProps) {
-  const navigate = useNavigate();
+export function ProductForm(props: ProductFormProps): JSX.Element {
+  const navigate: Navigator = useNavigate();
 
-  const [name, setName] = createSignal("");
-  const [categoryId, setCategoryId] = createSignal("");
-  const [price, setPrice] = createSignal("");
-  const [stock, setStock] = createSignal("0");
-  const [image, setImage] = createSignal("");
-  const [description, setDescription] = createSignal("");
-  const [active, setActive] = createSignal(true);
+  const [name, setName]: Signal<string> = createSignal<string>("");
+  const [categoryId, setCategoryId]: Signal<string> = createSignal<string>("");
+  const [price, setPrice]: Signal<string> = createSignal<string>("");
+  const [stock, setStock]: Signal<string> = createSignal<string>("0");
+  const [image, setImage]: Signal<string> = createSignal<string>("");
+  const [description, setDescription]: Signal<string> = createSignal<string>("");
+  const [active, setActive]: Signal<boolean> = createSignal<boolean>(true);
 
-  const [errors, setErrors] = createStore<FormErrors>({ ...emptyErrors });
-  const [banner, setBanner] = createSignal<Banner>();
-  const [saving, setSaving] = createSignal(false);
-  const [deleteOpen, setDeleteOpen] = createSignal(false);
-  const [blockedOpen, setBlockedOpen] = createSignal(false);
-  const [blockedCount, setBlockedCount] = createSignal(0);
-  const [deletePending, setDeletePending] = createSignal(false);
+  const [errors, setErrors]: StoreReturn<FormErrors> = createStore<FormErrors>({
+    ...emptyErrors,
+  });
+  const [banner, setBanner]: Signal<Banner | undefined> = createSignal<Banner>();
+  const [saving, setSaving]: Signal<boolean> = createSignal<boolean>(false);
+  const [deleteOpen, setDeleteOpen]: Signal<boolean> = createSignal<boolean>(false);
+  const [blockedOpen, setBlockedOpen]: Signal<boolean> = createSignal<boolean>(false);
+  const [blockedCount, setBlockedCount]: Signal<number> = createSignal<number>(0);
+  const [deletePending, setDeletePending]: Signal<boolean> = createSignal<boolean>(false);
 
   /**
    * The route remounts this form per product id. Signals still start empty so
@@ -88,8 +95,8 @@ export function ProductForm(props: ProductFormProps) {
    * any later id change, should the route keep the instance) seeds the fields
    * from the current product instead of a value captured at creation time.
    */
-  const seedFromProduct = () => {
-    const product = props.initial;
+  const seedFromProduct: () => void = () => {
+    const product: AdminProductView | null = props.initial;
     setName(product?.name ?? "");
     setCategoryId(product?.category.id ?? "");
     setPrice(product ? formatPesoInput(product.priceCents) : "");
@@ -111,7 +118,7 @@ export function ProductForm(props: ProductFormProps) {
 
   onSettled(seedFromProduct);
 
-  createEffect(
+  createEffect<string | undefined>(
     () => props.initial?.id,
     () => {
       seedFromProduct();
@@ -119,7 +126,7 @@ export function ProductForm(props: ProductFormProps) {
     { defer: true },
   );
 
-  const categoryOptions = () => [
+  const categoryOptions: () => AdminSelectOption[] = () => [
     { value: "", label: "Choose a category" },
     ...props.categories.map((category) => ({
       value: category.id,
@@ -127,24 +134,24 @@ export function ProductForm(props: ProductFormProps) {
     })),
   ];
 
-  const preview = () => resolveProductImage(image());
+  const preview: () => string | undefined = () => resolveProductImage(image());
 
-  const status = () => {
-    if (!active()) return { label: "Inactive", tone: "neutral" as const };
+  const status: () => { label: ProductStatusLabel; tone: StatusTone } = () => {
+    if (!active()) return { label: "Inactive", tone: "neutral" };
     if (Number(stock()) < 1) {
-      return { label: "Out of stock", tone: "warning" as const };
+      return { label: "Out of stock", tone: "warning" };
     }
-    return { label: "Active", tone: "success" as const };
+    return { label: "Active", tone: "success" };
   };
 
-  const clearError = (key: keyof FormErrors) => {
+  const clearError: (key: keyof FormErrors) => void = (key: keyof FormErrors) => {
     if (errors[key].length === 0) return;
     setErrors((draft) => {
       draft[key] = "";
     });
   };
 
-  const applyErrors = (next: FormErrors) => {
+  const applyErrors: (next: FormErrors) => void = (next: FormErrors) => {
     setErrors((draft) => {
       draft.name = next.name;
       draft.categoryId = next.categoryId;
@@ -156,7 +163,7 @@ export function ProductForm(props: ProductFormProps) {
     });
   };
 
-  const mapServerErrors = (fieldErrors: FieldErrors) => {
+  const mapServerErrors: (fieldErrors: FieldErrors) => void = (fieldErrors: FieldErrors) => {
     setErrors((draft) => {
       draft.name = fieldErrors.name ?? "";
       draft.categoryId = fieldErrors.categoryId ?? "";
@@ -168,19 +175,17 @@ export function ProductForm(props: ProductFormProps) {
     });
   };
 
-  const focusFirstInvalid = () => {
+  const focusFirstInvalid: () => void = () => {
     onFlush(() => {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     });
   };
 
-  const validate = ():
-    | { ok: true; cents: number }
-    | { ok: false; next: FormErrors } => {
+  const validate: () => ValidationResult = (): ValidationResult => {
     const next: FormErrors = { ...emptyErrors };
-    const cents = parsePesoToCents(price().trim());
-    const stockValue = Number(stock().trim());
-    const stockValid =
+    const cents: number | null = parsePesoToCents(price().trim());
+    const stockValue: number = Number(stock().trim());
+    const stockValid: boolean =
       stock().trim().length > 0 &&
       Number.isInteger(stockValue) &&
       stockValue >= 0;
@@ -209,7 +214,7 @@ export function ProductForm(props: ProductFormProps) {
       next.description = "Enter a description.";
     }
 
-    const parsed = adminProductInputSchema.safeParse({
+    const parsed: ZodSafeParseResult<AdminProductInput> = adminProductInputSchema.safeParse({
       name: name().trim(),
       categoryId: categoryId(),
       priceCents: cents ?? 1,
@@ -220,8 +225,8 @@ export function ProductForm(props: ProductFormProps) {
     });
 
     if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
+      parsed.error.issues.forEach((issue) => {
+        const key: string = String(issue.path[0] ?? "");
         if (key === "priceCents") {
           next.price = issue.message;
         } else if (key === "categoryId") {
@@ -237,7 +242,7 @@ export function ProductForm(props: ProductFormProps) {
         } else if (key === "active") {
           next.active = issue.message;
         }
-      }
+      });
     }
 
     if (Object.values(next).some((message) => message.length > 0)) {
@@ -247,10 +252,10 @@ export function ProductForm(props: ProductFormProps) {
     return { ok: true, cents: cents ?? 0 };
   };
 
-  const save = async () => {
+  const save: () => Promise<void> = async () => {
     if (saving()) return;
 
-    const checked = validate();
+    const checked: ValidationResult = validate();
     if (!checked.ok) {
       applyErrors(checked.next);
       setBanner({
@@ -265,7 +270,7 @@ export function ProductForm(props: ProductFormProps) {
     setSaving(true);
     setBanner(undefined);
 
-    const input = {
+    const input: AdminProductInput = {
       name: name().trim(),
       categoryId: categoryId(),
       priceCents: checked.cents,
@@ -278,7 +283,7 @@ export function ProductForm(props: ProductFormProps) {
     };
 
     try {
-      const result =
+      const result: AdminProductMutationResult =
         props.mode === "edit" && props.initial
           ? await updateProduct(props.initial.id, input)
           : await createProduct(input);
@@ -325,7 +330,7 @@ export function ProductForm(props: ProductFormProps) {
     }
   };
 
-  const askDelete = () => {
+  const askDelete: () => void = () => {
     if (!props.initial || deletePending()) return;
     if (props.initial.orderItemCount > 0) {
       setBlockedCount(props.initial.orderItemCount);
@@ -335,12 +340,12 @@ export function ProductForm(props: ProductFormProps) {
     setDeleteOpen(true);
   };
 
-  const confirmDelete = async () => {
+  const confirmDelete: () => Promise<void> = async () => {
     if (!props.initial || deletePending()) return;
 
     setDeletePending(true);
     try {
-      const result = await deleteProduct(props.initial.id);
+      const result: AdminProductDeleteResult = await deleteProduct(props.initial.id);
       if (result.ok) {
         setDeleteOpen(false);
         navigate("/admin/products", { state: { toast: "Product deleted." } });
@@ -377,12 +382,12 @@ export function ProductForm(props: ProductFormProps) {
     }
   };
 
-  const markInactive = async () => {
+  const markInactive: () => Promise<void> = async () => {
     if (!props.initial || deletePending()) return;
 
     setDeletePending(true);
     try {
-      const result = await setProductActive(props.initial.id, false);
+      const result: AdminProductMutationResult = await setProductActive(props.initial.id, false);
       if (result.ok) {
         setBlockedOpen(false);
         navigate("/admin/products", {

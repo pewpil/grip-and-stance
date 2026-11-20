@@ -1,5 +1,6 @@
 import { Show } from "solid-js";
 import style from "../../styles/components/admin/AdminPagination.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminPaginationProps = {
   total: number;
@@ -12,11 +13,11 @@ export type AdminPaginationProps = {
   onLoadMore?: () => void;
 };
 
-export function AdminPagination(props: AdminPaginationProps) {
-  const currentPage = () => Math.min(props.page, props.totalPages);
-  const from = () =>
+export function AdminPagination(props: AdminPaginationProps): JSX.Element {
+  const currentPage: () => number = () => Math.min(props.page, props.totalPages);
+  const from: () => number = () =>
     props.total === 0 ? 0 : (currentPage() - 1) * props.pageSize + 1;
-  const to = () => Math.min(currentPage() * props.pageSize, props.total);
+  const to: () => number = () => Math.min(currentPage() * props.pageSize, props.total);
 
   return (
     <nav id={style.adminPagination} aria-label={`${props.label} pagination`}>

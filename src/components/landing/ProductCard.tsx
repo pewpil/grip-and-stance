@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import type { ProductView } from "../../lib/shop/contract";
 import { formatPeso } from "../../lib/shop/format";
@@ -8,10 +9,10 @@ export type ProductCardProps = {
   product: ProductView;
 };
 
-export function ProductCard(props: ProductCardProps) {
-  const soldOut = () => !props.product.available;
-  const imageSrc = () => resolveProductImage(props.product.image);
-  const href = () => `/shop/${props.product.slug}`;
+export function ProductCard(props: ProductCardProps): JSX.Element {
+  const soldOut: () => boolean = () => !props.product.available;
+  const imageSrc: () => string | undefined = () => resolveProductImage(props.product.image);
+  const href: () => string = () => `/shop/${props.product.slug}`;
 
   return (
     <article

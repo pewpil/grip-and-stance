@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { formatPeso } from "../../lib/shop/format";
 import style from "../../styles/components/shop/CartSummary.module.css";
@@ -13,9 +14,9 @@ export type CartSummaryProps = {
   clearDisabled?: boolean;
 };
 
-export function CartSummary(props: CartSummaryProps) {
-  const itemLabel = () => (props.lineCount === 1 ? "item" : "items");
-  const pieceLabel = () => (props.pieceCount === 1 ? "piece" : "pieces");
+export function CartSummary(props: CartSummaryProps): JSX.Element {
+  const itemLabel: () => "item" | "items" = () => (props.lineCount === 1 ? "item" : "items");
+  const pieceLabel: () => "piece" | "pieces" = () => (props.pieceCount === 1 ? "piece" : "pieces");
 
   return (
     <aside id={style.cartSummary} aria-labelledby={style.summaryTitle}>

@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import style from "../../styles/components/shop/ProductGridSkeleton.module.css";
 
@@ -6,9 +7,9 @@ export type ProductGridSkeletonProps = {
   count?: number;
 };
 
-export function ProductGridSkeleton(props: ProductGridSkeletonProps) {
-  const slots = () =>
-    Array.from({ length: props.count ?? 8 }, (_, index) => index);
+export function ProductGridSkeleton(props: ProductGridSkeletonProps): JSX.Element {
+  const slots: () => number[] = () =>
+    Array.from<unknown, number>({ length: props.count ?? 8 }, (_, index) => index);
 
   return (
     <section id={style.productSkeleton} aria-busy="true" aria-live="polite">

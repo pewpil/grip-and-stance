@@ -7,7 +7,9 @@ import {
   onFlush,
   Show,
 } from "solid-js";
+import type { Signal, SourceAccessor, StoreReturn } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
+import type { Location, Navigator } from "@solidjs/router";
 import monogram from "../../../assets/brand/monogram.svg";
 import wordmarkInverse from "../../../assets/brand/wordmark-inverse.svg";
 import { AdminButton } from "../../../components/admin/AdminButton";
@@ -15,8 +17,11 @@ import { AdminFormField } from "../../../components/admin/AdminFormField";
 import { AdminRedirect } from "../../../components/admin/AdminRedirect";
 import { InlineBanner, type InlineBannerTone } from "../../../components/shop/InlineBanner";
 import { adminLoginSchema } from "../../../lib/shop/contract";
+import type { AdminLoginInput, AdminLoginResult, AdminSession } from "../../../lib/shop/contract";
 import { adminLogin, getAdminSession } from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/admin/login.module.css";
+import type { ZodSafeParseResult } from "zod";
+import type { JSX } from "@solidjs/web";
 
 type LoginErrors = {
   email: string;
@@ -31,47 +36,49 @@ type Banner = {
 
 const emptyErrors: LoginErrors = { email: "", password: "" };
 
-export default function AdminLoginPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const session = createMemo(() => getAdminSession());
+export default function AdminLoginPage(): JSX.Element {
+  const navigate: Navigator = useNavigate();
+  const location: Location<unknown> = useLocation<unknown>();
+  const session: SourceAccessor<AdminSession | null> = createMemo<AdminSession | null>(() => getAdminSession());
 
-  const [email, setEmail] = createSignal("");
-  const [password, setPassword] = createSignal("");
-  const [submitting, setSubmitting] = createSignal(false);
-  const [banner, setBanner] = createSignal<Banner>();
-  const [errors, setErrors] = createStore<LoginErrors>({ ...emptyErrors });
+  const [email, setEmail]: Signal<string> = createSignal<string>("");
+  const [password, setPassword]: Signal<string> = createSignal<string>("");
+  const [submitting, setSubmitting]: Signal<boolean> = createSignal<boolean>(false);
+  const [banner, setBanner]: Signal<Banner | undefined> = createSignal<Banner>();
+  const [errors, setErrors]: StoreReturn<LoginErrors> = createStore<LoginErrors>({
+    ...emptyErrors,
+  });
 
-  const expired = () => location.query.expired === "1";
+  const expired: () => boolean = () => location.query.expired === "1";
 
-  const applyErrors = (next: LoginErrors) => {
+  const applyErrors: (next: LoginErrors) => void = (next: LoginErrors) => {
     setErrors((draft) => {
       draft.email = next.email;
       draft.password = next.password;
     });
   };
 
-  const focusFirstInvalid = () => {
+  const focusFirstInvalid: () => void = () => {
     onFlush(() => {
       document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     });
   };
 
-  const submit = async () => {
+  const submit: () => Promise<void> = async () => {
     if (submitting()) return;
 
-    const parsed = adminLoginSchema.safeParse({
+    const parsed: ZodSafeParseResult<AdminLoginInput> = adminLoginSchema.safeParse({
       email: email().trim(),
       password: password(),
     });
 
     if (!parsed.success) {
       const next: LoginErrors = { ...emptyErrors };
-      for (const issue of parsed.error.issues) {
-        const key = String(issue.path[0] ?? "");
+      parsed.error.issues.forEach((issue) => {
+        const key: string = String(issue.path[0] ?? "");
         if (key === "email") next.email = issue.message;
         if (key === "password") next.password = issue.message;
-      }
+      });
       applyErrors(next);
       setBanner({
         tone: "critical",
@@ -87,7 +94,7 @@ export default function AdminLoginPage() {
     setSubmitting(true);
 
     try {
-      const result = await adminLogin({
+      const result: AdminLoginResult = await adminLogin({
         email: email().trim(),
         password: password(),
       });

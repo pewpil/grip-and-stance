@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { PaymentMethod } from "../../lib/shop/contract";
 import style from "../../styles/components/shop/PaymentOption.module.css";
 
@@ -11,8 +12,8 @@ export type PaymentOptionProps = {
   onSelect: (value: PaymentMethod) => void;
 };
 
-export function PaymentOption(props: PaymentOptionProps) {
-  const select = () => props.onSelect(props.value);
+export function PaymentOption(props: PaymentOptionProps): JSX.Element {
+  const select: () => void = () => props.onSelect(props.value);
 
   return (
     <label

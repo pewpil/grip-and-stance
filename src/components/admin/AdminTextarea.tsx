@@ -1,5 +1,6 @@
 import { createUniqueId, Show } from "solid-js";
 import style from "../../styles/components/admin/AdminTextarea.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminTextareaProps = {
   label: string;
@@ -15,12 +16,12 @@ export type AdminTextareaProps = {
   maxLength?: number;
 };
 
-export function AdminTextarea(props: AdminTextareaProps) {
-  const fieldId = createUniqueId();
-  const hintId = `${fieldId}-hint`;
-  const errorId = `${fieldId}-error`;
+export function AdminTextarea(props: AdminTextareaProps): JSX.Element {
+  const fieldId: string = createUniqueId();
+  const hintId: string = `${fieldId}-hint`;
+  const errorId: string = `${fieldId}-error`;
 
-  const describedBy = () => {
+  const describedBy: () => string | undefined = () => {
     const ids: string[] = [];
     if (props.hint) ids.push(hintId);
     if (props.error) ids.push(errorId);

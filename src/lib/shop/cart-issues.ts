@@ -18,8 +18,8 @@ const primaryPriority: Record<Exclude<CartIssueKind, "price-change">, number> = 
 export function dedupeCartIssues(
   issues: readonly CartIssue[],
 ): CartIssue[] {
-  const primary = new Map<string, CartIssue>();
-  const priceChanges = new Map<string, CartIssue>();
+  const primary: Map<string, CartIssue> = new Map<string, CartIssue>();
+  const priceChanges: Map<string, CartIssue> = new Map<string, CartIssue>();
 
   for (const issue of issues) {
     if (issue.kind === "price-change") {
@@ -27,7 +27,7 @@ export function dedupeCartIssues(
       continue;
     }
 
-    const current = primary.get(issue.productId);
+    const current: CartIssue | undefined = primary.get(issue.productId);
     if (
       current === undefined ||
       primaryPriority[issue.kind] <
@@ -37,7 +37,7 @@ export function dedupeCartIssues(
     }
   }
 
-  const keep = new Set<CartIssue>([
+  const keep: Set<CartIssue> = new Set<CartIssue>([
     ...primary.values(),
     ...priceChanges.values(),
   ]);

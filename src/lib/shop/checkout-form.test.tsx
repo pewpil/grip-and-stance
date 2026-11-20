@@ -6,6 +6,7 @@ import {
   firstInvalidCheckoutField,
   focusFirstInvalidCheckout,
   validateCheckout,
+  type CheckoutErrors,
 } from "./checkout-form";
 import { dedupeCartIssues } from "./cart-issues";
 import type { CartIssue } from "./contract";
@@ -14,7 +15,7 @@ afterEach(cleanup);
 
 describe("checkout validation", () => {
   it("reports each missing contact field with its form copy", () => {
-    const errors = validateCheckout({
+    const errors: CheckoutErrors = validateCheckout({
       name: "",
       email: "not-an-email",
       contact: "12",
@@ -30,7 +31,7 @@ describe("checkout validation", () => {
   });
 
   it("accepts a complete customer with a loosely formatted contact number", () => {
-    const errors = validateCheckout({
+    const errors: CheckoutErrors = validateCheckout({
       name: "Ada Reyes",
       email: "ada@example.com",
       contact: "+63 917 555 0148",
@@ -62,7 +63,7 @@ describe("checkout validation", () => {
   });
 
   it("focuses the first control marked invalid inside the form", () => {
-    const form = document.createElement("form");
+    const form: HTMLFormElement = document.createElement("form");
     form.innerHTML = `
       <input id="valid" />
       <input id="first-invalid" aria-invalid="true" />
@@ -90,17 +91,17 @@ describe("CheckoutField", () => {
       />
     ));
 
-    const input = screen.getByLabelText(/Customer name/);
+    const input: HTMLElement = screen.getByLabelText(/Customer name/);
     expect(input).toHaveAttribute("aria-invalid", "true");
 
-    const error = screen.getByRole("alert");
+    const error: HTMLElement = screen.getByRole("alert");
     expect(error).toHaveTextContent("Enter a full name.");
     expect(input.getAttribute("aria-describedby")).toBe(error.id);
   });
 });
 
 describe("dedupeCartIssues", () => {
-  const makeIssue = (
+  const makeIssue: (kind: CartIssue["kind"], productId?: string) => CartIssue = (
     kind: CartIssue["kind"],
     productId = "p1",
   ): CartIssue => ({
@@ -115,7 +116,7 @@ describe("dedupeCartIssues", () => {
   });
 
   it("keeps inactive and drops a duplicate out-of-stock issue", () => {
-    const issues = dedupeCartIssues([
+    const issues: CartIssue[] = dedupeCartIssues([
       makeIssue("inactive"),
       makeIssue("out-of-stock"),
     ]);
@@ -125,7 +126,7 @@ describe("dedupeCartIssues", () => {
   });
 
   it("keeps a price change alongside the unavailable reason", () => {
-    const issues = dedupeCartIssues([
+    const issues: CartIssue[] = dedupeCartIssues([
       makeIssue("out-of-stock"),
       makeIssue("price-change"),
     ]);

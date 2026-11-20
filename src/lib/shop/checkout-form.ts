@@ -33,7 +33,7 @@ export const emptyCheckoutErrors: CheckoutErrors = {
 };
 
 /** Contact fields in the order they appear in the form. */
-export const checkoutFieldOrder = [
+export const checkoutFieldOrder: readonly ["name", "email", "contact", "address"] = [
   "name",
   "email",
   "contact",
@@ -49,12 +49,12 @@ export function validateCheckout(draft: CheckoutDraft): CheckoutErrors {
     next.name = "Enter a full name.";
   }
 
-  const emailValue = draft.email.trim();
+  const emailValue: string = draft.email.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
     next.email = "Enter an email like name@example.com.";
   }
 
-  const digits = draft.contact.replace(/\D/g, "");
+  const digits: string = draft.contact.replace(/\D/g, "");
   if (draft.contact.trim().length === 0 || digits.length < 7) {
     next.contact = "Enter a contact number.";
   }
@@ -80,7 +80,7 @@ export function firstInvalidCheckoutField(
 export function focusFirstInvalidCheckout(
   root: ParentNode | null | undefined,
 ): boolean {
-  const element = root?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  const element: HTMLElement | null | undefined = root?.querySelector<HTMLElement>('[aria-invalid="true"]');
   if (!element) return false;
   element.focus();
   return true;

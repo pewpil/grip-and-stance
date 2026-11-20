@@ -1,5 +1,6 @@
 import { createUniqueId, For, Show } from "solid-js";
 import style from "../../styles/components/admin/AdminSelect.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminSelectOption = {
   value: string;
@@ -18,12 +19,12 @@ export type AdminSelectProps = {
   name?: string;
 };
 
-export function AdminSelect(props: AdminSelectProps) {
-  const fieldId = createUniqueId();
-  const hintId = `${fieldId}-hint`;
-  const errorId = `${fieldId}-error`;
+export function AdminSelect(props: AdminSelectProps): JSX.Element {
+  const fieldId: string = createUniqueId();
+  const hintId: string = `${fieldId}-hint`;
+  const errorId: string = `${fieldId}-error`;
 
-  const describedBy = () => {
+  const describedBy: () => string | undefined = () => {
     const ids: string[] = [];
     if (props.hint) ids.push(hintId);
     if (props.error) ids.push(errorId);

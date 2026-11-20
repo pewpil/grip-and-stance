@@ -8,6 +8,7 @@ import {
   refresh,
   Show,
 } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
 import { AdminCustomerRow } from "../../../components/admin/AdminCustomerRow";
 import { AdminPageHeader } from "../../../components/admin/AdminPageHeader";
 import { AdminPagination } from "../../../components/admin/AdminPagination";
@@ -15,38 +16,40 @@ import { AdminReadFallback } from "../../../components/admin/AdminReadFallback";
 import { AdminTable } from "../../../components/admin/AdminTable";
 import { AdminTableSkeleton } from "../../../components/admin/AdminTableSkeleton";
 import { EmptyState } from "../../../components/shop/EmptyState";
-import { createAdminPager } from "../../../lib/admin/viewport";
+import { createAdminPager, type AdminPager } from "../../../lib/admin/viewport";
 import { listAdminCustomers } from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/admin/customers.module.css";
+import type { AdminAccessFailure, AdminCustomerView, AdminReadResult } from "../../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
-export default function AdminCustomersPage() {
-  const [page, setPage] = createSignal(1);
-  const { baseSize, pageSize, loadMore, reset: resetLoadMore } = createAdminPager();
+export default function AdminCustomersPage(): JSX.Element {
+  const [page, setPage]: Signal<number> = createSignal<number>(1);
+  const { baseSize, pageSize, loadMore, reset: resetLoadMore }: AdminPager = createAdminPager();
 
-  const customers = createMemo(() => listAdminCustomers());
+  const customers: SourceAccessor<AdminReadResult<AdminCustomerView[]>> = createMemo<AdminReadResult<AdminCustomerView[]>>(() => listAdminCustomers());
 
-  const data = () => {
-    const result = customers();
+  const data: () => AdminCustomerView[] | undefined = () => {
+    const result: AdminReadResult<AdminCustomerView[]> = customers();
     return result.ok ? result.data : undefined;
   };
 
-  const failure = () => {
-    const result = customers();
+  const failure: () => AdminAccessFailure | undefined = () => {
+    const result: AdminReadResult<AdminCustomerView[]> = customers();
     return result.ok ? undefined : result;
   };
 
-  const total = () => data()?.length ?? 0;
-  const totalPages = () => Math.max(1, Math.ceil(total() / pageSize()));
-  const currentPage = () => Math.min(page(), totalPages());
-  const pageItems = () =>
+  const total: () => number = () => data()?.length ?? 0;
+  const totalPages: () => number = () => Math.max(1, Math.ceil(total() / pageSize()));
+  const currentPage: () => number = () => Math.min(page(), totalPages());
+  const pageItems: () => AdminCustomerView[] = () =>
     (data() ?? []).slice(
       (currentPage() - 1) * pageSize(),
       currentPage() * pageSize(),
     );
 
-  const retry = () => refresh(customers);
+  const retry: () => Promise<AdminReadResult<AdminCustomerView[]>> = () => refresh(customers);
 
-  createEffect(
+  createEffect<number>(
     () => baseSize(),
     () => {
       resetLoadMore();

@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import style from "../../styles/components/shop/InlineBanner.module.css";
 
@@ -17,7 +18,7 @@ export type InlineBannerProps = {
   action?: InlineBannerAction;
 };
 
-export function InlineBanner(props: InlineBannerProps) {
+export function InlineBanner(props: InlineBannerProps): JSX.Element {
   return (
     <div
       id={style.inlineBanner}

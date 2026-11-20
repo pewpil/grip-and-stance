@@ -14,9 +14,12 @@
  */
 import 'server-only';
 
+import type { BinaryLike } from 'node:crypto';
 import { createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import type { RequestEvent } from '@solidjs/web';
 import { getRequestEvent } from '@solidjs/web';
+import type { ZodSafeParseResult } from 'zod';
 import { env } from 'virtual:solid-env/server';
 
 import {
@@ -26,19 +29,20 @@ import {
   type AdminSession,
 } from '../../lib/shop/contract';
 import { getSession, setSession } from '../session';
+import type { SessionAdmin, SessionData } from '../session';
 import { normalizeEmail } from './normalize';
 
-const scrypt = promisify(scryptCallback);
+const scrypt: (arg1: BinaryLike, arg2: BinaryLike, arg3: number) => Promise<unknown> = promisify(scryptCallback);
 
 /**
  * Small in-memory lockout for the demo login. One process only; a real
  * deployment would use a shared store. Eight failures in fifteen minutes
  * lock the caller out for five minutes.
  */
-const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_MAX_FAILURES = 8;
-const RATE_LOCK_MS = 5 * 60 * 1000;
-const RATE_PRUNE_MS = 30 * 60 * 1000;
+const RATE_WINDOW_MS: number = 15 * 60 * 1000;
+const RATE_MAX_FAILURES: number = 8;
+const RATE_LOCK_MS: number = 5 * 60 * 1000;
+const RATE_PRUNE_MS: number = 30 * 60 * 1000;
 
 type AttemptRecord = {
   failures: number;
@@ -46,14 +50,14 @@ type AttemptRecord = {
   lockedUntil: number;
 };
 
-const attempts = new Map<string, AttemptRecord>();
-let lastPrune = 0;
+const attempts: Map<string, AttemptRecord> = new Map<string, AttemptRecord>();
+let lastPrune: number = 0;
 
 function clientKey(): string {
-  const event = getRequestEvent();
-  const request = event?.request;
+  const event: RequestEvent | undefined = getRequestEvent();
+  const request: Request | undefined = event?.request;
   if (!request) return 'local';
-  const forwarded = request.headers.get('x-forwarded-for');
+  const forwarded: string | null = request.headers.get('x-forwarded-for');
   return (
     forwarded?.split(',')[0]?.trim() ||
     request.headers.get('x-real-ip')?.trim() ||
@@ -72,9 +76,9 @@ function pruneAttempts(now: number): void {
 }
 
 function rateLimitState(key: string): { limited: boolean; retryAfterSeconds: number } {
-  const now = Date.now();
+  const now: number = Date.now();
   pruneAttempts(now);
-  const record = attempts.get(key);
+  const record: AttemptRecord | undefined = attempts.get(key);
   if (!record) return { limited: false, retryAfterSeconds: 0 };
 
   if (record.lockedUntil > now) {
@@ -93,8 +97,8 @@ function rateLimitState(key: string): { limited: boolean; retryAfterSeconds: num
 }
 
 function recordFailure(key: string): void {
-  const now = Date.now();
-  const record = attempts.get(key);
+  const now: number = Date.now();
+  const record: AttemptRecord | undefined = attempts.get(key);
   if (!record || now - record.windowStart > RATE_WINDOW_MS) {
     attempts.set(key, { failures: 1, windowStart: now, lockedUntil: 0 });
     return;
@@ -111,26 +115,26 @@ function clearFailures(key: string): void {
 }
 
 export class AdminUnauthorizedError extends Error {
-  readonly code = 'unauthorized';
+  readonly code: string = 'unauthorized';
 
-  constructor(message = 'Admin session required.') {
+  constructor(message: string = 'Admin session required.') {
     super(message);
     this.name = 'AdminUnauthorizedError';
   }
 }
 
 function configuredEmail(): string | null {
-  const value = env.ADMIN_DEMO_EMAIL;
+  const value: string | undefined = env.ADMIN_DEMO_EMAIL;
   return value && value.trim() ? normalizeEmail(value) : null;
 }
 
 function configuredHash(): string | null {
-  const value = env.ADMIN_DEMO_PASSWORD_HASH;
+  const value: string | undefined = env.ADMIN_DEMO_PASSWORD_HASH;
   return value && value.trim() ? value.trim() : null;
 }
 
 function configuredPassword(): string | null {
-  const value = env.ADMIN_DEMO_PASSWORD;
+  const value: string | undefined = env.ADMIN_DEMO_PASSWORD;
   return value && value.length > 0 ? value : null;
 }
 
@@ -148,12 +152,14 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(sha256(a), sha256(b));
 }
 
-function parseScryptHash(value: string): { salt: Buffer; hash: Buffer } | null {
-  const parts = value.split(':');
+type ScryptHash = { salt: Buffer; hash: Buffer };
+
+function parseScryptHash(value: string): ScryptHash | null {
+  const parts: string[] = value.split(':');
   if (parts.length !== 3 || parts[0] !== 'scrypt') return null;
   try {
-    const salt = Buffer.from(parts[1], 'hex');
-    const hash = Buffer.from(parts[2], 'hex');
+    const salt: Buffer<ArrayBuffer> = Buffer.from(parts[1], 'hex');
+    const hash: Buffer<ArrayBuffer> = Buffer.from(parts[2], 'hex');
     if (salt.length < 8 || hash.length < 16) return null;
     return { salt, hash };
   } catch {
@@ -162,15 +168,15 @@ function parseScryptHash(value: string): { salt: Buffer; hash: Buffer } | null {
 }
 
 async function verifyPassword(candidate: string): Promise<boolean> {
-  const hash = configuredHash();
+  const hash: string | null = configuredHash();
   if (hash) {
-    const parsed = parseScryptHash(hash);
+    const parsed: ScryptHash | null = parseScryptHash(hash);
     if (!parsed) return false;
-    const derived = (await scrypt(candidate, parsed.salt, parsed.hash.length)) as Buffer;
+    const derived: Buffer<ArrayBufferLike> = (await scrypt(candidate, parsed.salt, parsed.hash.length)) as Buffer;
     return timingSafeEqual(derived, parsed.hash);
   }
 
-  const password = configuredPassword();
+  const password: string | null = configuredPassword();
   return password !== null && safeEqual(candidate, password);
 }
 
@@ -180,8 +186,8 @@ async function verifyPassword(candidate: string): Promise<boolean> {
  * password was wrong.
  */
 export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResult> {
-  const key = clientKey();
-  const limit = rateLimitState(key);
+  const key: string = clientKey();
+  const limit: { limited: boolean; retryAfterSeconds: number; } = rateLimitState(key);
   if (limit.limited) {
     return {
       ok: false,
@@ -191,7 +197,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
     };
   }
 
-  const parsed = adminLoginSchema.safeParse(input);
+  const parsed: ZodSafeParseResult<AdminLoginInput> = adminLoginSchema.safeParse(input);
   if (!parsed.success) {
     recordFailure(key);
     return {
@@ -201,7 +207,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
     };
   }
 
-  const email = configuredEmail();
+  const email: string | null = configuredEmail();
   if (!email || (configuredHash() === null && configuredPassword() === null)) {
     return {
       ok: false,
@@ -210,10 +216,10 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
     };
   }
 
-  const emailMatches = safeEqual(normalizeEmail(parsed.data.email), email);
+  const emailMatches: boolean = safeEqual(normalizeEmail(parsed.data.email), email);
   // Always run the password check so a wrong email and a wrong password take
   // the same path; `emailMatches` is folded in afterwards.
-  const passwordMatches = await verifyPassword(parsed.data.password);
+  const passwordMatches: boolean = await verifyPassword(parsed.data.password);
 
   if (!emailMatches || !passwordMatches) {
     recordFailure(key);
@@ -226,7 +232,7 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
 
   clearFailures(key);
 
-  const session = (await getSession()) ?? {};
+  const session: SessionData = (await getSession()) ?? {};
   await setSession({
     ...session,
     admin: { email, simulated: true },
@@ -237,20 +243,20 @@ export async function loginAdmin(input: AdminLoginInput): Promise<AdminLoginResu
 
 /** Removes the admin identity, keeping the guest cart intact. */
 export async function logoutAdmin(): Promise<void> {
-  const session = await getSession();
+  const session: SessionData | null = await getSession();
   if (!session) return;
-  const { admin: _admin, ...rest } = session;
+  const { admin: _admin, ...rest }: SessionData = session;
   await setSession(rest);
 }
 
 /** The current admin session, or null when absent, tampered, or stale. */
 export async function getAdminSession(): Promise<AdminSession | null> {
-  const session = await getSession();
-  const admin = session?.admin;
+  const session: SessionData | null = await getSession();
+  const admin: SessionAdmin | undefined = session?.admin;
   if (!admin || admin.simulated !== true) return null;
   if (typeof admin.email !== 'string') return null;
 
-  const email = configuredEmail();
+  const email: string | null = configuredEmail();
   if (!email) return null;
   if (normalizeEmail(admin.email) !== email) return null;
 
@@ -259,7 +265,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
 
 /** Every admin read and mutation calls this first. */
 export async function requireAdmin(): Promise<AdminSession> {
-  const admin = await getAdminSession();
+  const admin: AdminSession | null = await getAdminSession();
   if (!admin) throw new AdminUnauthorizedError();
   return admin;
 }

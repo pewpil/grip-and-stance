@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import style from "../../styles/components/landing/AnnouncementBar.module.css";
 
-export function AnnouncementBar() {
+export function AnnouncementBar(): JSX.Element {
   return (
     <div id={style.announcementBar} role="region" aria-label="Announcement">
       <div id={style.announcementInner}>

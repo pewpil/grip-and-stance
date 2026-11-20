@@ -1,13 +1,14 @@
 import { For } from "solid-js";
-import type { OrderTimelineStep } from "../../lib/shop/contract";
 import { formatAdminTime } from "../../lib/admin/format";
 import style from "../../styles/components/admin/AdminTimeline.module.css";
+import type { OrderTimelineStep } from "../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
 export type AdminTimelineProps = {
   steps: readonly OrderTimelineStep[];
 };
 
-export function AdminTimeline(props: AdminTimelineProps) {
+export function AdminTimeline(props: AdminTimelineProps): JSX.Element {
   return (
     <ol id={style.adminTimeline}>
       <For each={props.steps}>

@@ -1,7 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import garmentTee from "../../assets/garments/garment-tee.svg";
 import style from "../../styles/components/landing/Hero.module.css";
 
-export function Hero() {
+export function Hero(): JSX.Element {
   return (
     <section id={style.hero} aria-labelledby={style.heroTitle}>
       <div id={style.heroMedia} aria-hidden="true">

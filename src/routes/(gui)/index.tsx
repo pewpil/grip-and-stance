@@ -1,4 +1,6 @@
 import { createMemo, Errored, For, Loading, Show } from "solid-js";
+import type { SourceAccessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { CategoryTile } from "../../components/landing/CategoryTile";
 import { EditorialBand } from "../../components/landing/EditorialBand";
 import { Footer } from "../../components/landing/Footer";
@@ -10,11 +12,12 @@ import { SectionHeader } from "../../components/landing/SectionHeader";
 import { EmptyState } from "../../components/shop/EmptyState";
 import { ProductGridSkeleton } from "../../components/shop/ProductGridSkeleton";
 import { categories } from "../../data/landing";
+import type { ProductListResult } from "../../lib/shop/contract";
 import { listProducts } from "../../server/shop/functions";
 import style from "../../styles/pages/(gui)/index.module.css";
 
-export default function Home() {
-  const featured = createMemo(() => listProducts({ sort: "featured" }));
+export default function Home(): JSX.Element {
+  const featured: SourceAccessor<ProductListResult> = createMemo<ProductListResult>(() => listProducts({ sort: "featured" }));
 
   return (
     <div id={style.page}>

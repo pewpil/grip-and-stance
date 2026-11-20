@@ -9,6 +9,7 @@ import 'server-only';
 
 import type { Category, Order, OrderItem, Product } from '@prisma/client';
 import { Prisma } from '@prisma/client';
+import type { z, ZodSafeParseResult } from 'zod';
 
 import {
   adminCategoryInputSchema,
@@ -25,35 +26,46 @@ import {
   productListInputSchema,
   productSlugSchema,
   type AdminCategoryDeleteResult,
+  type AdminCategoryInput,
   type AdminCategoryMutationResult,
   type AdminCategoryView,
   type AdminCustomerView,
+  type AdminLoginInput,
+  type AdminLoginResult,
   type AdminOrderDetail,
   type AdminOrderStatusResult,
   type AdminOrderSummary,
   type AdminOverview,
   type AdminProductDeleteResult,
+  type AdminProductInput,
   type AdminProductListInput,
   type AdminProductListResult,
   type AdminProductMutationResult,
+  type AdminProductStatus,
   type AdminProductView,
   type AdminSession,
+  type CartIssue,
   type CartMutationResult,
   type CartView,
+  type CategoryView,
+  type CheckoutInput,
   type CheckoutResult,
+  type OrderItemView,
   type OrderStatus,
   type OrderView,
   type Paginated,
   type ProductDetailResult,
+  type ProductListInput,
   type ProductListResult,
   type ProductView,
+  type SortOption,
   type StorefrontCategory,
 } from '../../lib/shop/contract';
 import { nextOrderStatus, canCancelOrder, canTransitionOrder, statusTimestampField } from '../../lib/shop/order-status';
 import { db } from '../db';
 import { getSession } from '../session';
+import type { SessionData, SessionLastOrder } from '../session';
 import { getAdminSession, loginAdmin, logoutAdmin, requireAdmin } from './admin-auth';
-import type { AdminLoginInput, AdminCategoryInput } from '../../lib/shop/contract';
 import {
   buildCartView,
   diffCartForCheckout,
@@ -82,6 +94,8 @@ import {
   isOrderAmountSupported,
   OrderAmountTooLargeError,
   serializeDate,
+  type CustomerOrderRow,
+  type OrderLinesDraft,
 } from './orders';
 import { fromDbPaymentMethod, toDbPaymentMethod } from './payment';
 import {
@@ -127,6 +141,9 @@ function isNotFound(error: unknown): boolean {
 /* -------------------------------------------------------------------------- */
 
 type ProductRow = Product & { category: Category };
+type AdminProductRow = ProductRow & { _count: { orderItems: number } };
+type CategoryWithProductCount = Category & { _count: { products: number } };
+type CategoryCountRow = { categoryId: string; _count: { _all: number } };
 
 function toProductView(product: ProductRow): ProductView {
   return {
@@ -165,11 +182,13 @@ function toCartProduct(product: ProductRow): CartProduct {
 }
 
 function toCartProductMap(products: readonly ProductRow[]): Map<string, CartProduct> {
-  return new Map(products.map((product) => [product.id, toCartProduct(product)]));
+  return new Map<string, CartProduct>(
+    products.map((product): [string, CartProduct] => [product.id, toCartProduct(product)]),
+  );
 }
 
 function toOrderView(order: Order & { items: OrderItem[] }): OrderView {
-  const items = order.items.map((item) => ({
+  const items: OrderItemView[] = order.items.map((item) => ({
     productId: item.productId,
     name: item.snapshotName,
     quantity: item.quantity,
@@ -199,9 +218,12 @@ function toOrderView(order: Order & { items: OrderItem[] }): OrderView {
 }
 
 type OrderWithItems = Order & { items: OrderItem[] };
+type OrderItemsInclude = {
+  items: { orderBy: ({ createdAt: 'asc' } | { id: 'asc' })[] };
+};
 
 function toAdminOrderDetail(order: OrderWithItems): AdminOrderDetail {
-  const view = toOrderView(order);
+  const view: OrderView = toOrderView(order);
   return {
     ...view,
     emailNormalized: order.emailNormalized,
@@ -214,6 +236,15 @@ function toAdminOrderDetail(order: OrderWithItems): AdminOrderDetail {
 }
 
 type OrderWithQuantities = Order & { items: { quantity: number }[] };
+type AdminOverviewTransactionResult = [
+  number,
+  number,
+  number,
+  number,
+  { _sum: { totalCents: number | null } },
+  { emailNormalized: string }[],
+  OrderWithQuantities[],
+];
 
 function toAdminOrderSummary(order: OrderWithQuantities): AdminOrderSummary {
   return {
@@ -231,9 +262,7 @@ function toAdminOrderSummary(order: OrderWithQuantities): AdminOrderSummary {
   };
 }
 
-function toAdminProduct(
-  product: ProductRow & { _count: { orderItems: number } },
-): AdminProductView {
+function toAdminProduct(product: AdminProductRow): AdminProductView {
   return {
     ...toProductView(product),
     createdAt: serializeDate(product.createdAt),
@@ -242,7 +271,7 @@ function toAdminProduct(
   };
 }
 
-function toAdminCategory(category: Category & { _count: { products: number } }): AdminCategoryView {
+function toAdminCategory(category: CategoryWithProductCount): AdminCategoryView {
   return {
     id: category.id,
     name: category.name,
@@ -258,10 +287,10 @@ function toAdminCategory(category: Category & { _count: { products: number } }):
 /* -------------------------------------------------------------------------- */
 
 export async function listProducts(rawInput: unknown): Promise<ProductListResult> {
-  const input = parseOrThrow(productListInputSchema.safeParse(rawInput ?? {}));
-  const search = input.search?.trim();
-  const categorySlug = input.category?.trim();
-  const sort = input.sort ?? 'featured';
+  const input: ProductListInput = parseOrThrow<ProductListInput>(productListInputSchema.safeParse(rawInput ?? {}));
+  const search: string | undefined = input.search?.trim();
+  const categorySlug: string | undefined = input.category?.trim();
+  const sort: SortOption = input.sort ?? 'featured';
 
   const where: Prisma.ProductWhereInput = {
     active: true,
@@ -276,7 +305,11 @@ export async function listProducts(rawInput: unknown): Promise<ProductListResult
         ? [{ priceCents: 'desc' }, { name: 'asc' }]
         : [{ createdAt: 'asc' }, { name: 'asc' }];
 
-  const [products, categories, counts] = await Promise.all([
+  const [products, categories, counts]: [
+    ProductRow[],
+    CategoryView[],
+    CategoryCountRow[],
+  ] = await Promise.all([
     db.product.findMany({ where, orderBy, include: { category: true } }),
     db.category.findMany({
       orderBy: { createdAt: 'asc' },
@@ -289,7 +322,9 @@ export async function listProducts(rawInput: unknown): Promise<ProductListResult
     }),
   ]);
 
-  const countByCategory = new Map(counts.map((row) => [row.categoryId, row._count._all]));
+  const countByCategory: Map<string, number> = new Map<string, number>(
+    counts.map((row): [string, number] => [row.categoryId, row._count._all]),
+  );
   const storefrontCategories: StorefrontCategory[] = categories
     .map((category) => ({
       id: category.id,
@@ -308,17 +343,17 @@ export async function listProducts(rawInput: unknown): Promise<ProductListResult
 
 /** Active product by slug; inactive, unknown, and malformed slugs return null. */
 export async function getProductBySlug(rawSlug: unknown): Promise<ProductDetailResult | null> {
-  const parsed = productSlugSchema.safeParse(rawSlug);
+  const parsed: ZodSafeParseResult<string> = productSlugSchema.safeParse(rawSlug);
   if (!parsed.success) return null;
-  const slug = parsed.data;
+  const slug: string = parsed.data;
 
-  const product = await db.product.findFirst({
+  const product: ProductRow | null = await db.product.findFirst({
     where: { slug, active: true },
     include: { category: true },
   });
   if (!product) return null;
 
-  const related = await db.product.findMany({
+  const related: ProductRow[] = await db.product.findMany({
     where: {
       active: true,
       stock: { gt: 0 },
@@ -337,7 +372,7 @@ export async function getProductBySlug(rawSlug: unknown): Promise<ProductDetailR
 }
 
 export async function listStorefrontCategories(): Promise<StorefrontCategory[]> {
-  const { categories } = await listProducts({});
+  const { categories }: ProductListResult = await listProducts({});
   return categories;
 }
 
@@ -348,26 +383,26 @@ export async function listStorefrontCategories(): Promise<StorefrontCategory[]> 
 async function fetchCartProducts(ids: readonly string[]): Promise<ProductRow[]> {
   if (ids.length === 0) return [];
   return db.product.findMany({
-    where: { id: { in: [...new Set(ids)] } },
+    where: { id: { in: [...new Set<string>(ids)] } },
     include: { category: true },
   });
 }
 
 async function buildCurrentCart(lines: readonly CartCookieLine[]): Promise<CartView> {
   if (lines.length === 0) return emptyCartView();
-  const products = await fetchCartProducts(lines.map((line) => line.productId));
-  const productMap = toCartProductMap(products);
-  const pruned = pruneMissingCartLines(lines, productMap);
+  const products: ProductRow[] = await fetchCartProducts(lines.map((line) => line.productId));
+  const productMap: Map<string, CartProduct> = toCartProductMap(products);
+  const pruned: { lines: CartCookieLine[]; removed: number; } = pruneMissingCartLines(lines, productMap);
   return buildCartView(pruned.lines, productMap);
 }
 
 export async function getCart(): Promise<CartView> {
-  const lines = await readCartSession();
+  const lines: CartCookieLine[] = await readCartSession();
   if (lines.length === 0) return emptyCartView();
 
-  const products = await fetchCartProducts(lines.map((line) => line.productId));
-  const productMap = toCartProductMap(products);
-  const pruned = pruneMissingCartLines(lines, productMap);
+  const products: ProductRow[] = await fetchCartProducts(lines.map((line) => line.productId));
+  const productMap: Map<string, CartProduct> = toCartProductMap(products);
+  const pruned: { lines: CartCookieLine[]; removed: number; } = pruneMissingCartLines(lines, productMap);
 
   // Missing products (hard-deleted before any order referenced them) are
   // dropped from the signed cookie, not just from the view.
@@ -382,29 +417,29 @@ async function cartFailure(
   lines: readonly CartCookieLine[],
   fieldErrors?: Record<string, string>,
 ): Promise<CartMutationResult> {
-  const cart = await buildCurrentCart(lines);
+  const cart: CartView = await buildCurrentCart(lines);
   return { ok: false, code, message, cart, ...(fieldErrors ? { fieldErrors } : {}) };
 }
 
 /** Persists pruned lines and returns the UI view from the same product read. */
 async function persistCartAndView(lines: readonly CartCookieLine[]): Promise<CartView> {
-  const products = await fetchCartProducts(lines.map((line) => line.productId));
-  const productMap = toCartProductMap(products);
-  const pruned = pruneMissingCartLines(lines, productMap);
+  const products: ProductRow[] = await fetchCartProducts(lines.map((line) => line.productId));
+  const productMap: Map<string, CartProduct> = toCartProductMap(products);
+  const pruned: { lines: CartCookieLine[]; removed: number; } = pruneMissingCartLines(lines, productMap);
   await writeCartSession(pruned.lines);
   return buildCartView(pruned.lines, productMap);
 }
 
 export async function addToCart(rawInput: unknown): Promise<CartMutationResult> {
-  const lines = await readCartSession();
-  const parsed = cartAddInputSchema.safeParse(rawInput);
+  const lines: CartCookieLine[] = await readCartSession();
+  const parsed: ZodSafeParseResult<{ productId: string; quantity: number }> = cartAddInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return cartFailure('validation', 'Check the quantity.', lines, toFieldErrors(parsed.error.issues));
   }
 
-  const { productId } = parsed.data;
-  const quantity = parsed.data.quantity;
-  const product = await db.product.findUnique({
+  const productId: string = parsed.data.productId;
+  const quantity: number = parsed.data.quantity;
+  const product: ProductRow | null = await db.product.findUnique({
     where: { id: productId },
     include: { category: true },
   });
@@ -417,14 +452,14 @@ export async function addToCart(rawInput: unknown): Promise<CartMutationResult> 
   }
 
   // Drop lines whose product was hard-deleted before counting the cart cap.
-  const products = await fetchCartProducts([
+  const products: ProductRow[] = await fetchCartProducts([
     ...lines.map((line) => line.productId),
     productId,
   ]);
-  const productMap = toCartProductMap(products);
-  const currentLines = pruneMissingCartLines(lines, productMap).lines;
+  const productMap: Map<string, CartProduct> = toCartProductMap(products);
+  const currentLines: CartCookieLine[] = pruneMissingCartLines(lines, productMap).lines;
 
-  const alreadyInCart = currentLines.some((line) => line.productId === productId);
+  const alreadyInCart: boolean = currentLines.some((line) => line.productId === productId);
   if (!alreadyInCart && currentLines.length >= MAX_CART_LINES) {
     return cartFailure(
       'cart-full',
@@ -433,7 +468,7 @@ export async function addToCart(rawInput: unknown): Promise<CartMutationResult> 
     );
   }
 
-  const requested = quantityInCart(currentLines, productId) + quantity;
+  const requested: number = quantityInCart(currentLines, productId) + quantity;
   if (requested > product.stock) {
     return cartFailure(
       'insufficient-stock',
@@ -442,23 +477,23 @@ export async function addToCart(rawInput: unknown): Promise<CartMutationResult> 
     );
   }
 
-  const next = upsertCartLine(currentLines, productId, quantity, product.priceCents);
+  const next: CartCookieLine[] = upsertCartLine(currentLines, productId, quantity, product.priceCents);
   return { ok: true, cart: await persistCartAndView(next) };
 }
 
 export async function updateCartQuantity(rawInput: unknown): Promise<CartMutationResult> {
-  const lines = await readCartSession();
-  const parsed = cartQuantityInputSchema.safeParse(rawInput);
+  const lines: CartCookieLine[] = await readCartSession();
+  const parsed: ZodSafeParseResult<{ productId: string; quantity: number }> = cartQuantityInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return cartFailure('validation', 'Check the quantity.', lines, toFieldErrors(parsed.error.issues));
   }
 
-  const { productId, quantity } = parsed.data;
+  const { productId, quantity }: { productId: string; quantity: number; } = parsed.data;
   if (!lines.some((line) => line.productId === productId)) {
     return cartFailure('not-in-cart', 'That item is not in your bag.', lines);
   }
 
-  const product = await db.product.findUnique({
+  const product: ProductRow | null = await db.product.findUnique({
     where: { id: productId },
     include: { category: true },
   });
@@ -473,18 +508,18 @@ export async function updateCartQuantity(rawInput: unknown): Promise<CartMutatio
     );
   }
 
-  const next = setCartLineQuantity(lines, productId, quantity);
+  const next: CartCookieLine[] = setCartLineQuantity(lines, productId, quantity);
   return { ok: true, cart: await persistCartAndView(next) };
 }
 
 export async function removeFromCart(rawInput: unknown): Promise<CartMutationResult> {
-  const lines = await readCartSession();
-  const parsed = cartRemoveInputSchema.safeParse(rawInput);
+  const lines: CartCookieLine[] = await readCartSession();
+  const parsed: ZodSafeParseResult<{ productId: string }> = cartRemoveInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return cartFailure('validation', 'That item is not in your bag.', lines, toFieldErrors(parsed.error.issues));
   }
 
-  const next = removeCartLine(lines, parsed.data.productId);
+  const next: CartCookieLine[] = removeCartLine(lines, parsed.data.productId);
   return { ok: true, cart: await persistCartAndView(next) };
 }
 
@@ -499,13 +534,15 @@ export async function clearCart(): Promise<CartMutationResult> {
  * change always requires this second action.
  */
 export async function syncCartPrices(): Promise<CartView> {
-  const lines = await readCartSession();
-  const products = await fetchCartProducts(lines.map((line) => line.productId));
-  const productMap = new Map(products.map((product) => [product.id, product]));
+  const lines: CartCookieLine[] = await readCartSession();
+  const products: ProductRow[] = await fetchCartProducts(lines.map((line) => line.productId));
+  const productMap: Map<string, ProductRow> = new Map<string, ProductRow>(
+    products.map((product): [string, ProductRow] => [product.id, product]),
+  );
 
   const next: CartCookieLine[] = [];
   for (const line of lines) {
-    const product = productMap.get(line.productId);
+    const product: ProductRow | undefined = productMap.get(line.productId);
     if (!product) continue;
     next.push({
       productId: line.productId,
@@ -527,19 +564,19 @@ async function allocateOrderNumber(tx: Prisma.TransactionClient): Promise<string
   // Serializes number allocation for concurrent checkouts; released at commit.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('grip-and-stance:order-number'))`;
 
-  const year = new Date().getUTCFullYear();
-  const rows = await tx.$queryRaw<{ max_sequence: number | null }[]>`
+  const year: number = new Date().getUTCFullYear();
+  const rows: { max_sequence: number | null; }[] = await tx.$queryRaw<{ max_sequence: number | null }[]>`
     SELECT MAX((SUBSTRING(order_number FROM '^GS-[0-9]{4}-([0-9]+)$'))::int) AS max_sequence
     FROM orders
     WHERE order_number LIKE ${`GS-${year}-%`}
   `;
 
-  const highest = rows[0]?.max_sequence ?? 0;
+  const highest: number = rows[0]?.max_sequence ?? 0;
   return formatOrderNumber(year, highest + 1);
 }
 
 /** Stable order-item order for confirmation, admin detail, and seed reads. */
-function orderItemsInclude() {
+function orderItemsInclude(): OrderItemsInclude {
   return {
     items: {
       orderBy: [{ createdAt: 'asc' as const }, { id: 'asc' as const }],
@@ -555,7 +592,7 @@ async function findOrderByIdempotencyKey(key: string): Promise<OrderWithItems | 
 }
 
 export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
-  const parsed = checkoutInputSchema.safeParse(rawInput);
+  const parsed: ZodSafeParseResult<CheckoutInput> = checkoutInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
       ok: false,
@@ -565,12 +602,12 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
     };
   }
 
-  const input = parsed.data;
+  const input: CheckoutInput = parsed.data;
 
   // A retry may arrive after the first request cleared the cart, so resolve
   // the idempotency key before the empty-cart check.
   if (input.idempotencyKey) {
-    const existing = await findOrderByIdempotencyKey(input.idempotencyKey);
+    const existing: OrderWithItems | null = await findOrderByIdempotencyKey(input.idempotencyKey);
     if (existing) {
       if (existing.emailNormalized !== normalizeEmail(input.email)) {
         return {
@@ -588,17 +625,17 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
     }
   }
 
-  const lines = await readCartSession();
+  const lines: CartCookieLine[] = await readCartSession();
   if (lines.length === 0) {
     return { ok: false, code: 'empty-cart', message: 'Your bag is empty.' };
   }
 
-  const ids = lines.map((line) => line.productId);
+  const ids: string[] = lines.map((line) => line.productId);
 
   // Fast pre-check outside the transaction gives a useful review response.
-  const preProducts = await fetchCartProducts(ids);
-  const preMap = toCartProductMap(preProducts);
-  const changes = diffCartForCheckout(lines, preMap);
+  const preProducts: ProductRow[] = await fetchCartProducts(ids);
+  const preMap: Map<string, CartProduct> = toCartProductMap(preProducts);
+  const changes: CartIssue[] = diffCartForCheckout(lines, preMap);
   if (changes.length > 0) {
     return {
       ok: false,
@@ -617,17 +654,17 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
     };
   }
 
-  const runCheckoutTransaction = () =>
+  const runCheckoutTransaction: () => Promise<OrderWithItems> = () =>
     db.$transaction(
       async (tx) => {
         // Re-read authoritative price, activity, and stock inside the tx.
-        const products = await tx.product.findMany({
-          where: { id: { in: [...new Set(ids)] } },
+        const products: ProductRow[] = await tx.product.findMany({
+          where: { id: { in: [...new Set<string>(ids)] } },
           include: { category: true },
         });
-        const productMap = toCartProductMap(products);
+        const productMap: Map<string, CartProduct> = toCartProductMap(products);
 
-        const transactionChanges = diffCartForCheckout(lines, productMap);
+        const transactionChanges: CartIssue[] = diffCartForCheckout(lines, productMap);
         if (transactionChanges.length > 0) {
           throw new CartChangedError();
         }
@@ -637,7 +674,7 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
 
         // Atomic guarded decrement: stock can never go below zero.
         for (const line of lines) {
-          const updated = await tx.product.updateMany({
+          const updated: Prisma.BatchPayload = await tx.product.updateMany({
             where: {
               id: line.productId,
               active: true,
@@ -648,8 +685,8 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
           if (updated.count !== 1) throw new CartChangedError();
         }
 
-        const orderNumber = await allocateOrderNumber(tx);
-        const { lines: orderLines, subtotalCents } = buildOrderLines(lines, productMap);
+        const orderNumber: string = await allocateOrderNumber(tx);
+        const { lines: orderLines, subtotalCents }: OrderLinesDraft = buildOrderLines(lines, productMap);
 
         return tx.order.create({
           data: {
@@ -678,7 +715,7 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
   let lastError: unknown;
 
   try {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    for (let attempt: number = 0; attempt < 3; attempt += 1) {
       try {
         order = await runCheckoutTransaction();
         break;
@@ -696,7 +733,7 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
 
         if (isUniqueConflict(error)) {
           if (input.idempotencyKey) {
-            const existing = await findOrderByIdempotencyKey(input.idempotencyKey);
+            const existing: OrderWithItems | null = await findOrderByIdempotencyKey(input.idempotencyKey);
             if (existing) {
               existingOrder = existing;
               break;
@@ -706,7 +743,7 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
             // order_number before the advisory lock. Inspect the target first,
             // then fall back to "no keyed order exists" so a P2002 with a
             // missing meta.target still retries.
-            const orderNumberCollision = isOrderNumberConflict(error);
+            const orderNumberCollision: boolean = isOrderNumberConflict(error);
             if (orderNumberCollision && attempt < 2) continue;
             if (attempt < 2) continue;
           } else if (attempt < 2) {
@@ -741,9 +778,9 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
     }
   } catch (error) {
     if (error instanceof CartChangedError) {
-      const products = await fetchCartProducts(ids);
-      const productMap = toCartProductMap(products);
-      const latestChanges = diffCartForCheckout(lines, productMap);
+      const products: ProductRow[] = await fetchCartProducts(ids);
+      const productMap: Map<string, CartProduct> = toCartProductMap(products);
+      const latestChanges: CartIssue[] = diffCartForCheckout(lines, productMap);
       return {
         ok: false,
         code: 'cart-changed',
@@ -790,19 +827,19 @@ export async function checkout(rawInput: unknown): Promise<CheckoutResult> {
 }
 
 export async function getOrderByNumber(rawOrderNumber: unknown): Promise<OrderView | null> {
-  const parsed = orderNumberSchema.safeParse(rawOrderNumber);
+  const parsed: ZodSafeParseResult<string> = orderNumberSchema.safeParse(rawOrderNumber);
   if (!parsed.success) return null;
 
-  const session = await getSession();
-  const last = session?.lastOrder;
+  const session: SessionData | null = await getSession();
+  const last: SessionLastOrder | undefined = session?.lastOrder;
   if (!last || typeof last.orderNumber !== 'string' || typeof last.emailNormalized !== 'string') {
     return null;
   }
 
-  const orderNumber = parsed.data.toUpperCase();
+  const orderNumber: string = parsed.data.toUpperCase();
   if (last.orderNumber.toUpperCase() !== orderNumber) return null;
 
-  const order = await db.order.findUnique({
+  const order: OrderWithItems | null = await db.order.findUnique({
     where: { orderNumber },
     include: orderItemsInclude(),
   });
@@ -818,7 +855,7 @@ export async function getOrderByNumber(rawOrderNumber: unknown): Promise<OrderVi
 /* Admin: session                                                             */
 /* -------------------------------------------------------------------------- */
 
-export async function adminLogin(input: AdminLoginInput) {
+export async function adminLogin(input: AdminLoginInput): Promise<AdminLoginResult> {
   return loginAdmin(input);
 }
 
@@ -837,7 +874,7 @@ export async function currentAdminSession(): Promise<AdminSession | null> {
 export async function getAdminOverview(): Promise<AdminOverview> {
   await requireAdmin();
 
-  const [totalProducts, totalOrders, pendingOrders, completedOrders, sales, customers, recentOrders] =
+  const [totalProducts, totalOrders, pendingOrders, completedOrders, sales, customers, recentOrders]: AdminOverviewTransactionResult =
     await db.$transaction([
       db.product.count(),
       db.order.count(),
@@ -871,8 +908,8 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 /* -------------------------------------------------------------------------- */
 
 function adminProductWhere(input: AdminProductListInput): Prisma.ProductWhereInput {
-  const search = input.search?.trim();
-  const status = input.status ?? 'all';
+  const search: string | undefined = input.search?.trim();
+  const status: AdminProductStatus = input.status ?? 'all';
 
   return {
     ...(search
@@ -895,11 +932,17 @@ export async function listAdminProducts(
   rawInput: unknown,
 ): Promise<AdminProductListResult> {
   await requireAdmin();
-  const input = parseOrThrow(adminProductListInputSchema.safeParse(rawInput ?? {}));
-  const where = adminProductWhere(input);
+  const input: z.output<typeof adminProductListInputSchema> = parseOrThrow<z.output<typeof adminProductListInputSchema>>(adminProductListInputSchema.safeParse(rawInput ?? {}));
+  const where: Prisma.ProductWhereInput = adminProductWhere(input);
 
-  const [total, products, allProducts, activeProducts, inactiveProducts, outOfStockProducts] =
-    await Promise.all([
+  const [total, products, allProducts, activeProducts, inactiveProducts, outOfStockProducts]: [
+    number,
+    AdminProductRow[],
+    number,
+    number,
+    number,
+    number,
+  ] = await Promise.all([
       db.product.count({ where }),
       db.product.findMany({
         where,
@@ -931,9 +974,9 @@ export async function listAdminProducts(
 
 export async function getAdminProduct(rawId: unknown): Promise<AdminProductView | null> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
 
-  const product = await db.product.findUnique({
+  const product: AdminProductRow | null = await db.product.findUnique({
     where: { id },
     include: { category: true, _count: { select: { orderItems: true } } },
   });
@@ -942,7 +985,7 @@ export async function getAdminProduct(rawId: unknown): Promise<AdminProductView 
 }
 
 async function categoryExists(categoryId: string): Promise<boolean> {
-  const category = await db.category.findUnique({
+  const category: { id: string; } | null = await db.category.findUnique({
     where: { id: categoryId },
     select: { id: true },
   });
@@ -951,7 +994,7 @@ async function categoryExists(categoryId: string): Promise<boolean> {
 
 export async function createProduct(rawInput: unknown): Promise<AdminProductMutationResult> {
   await requireAdmin();
-  const parsed = adminProductInputSchema.safeParse(rawInput);
+  const parsed: ZodSafeParseResult<AdminProductInput> = adminProductInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
       ok: false,
@@ -961,7 +1004,7 @@ export async function createProduct(rawInput: unknown): Promise<AdminProductMuta
     };
   }
 
-  const input = parsed.data;
+  const input: AdminProductInput = parsed.data;
   if (!(await categoryExists(input.categoryId))) {
     return {
       ok: false,
@@ -970,14 +1013,14 @@ export async function createProduct(rawInput: unknown): Promise<AdminProductMuta
     };
   }
 
-  const [slugRows, skuRows] = await Promise.all([
+  const [slugRows, skuRows]: [{ slug: string }[], { sku: string }[]] = await Promise.all([
     db.product.findMany({ select: { slug: true } }),
     db.product.findMany({ select: { sku: true } }),
   ]);
-  const usedSlugs = new Set(slugRows.map((row) => row.slug));
-  const usedSkus = new Set(skuRows.map((row) => row.sku));
+  const usedSlugs: Set<string> = new Set<string>(slugRows.map((row) => row.slug));
+  const usedSkus: Set<string> = new Set<string>(skuRows.map((row) => row.sku));
 
-  const slug = uniqueSlug(input.name, usedSlugs);
+  const slug: string = uniqueSlug(input.name, usedSlugs);
   if (input.sku && usedSkus.has(input.sku)) {
     return {
       ok: false,
@@ -985,10 +1028,10 @@ export async function createProduct(rawInput: unknown): Promise<AdminProductMuta
       message: 'A product with that SKU already exists.',
     };
   }
-  const sku = input.sku ?? uniqueSku(deriveSku(slug), usedSkus);
+  const sku: string = input.sku ?? uniqueSku(deriveSku(slug), usedSkus);
 
   try {
-    const product = await db.product.create({
+    const product: AdminProductRow = await db.product.create({
       data: {
         name: input.name,
         slug,
@@ -1020,8 +1063,8 @@ export async function createProduct(rawInput: unknown): Promise<AdminProductMuta
 
 export async function updateProduct(rawId: unknown, rawInput: unknown): Promise<AdminProductMutationResult> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
-  const parsed = adminProductInputSchema.safeParse(rawInput);
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
+  const parsed: ZodSafeParseResult<AdminProductInput> = adminProductInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
       ok: false,
@@ -1031,25 +1074,25 @@ export async function updateProduct(rawId: unknown, rawInput: unknown): Promise<
     };
   }
 
-  const existing = await db.product.findUnique({ where: { id } });
+  const existing: Product | null = await db.product.findUnique({ where: { id } });
   if (!existing) {
     return { ok: false, code: 'not-found', message: 'Product not found.' };
   }
 
-  const input = parsed.data;
+  const input: AdminProductInput = parsed.data;
   if (!(await categoryExists(input.categoryId))) {
     return { ok: false, code: 'not-found', message: 'Choose an existing category.' };
   }
 
   if (input.sku && input.sku !== existing.sku) {
-    const clash = await db.product.findUnique({ where: { sku: input.sku }, select: { id: true } });
+    const clash: { id: string; } | null = await db.product.findUnique({ where: { sku: input.sku }, select: { id: true } });
     if (clash) {
       return { ok: false, code: 'conflict', message: 'A product with that SKU already exists.' };
     }
   }
 
   try {
-    const product = await db.product.update({
+    const product: AdminProductRow = await db.product.update({
       where: { id },
       data: {
         name: input.name,
@@ -1081,7 +1124,7 @@ export async function updateProduct(rawId: unknown, rawInput: unknown): Promise<
 
 export async function setProductActive(rawId: unknown, rawActive: unknown): Promise<AdminProductMutationResult> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
   if (typeof rawActive !== 'boolean') {
     return {
       ok: false,
@@ -1092,7 +1135,7 @@ export async function setProductActive(rawId: unknown, rawActive: unknown): Prom
   }
 
   try {
-    const product = await db.product.update({
+    const product: AdminProductRow = await db.product.update({
       where: { id },
       data: { active: rawActive },
       include: { category: true, _count: { select: { orderItems: true } } },
@@ -1109,9 +1152,9 @@ export async function setProductActive(rawId: unknown, rawActive: unknown): Prom
 
 export async function deleteProduct(rawId: unknown): Promise<AdminProductDeleteResult> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
 
-  const product = await db.product.findUnique({
+  const product: { _count: { orderItems: number; }; id: string; } | null = await db.product.findUnique({
     where: { id },
     select: { id: true, _count: { select: { orderItems: true } } },
   });
@@ -1158,7 +1201,7 @@ export async function deleteProduct(rawId: unknown): Promise<AdminProductDeleteR
 
 export async function listAdminCategories(): Promise<AdminCategoryView[]> {
   await requireAdmin();
-  const categories = await db.category.findMany({
+  const categories: CategoryWithProductCount[] = await db.category.findMany({
     orderBy: [{ createdAt: 'asc' }],
     include: { _count: { select: { products: true } } },
   });
@@ -1167,7 +1210,7 @@ export async function listAdminCategories(): Promise<AdminCategoryView[]> {
 
 export async function createCategory(rawInput: unknown): Promise<AdminCategoryMutationResult> {
   await requireAdmin();
-  const parsed = adminCategoryInputSchema.safeParse(rawInput);
+  const parsed: ZodSafeParseResult<AdminCategoryInput> = adminCategoryInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
       ok: false,
@@ -1177,10 +1220,10 @@ export async function createCategory(rawInput: unknown): Promise<AdminCategoryMu
     };
   }
 
-  const name = parsed.data.name;
-  const nameNormalized = normalizeCategoryName(name);
+  const name: string = parsed.data.name;
+  const nameNormalized: string = normalizeCategoryName(name);
 
-  const duplicate = await db.category.findUnique({ where: { nameNormalized } });
+  const duplicate: Category | null = await db.category.findUnique({ where: { nameNormalized } });
   if (duplicate) {
     return {
       ok: false,
@@ -1189,11 +1232,11 @@ export async function createCategory(rawInput: unknown): Promise<AdminCategoryMu
     };
   }
 
-  const slugRows = await db.category.findMany({ select: { slug: true } });
-  const slug = uniqueSlug(name, new Set(slugRows.map((row) => row.slug)), 'category');
+  const slugRows: { slug: string; }[] = await db.category.findMany({ select: { slug: true } });
+  const slug: string = uniqueSlug(name, new Set<string>(slugRows.map((row) => row.slug)), 'category');
 
   try {
-    const category = await db.category.create({
+    const category: CategoryWithProductCount = await db.category.create({
       data: { name: name.trim(), nameNormalized, slug },
       include: { _count: { select: { products: true } } },
     });
@@ -1211,10 +1254,10 @@ export async function createCategory(rawInput: unknown): Promise<AdminCategoryMu
   }
 }
 
-export async function updateCategory(rawId: unknown, rawInput: AdminCategoryInput): Promise<AdminCategoryMutationResult> {
+export async function updateCategory(rawId: unknown, rawInput: unknown): Promise<AdminCategoryMutationResult> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
-  const parsed = adminCategoryInputSchema.safeParse(rawInput);
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
+  const parsed: ZodSafeParseResult<AdminCategoryInput> = adminCategoryInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
       ok: false,
@@ -1224,14 +1267,14 @@ export async function updateCategory(rawId: unknown, rawInput: AdminCategoryInpu
     };
   }
 
-  const existing = await db.category.findUnique({ where: { id } });
+  const existing: Category | null = await db.category.findUnique({ where: { id } });
   if (!existing) {
     return { ok: false, code: 'not-found', message: 'Category not found.' };
   }
 
-  const name = parsed.data.name.trim();
-  const nameNormalized = normalizeCategoryName(name);
-  const duplicate = await db.category.findFirst({
+  const name: string = parsed.data.name.trim();
+  const nameNormalized: string = normalizeCategoryName(name);
+  const duplicate: { id: string; } | null = await db.category.findFirst({
     where: { nameNormalized, id: { not: id } },
     select: { id: true },
   });
@@ -1244,7 +1287,7 @@ export async function updateCategory(rawId: unknown, rawInput: AdminCategoryInpu
   }
 
   try {
-    const category = await db.category.update({
+    const category: CategoryWithProductCount = await db.category.update({
       where: { id },
       // The slug stays stable across renames.
       data: { name, nameNormalized },
@@ -1269,9 +1312,9 @@ export async function updateCategory(rawId: unknown, rawInput: AdminCategoryInpu
 
 export async function deleteCategory(rawId: unknown): Promise<AdminCategoryDeleteResult> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
 
-  const category = await db.category.findUnique({
+  const category: CategoryWithProductCount | null = await db.category.findUnique({
     where: { id },
     include: { _count: { select: { products: true } } },
   });
@@ -1316,8 +1359,8 @@ export async function deleteCategory(rawId: unknown): Promise<AdminCategoryDelet
 
 export async function listAdminOrders(rawInput: unknown): Promise<Paginated<AdminOrderSummary>> {
   await requireAdmin();
-  const input = parseOrThrow(adminOrderListInputSchema.safeParse(rawInput ?? {}));
-  const search = input.search?.trim();
+  const input: z.output<typeof adminOrderListInputSchema> = parseOrThrow<z.output<typeof adminOrderListInputSchema>>(adminOrderListInputSchema.safeParse(rawInput ?? {}));
+  const search: string | undefined = input.search?.trim();
 
   const where: Prisma.OrderWhereInput = {
     ...(search
@@ -1332,7 +1375,7 @@ export async function listAdminOrders(rawInput: unknown): Promise<Paginated<Admi
     ...(input.status ? { status: input.status } : {}),
   };
 
-  const [total, orders] = await Promise.all([
+  const [total, orders]: [number, OrderWithQuantities[]] = await Promise.all([
     db.order.count({ where }),
     db.order.findMany({
       where,
@@ -1354,9 +1397,9 @@ export async function listAdminOrders(rawInput: unknown): Promise<Paginated<Admi
 
 export async function getAdminOrder(rawId: unknown): Promise<AdminOrderDetail | null> {
   await requireAdmin();
-  const id = parseOrThrow(adminIdSchema.safeParse(rawId));
+  const id: string = parseOrThrow<string>(adminIdSchema.safeParse(rawId));
 
-  const order = await db.order.findUnique({ where: { id }, include: orderItemsInclude() });
+  const order: OrderWithItems | null = await db.order.findUnique({ where: { id }, include: orderItemsInclude() });
   return order ? toAdminOrderDetail(order) : null;
 }
 
@@ -1371,7 +1414,7 @@ async function applyOrderTransition(
   target: OrderStatus,
 ): Promise<TransitionOutcome> {
   return db.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
+    const order: OrderWithItems | null = await tx.order.findUnique({
       where: { id: orderId },
       include: orderItemsInclude(),
     });
@@ -1381,23 +1424,23 @@ async function applyOrderTransition(
       return { kind: 'invalid', currentStatus: order.status };
     }
 
-    const now = new Date();
+    const now: Date = new Date();
     const data: Prisma.OrderUpdateManyMutationInput = { status: target, updatedAt: now };
-    const timestampField = statusTimestampField(target);
+    const timestampField: "cancelledAt" | "completedAt" | "confirmedAt" | "preparingAt" | "shippedAt" | null = statusTimestampField(target);
     if (timestampField) {
       (data as Record<string, unknown>)[timestampField] = now;
     }
 
     // Status is part of the WHERE: two operators cannot both apply a move,
     // and a cancellation can only restock once.
-    const claimed = await tx.order.updateMany({
+    const claimed: Prisma.BatchPayload = await tx.order.updateMany({
       where: { id: orderId, status: order.status },
       data,
     });
     if (claimed.count !== 1) return { kind: 'stale' };
 
     if (target === 'Cancelled') {
-      const quantities = new Map<string, number>();
+      const quantities: Map<string, number> = new Map<string, number>();
       for (const item of order.items) {
         if (!item.productId) continue;
         quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
@@ -1416,7 +1459,7 @@ async function applyOrderTransition(
 
 export async function updateOrderStatus(rawInput: unknown): Promise<AdminOrderStatusResult> {
   await requireAdmin();
-  const parsed = adminOrderStatusInputSchema.safeParse(rawInput);
+  const parsed: ZodSafeParseResult<{ orderId: string; status: OrderStatus }> = adminOrderStatusInputSchema.safeParse(rawInput);
   if (!parsed.success) {
     return {
       ok: false,
@@ -1426,9 +1469,9 @@ export async function updateOrderStatus(rawInput: unknown): Promise<AdminOrderSt
     };
   }
 
-  const { orderId, status } = parsed.data;
+  const { orderId, status }: { orderId: string; status: OrderStatus } = parsed.data;
   try {
-    const outcome = await applyOrderTransition(orderId, status);
+    const outcome: TransitionOutcome = await applyOrderTransition(orderId, status);
 
     if (outcome.kind === 'not-found') {
       return { ok: false, code: 'not-found', message: 'Order not found.' };
@@ -1442,7 +1485,7 @@ export async function updateOrderStatus(rawInput: unknown): Promise<AdminOrderSt
       };
     }
     if (outcome.kind === 'stale') {
-      const current = await db.order.findUnique({
+      const current: { status: OrderStatus } | null = await db.order.findUnique({
         where: { id: orderId },
         select: { status: true },
       });
@@ -1454,7 +1497,7 @@ export async function updateOrderStatus(rawInput: unknown): Promise<AdminOrderSt
       };
     }
 
-    const order = await db.order.findUnique({ where: { id: orderId }, include: orderItemsInclude() });
+    const order: OrderWithItems | null = await db.order.findUnique({ where: { id: orderId }, include: orderItemsInclude() });
     if (!order) return { ok: false, code: 'not-found', message: 'Order not found.' };
     return { ok: true, order: toAdminOrderDetail(order) };
   } catch (error) {
@@ -1465,7 +1508,7 @@ export async function updateOrderStatus(rawInput: unknown): Promise<AdminOrderSt
 
 export async function cancelOrder(rawOrderId: unknown): Promise<AdminOrderStatusResult> {
   await requireAdmin();
-  const orderId = parseOrThrow(adminIdSchema.safeParse(rawOrderId));
+  const orderId: string = parseOrThrow<string>(adminIdSchema.safeParse(rawOrderId));
   return updateOrderStatus({ orderId, status: 'Cancelled' });
 }
 
@@ -1478,7 +1521,7 @@ export async function listAdminCustomers(): Promise<AdminCustomerView[]> {
 
   // Demo scale: derive from the order stream. A DISTINCT ON query would be
   // the next step if the table grows large.
-  const orders = await db.order.findMany({
+  const orders: CustomerOrderRow[] = await db.order.findMany({
     orderBy: { createdAt: 'desc' },
     take: 10_000,
     select: {

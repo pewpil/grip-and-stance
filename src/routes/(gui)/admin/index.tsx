@@ -1,4 +1,5 @@
 import { createMemo, createSignal, Errored, For, Loading, onSettled, refresh, Show } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
 import { AdminButton } from "../../../components/admin/AdminButton";
 import { AdminPageHeader } from "../../../components/admin/AdminPageHeader";
 import { AdminReadFallback } from "../../../components/admin/AdminReadFallback";
@@ -11,26 +12,28 @@ import { formatAdminDay } from "../../../lib/admin/format";
 import { formatPeso } from "../../../lib/shop/format";
 import { getAdminOverview } from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/admin/index.module.css";
+import type { AdminAccessFailure, AdminOverview, AdminReadResult } from "../../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
-export default function AdminOverviewPage() {
-  const overview = createMemo(() => getAdminOverview());
-  const [eyebrow, setEyebrow] = createSignal("Overview");
+export default function AdminOverviewPage(): JSX.Element {
+  const overview: SourceAccessor<AdminReadResult<AdminOverview>> = createMemo<AdminReadResult<AdminOverview>>(() => getAdminOverview());
+  const [eyebrow, setEyebrow]: Signal<string> = createSignal<string>("Overview");
 
   onSettled(() => {
     setEyebrow(`Overview / ${formatAdminDay(new Date().toISOString())}`);
   });
 
-  const data = () => {
-    const result = overview();
+  const data: () => AdminOverview | undefined = () => {
+    const result: AdminReadResult<AdminOverview> = overview();
     return result.ok ? result.data : undefined;
   };
 
-  const failure = () => {
-    const result = overview();
+  const failure: () => AdminAccessFailure | undefined = () => {
+    const result: AdminReadResult<AdminOverview> = overview();
     return result.ok ? undefined : result;
   };
 
-  const retry = () => refresh(overview);
+  const retry: () => Promise<AdminReadResult<AdminOverview>> = () => refresh(overview);
 
   return (
     <div id={style.overviewPage}>

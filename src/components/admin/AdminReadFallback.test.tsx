@@ -1,12 +1,16 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
+import type { Navigator } from "@solidjs/router";
 
-const mocks = vi.hoisted(() => ({
-  navigate: vi.fn(),
+const mocks: { navigate: Mock<(...args: unknown[]) => void> } = vi.hoisted<
+  { navigate: Mock<(...args: unknown[]) => void> }
+>(() => ({
+  navigate: vi.fn<(...args: unknown[]) => unknown>(),
 }));
 
 vi.mock("@solidjs/router", () => ({
-  useNavigate: () => mocks.navigate,
+  useNavigate: (): Navigator => mocks.navigate,
 }));
 
 import { AdminReadFallback } from "./AdminReadFallback";
@@ -38,7 +42,7 @@ describe("AdminReadFallback", () => {
   });
 
   it("shows the read failure and retries in place for other errors", () => {
-    const retry = vi.fn();
+    const retry: Mock<() => void> = vi.fn<() => void>();
 
     render(() => (
       <AdminReadFallback

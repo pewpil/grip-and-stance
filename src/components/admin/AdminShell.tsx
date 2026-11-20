@@ -9,8 +9,9 @@ import {
   Show,
   untrack,
 } from "solid-js";
-import type { ParentProps } from "solid-js";
+import type { ParentProps, Signal, SourceAccessor } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
+import type { Location, Navigator } from "@solidjs/router";
 import { EmptyState } from "../shop/EmptyState";
 import { adminLogout, getAdminSession } from "../../server/shop/functions";
 import style from "../../styles/components/admin/AdminShell.module.css";
@@ -18,23 +19,25 @@ import { AdminRedirect } from "./AdminRedirect";
 import { adminSectionTitle } from "./nav";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminTopbar } from "./AdminTopbar";
+import type { AdminSession } from "../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
 export type AdminShellProps = ParentProps;
 
-export function AdminShell(props: AdminShellProps) {
-  const location = useLocation();
-  const navigate = useNavigate();
+export function AdminShell(props: AdminShellProps): JSX.Element {
+  const location: Location<unknown> = useLocation<unknown>();
+  const navigate: Navigator = useNavigate();
 
-  const session = createMemo(() => getAdminSession());
-  const [drawerOpen, setDrawerOpen] = createSignal(false);
-  const [signingOut, setSigningOut] = createSignal(false);
-  const [logoutError, setLogoutError] = createSignal<string>();
+  const session: SourceAccessor<AdminSession | null> = createMemo<AdminSession | null>(() => getAdminSession());
+  const [drawerOpen, setDrawerOpen]: Signal<boolean> = createSignal<boolean>(false);
+  const [signingOut, setSigningOut]: Signal<boolean> = createSignal<boolean>(false);
+  const [logoutError, setLogoutError]: Signal<string | undefined> = createSignal<string>();
 
   let sidebarElement: HTMLElement | undefined;
   let menuButton: HTMLButtonElement | undefined;
   let closeButton: HTMLButtonElement | undefined;
 
-  const closeDrawer = (returnFocus = true) => {
+  const closeDrawer: (returnFocus?: boolean) => void = (returnFocus = true) => {
     setDrawerOpen(false);
     if (returnFocus) {
       onFlush(() => {
@@ -44,10 +47,10 @@ export function AdminShell(props: AdminShellProps) {
     }
   };
 
-  const openDrawer = () => {
+  const openDrawer: () => void = () => {
     setDrawerOpen(true);
     setTimeout(() => {
-      const target =
+      const target: HTMLButtonElement | null | undefined =
         closeButton ??
         sidebarElement?.querySelector<HTMLButtonElement>(
           'button[aria-label="Close admin menu"]',
@@ -56,7 +59,7 @@ export function AdminShell(props: AdminShellProps) {
     }, 0);
   };
 
-  const closeDrawerAfterNavigate = () => {
+  const closeDrawerAfterNavigate: () => void = () => {
     setDrawerOpen(false);
     onFlush(() => {
       if (typeof requestAnimationFrame === "undefined") return;
@@ -66,7 +69,7 @@ export function AdminShell(props: AdminShellProps) {
     });
   };
 
-  createEffect(
+  createEffect<boolean>(
     () => drawerOpen(),
     (open) => {
       if (typeof document === "undefined") return;
@@ -77,17 +80,17 @@ export function AdminShell(props: AdminShellProps) {
     },
   );
 
-  createEffect(
+  createEffect<string>(
     () => location.pathname,
     () => {
-      if (untrack(() => drawerOpen())) closeDrawerAfterNavigate();
+      if (untrack<boolean>(() => drawerOpen())) closeDrawerAfterNavigate();
     },
   );
 
   onSettled(() => {
     if (typeof document === "undefined") return;
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown: (event: KeyboardEvent) => void = (event: KeyboardEvent) => {
       if (!drawerOpen()) return;
 
       if (event.key === "Escape") {
@@ -98,7 +101,7 @@ export function AdminShell(props: AdminShellProps) {
 
       if (event.key !== "Tab" || !sidebarElement) return;
 
-      const focusable = Array.from(
+      const focusable: HTMLElement[] = Array.from<HTMLElement>(
         sidebarElement.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
@@ -106,9 +109,9 @@ export function AdminShell(props: AdminShellProps) {
 
       if (focusable.length === 0) return;
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
+      const first: HTMLElement = focusable[0];
+      const last: HTMLElement = focusable[focusable.length - 1];
+      const active: Element | null = document.activeElement;
 
       if (event.shiftKey && active === first) {
         event.preventDefault();
@@ -126,8 +129,8 @@ export function AdminShell(props: AdminShellProps) {
   onSettled(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
 
-    const desktop = window.matchMedia("(min-width: 64em)");
-    const closeOnDesktop = () => {
+    const desktop: MediaQueryList = window.matchMedia("(min-width: 64em)");
+    const closeOnDesktop: () => void = () => {
       if (desktop.matches) setDrawerOpen(false);
     };
     desktop.addEventListener("change", closeOnDesktop);
@@ -135,7 +138,7 @@ export function AdminShell(props: AdminShellProps) {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   });
 
-  const logout = async () => {
+  const logout: () => Promise<void> = async () => {
     if (signingOut()) return;
 
     setSigningOut(true);

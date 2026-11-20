@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import bagIcon from "../../assets/icons/icon-bag.svg";
 import checkIcon from "../../assets/icons/icon-check.svg";
@@ -13,15 +14,15 @@ export type EmptyStateProps = {
   icon?: "bag" | "search" | "check";
 };
 
-export function EmptyState(props: EmptyStateProps) {
-  const iconSrc = () =>
+export function EmptyState(props: EmptyStateProps): JSX.Element {
+  const iconSrc: () => string = () =>
     props.icon === "search"
       ? searchIcon
       : props.icon === "check"
         ? checkIcon
         : bagIcon;
 
-  const runAction = () => props.onAction?.();
+  const runAction: () => void | undefined = () => props.onAction?.();
 
   return (
     <section id={style.emptyState}>

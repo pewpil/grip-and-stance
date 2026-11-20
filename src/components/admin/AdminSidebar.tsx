@@ -4,6 +4,7 @@ import wordmarkInverse from "../../assets/brand/wordmark-inverse.svg";
 import style from "../../styles/components/admin/AdminSidebar.module.css";
 import { adminNavItems, isAdminNavActive } from "./nav";
 import { AdminNavItem } from "./AdminNavItem";
+import type { JSX } from "@solidjs/web";
 
 export type AdminSidebarProps = {
   open: boolean;
@@ -17,7 +18,7 @@ export type AdminSidebarProps = {
   onLogout: () => void;
 };
 
-export function AdminSidebar(props: AdminSidebarProps) {
+export function AdminSidebar(props: AdminSidebarProps): JSX.Element {
   return (
     <aside
       id={style.adminSidebar}

@@ -1,7 +1,8 @@
 import type { ParentProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { HydrationScript } from '@solidjs/web';
 
-export default function Document(props: ParentProps) {
+export default function Document(props: ParentProps): JSX.Element {
   return (
     <html lang="en">
       <head>

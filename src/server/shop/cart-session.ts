@@ -12,7 +12,7 @@ import type { CartCookieLine } from './cart';
 
 /** Current cart lines, repaired from whatever the cookie carries. */
 export async function readCartSession(): Promise<CartCookieLine[]> {
-  const session = await getSession();
+  const session: SessionData | null = await getSession();
   return sanitizeCartLines(session?.cart);
 }
 
@@ -36,7 +36,7 @@ export async function completeCheckoutSession(
   orderNumber: string,
   emailNormalized: string,
 ): Promise<void> {
-  const session = (await getSession()) ?? {};
+  const session: SessionData = (await getSession()) ?? {};
   await setSession({
     ...session,
     cart: [],

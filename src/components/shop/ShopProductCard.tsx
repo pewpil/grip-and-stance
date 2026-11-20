@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { formatPeso } from "../../lib/shop/format";
 import { resolveProductImage } from "../../lib/shop/imagery";
@@ -12,20 +13,20 @@ export type ShopProductCardProps = {
   addDisabled?: boolean;
 };
 
-export function ShopProductCard(props: ShopProductCardProps) {
-  const imageSrc = () => resolveProductImage(props.product.image);
-  const soldOut = () => !props.product.available;
-  const lowStock = () =>
+export function ShopProductCard(props: ShopProductCardProps): JSX.Element {
+  const imageSrc: () => string | undefined = () => resolveProductImage(props.product.image);
+  const soldOut: () => boolean = () => !props.product.available;
+  const lowStock: () => boolean = () =>
     props.product.stock > 0 && props.product.stock <= 6;
 
-  const stockLabel = () =>
+  const stockLabel: () => string = () =>
     soldOut()
       ? "Out of stock"
       : lowStock()
         ? `Low stock · ${props.product.stock}`
         : `In stock · ${props.product.stock}`;
 
-  const addToBag = () => props.onAdd(props.product.id);
+  const addToBag: () => void = () => props.onAdd(props.product.id);
 
   return (
     <article

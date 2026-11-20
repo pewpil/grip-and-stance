@@ -1,6 +1,8 @@
 import { onSettled } from "solid-js";
 import { useNavigate } from "@solidjs/router";
+import type { Navigator } from "@solidjs/router";
 import style from "../../styles/components/admin/AdminRedirect.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminRedirectProps = {
   to: string;
@@ -14,8 +16,8 @@ export type AdminRedirectProps = {
  * unavailable. Mounted only when the server has already established that a
  * redirect is needed.
  */
-export function AdminRedirect(props: AdminRedirectProps) {
-  const navigate = useNavigate();
+export function AdminRedirect(props: AdminRedirectProps): JSX.Element {
+  const navigate: Navigator = useNavigate();
 
   onSettled(() => {
     if (typeof window === "undefined") return;

@@ -14,7 +14,7 @@ import {
 import { normalizeCategoryName, normalizeEmail, slugify, toFieldErrors, deriveSku } from './normalize';
 import { fromDbPaymentMethod, toDbPaymentMethod } from './payment';
 
-const validCheckout = {
+const validCheckout: { name: string; email: string; contact: string; address: string; paymentMethod: 'cod'; notes: string; } = {
   name: 'Mara Reyes',
   email: 'Mara.Reyes@Example.com',
   contact: '+63 917 555 0148',
@@ -25,7 +25,7 @@ const validCheckout = {
 
 describe('checkout validation', () => {
   it('accepts and trims a valid checkout', () => {
-    const parsed = checkoutInputSchema.safeParse({
+    const parsed: ReturnType<typeof checkoutInputSchema.safeParse> = checkoutInputSchema.safeParse({
       ...validCheckout,
       name: '  Mara Reyes  ',
       email: '  Mara.Reyes@Example.com  ',
@@ -48,7 +48,7 @@ describe('checkout validation', () => {
 
   it('rejects blank or whitespace-only names with the design copy', () => {
     for (const name of ['', '   ', '\t']) {
-      const parsed = checkoutInputSchema.safeParse({ ...validCheckout, name });
+      const parsed: ReturnType<typeof checkoutInputSchema.safeParse> = checkoutInputSchema.safeParse({ ...validCheckout, name });
       expect(parsed.success).toBe(false);
       if (parsed.success) continue;
       expect(toFieldErrors(parsed.error.issues).name).toBe('Enter a full name.');
@@ -56,7 +56,7 @@ describe('checkout validation', () => {
   });
 
   it('rejects invalid emails', () => {
-    const parsed = checkoutInputSchema.safeParse({ ...validCheckout, email: 'not-an-email' });
+    const parsed: ReturnType<typeof checkoutInputSchema.safeParse> = checkoutInputSchema.safeParse({ ...validCheckout, email: 'not-an-email' });
     expect(parsed.success).toBe(false);
     if (parsed.success) return;
     expect(toFieldErrors(parsed.error.issues).email).toBe(
@@ -83,7 +83,7 @@ describe('checkout validation', () => {
 
   it('accepts omitted notes and rejects notes over 500 characters', () => {
     expect(checkoutInputSchema.safeParse({ ...validCheckout, notes: undefined }).success).toBe(true);
-    const parsed = checkoutInputSchema.safeParse({
+    const parsed: ReturnType<typeof checkoutInputSchema.safeParse> = checkoutInputSchema.safeParse({
       ...validCheckout,
       notes: 'x'.repeat(501),
     });
@@ -91,7 +91,7 @@ describe('checkout validation', () => {
   });
 
   it('accepts only a UUID idempotency key and lowercases it', () => {
-    const parsed = checkoutInputSchema.parse({
+    const parsed: ReturnType<typeof checkoutInputSchema.parse> = checkoutInputSchema.parse({
       ...validCheckout,
       idempotencyKey: '550E8400-E29B-41D4-A716-446655440000',
     });
@@ -123,7 +123,7 @@ describe('cart validation', () => {
 });
 
 describe('product admin validation', () => {
-  const valid = {
+  const valid: { name: string; categoryId: string; priceCents: number; stock: number; active: boolean; image: string; description: string; } = {
     name: 'Grid Shell Jacket',
     categoryId: 'cat_training',
     priceCents: 369000,
@@ -134,7 +134,7 @@ describe('product admin validation', () => {
   };
 
   it('accepts a valid product and uppercases a supplied SKU', () => {
-    const parsed = adminProductInputSchema.parse({ ...valid, sku: 'gs-shl-02' });
+    const parsed: ReturnType<typeof adminProductInputSchema.parse> = adminProductInputSchema.parse({ ...valid, sku: 'gs-shl-02' });
     expect(parsed.sku).toBe('GS-SHL-02');
     expect(parsed.care).toBeUndefined();
   });

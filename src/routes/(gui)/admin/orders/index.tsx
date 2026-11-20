@@ -8,6 +8,7 @@ import {
   refresh,
   Show,
 } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
 import { AdminButton } from "../../../../components/admin/AdminButton";
 import { AdminFilterBar } from "../../../../components/admin/AdminFilterBar";
 import { AdminOrderRow } from "../../../../components/admin/AdminOrderRow";
@@ -16,6 +17,7 @@ import { AdminPagination } from "../../../../components/admin/AdminPagination";
 import { AdminReadFallback } from "../../../../components/admin/AdminReadFallback";
 import { AdminSearchField } from "../../../../components/admin/AdminSearchField";
 import { AdminSelect } from "../../../../components/admin/AdminSelect";
+import type { AdminSelectOption } from "../../../../components/admin/AdminSelect";
 import { AdminTable } from "../../../../components/admin/AdminTable";
 import { AdminTableSkeleton } from "../../../../components/admin/AdminTableSkeleton";
 import { EmptyState } from "../../../../components/shop/EmptyState";
@@ -23,44 +25,56 @@ import {
   ORDER_STATUSES,
   type OrderStatus,
 } from "../../../../lib/shop/contract";
-import { createAdminPager } from "../../../../lib/admin/viewport";
+import type { AdminAccessFailure, AdminOrderSummary, AdminReadResult, Paginated } from "../../../../lib/shop/contract";
+import { createAdminPager, type AdminPager } from "../../../../lib/admin/viewport";
 import { listAdminOrders } from "../../../../server/shop/functions";
 import style from "../../../../styles/pages/(gui)/admin/orders/index.module.css";
+import type { JSX } from "@solidjs/web";
 
-const statusOptions = [
+type OrderStatusFilter = OrderStatus | "all";
+
+const statusOptions: readonly AdminSelectOption[] = [
   { value: "all", label: "All statuses" },
   ...ORDER_STATUSES.map((status) => ({ value: status, label: status })),
 ];
 
-export default function AdminOrdersPage() {
-  const [queryDraft, setQueryDraft] = createSignal("");
-  const [query, setQuery] = createSignal("");
-  const [status, setStatus] = createSignal<OrderStatus | "all">("all");
-  const [page, setPage] = createSignal(1);
-  const { baseSize, pageSize, loadMore, reset: resetLoadMore } = createAdminPager();
+function isOrderStatusFilter(value: string): value is OrderStatusFilter {
+  return value === "all" || ORDER_STATUSES.some((status) => status === value);
+}
 
-  const orders = createMemo(() =>
-    listAdminOrders({
-      ...(query().trim().length > 0 ? { search: query().trim() } : {}),
-      ...(status() === "all" ? {} : { status: status() as OrderStatus }),
-      page: page(),
-      pageSize: pageSize(),
-    }),
-  );
+export default function AdminOrdersPage(): JSX.Element {
+  const [queryDraft, setQueryDraft]: Signal<string> = createSignal<string>("");
+  const [query, setQuery]: Signal<string> = createSignal<string>("");
+  const [status, setStatus]: Signal<OrderStatusFilter> = createSignal<OrderStatusFilter>("all");
+  const [page, setPage]: Signal<number> = createSignal<number>(1);
+  const { baseSize, pageSize, loadMore, reset: resetLoadMore }: AdminPager = createAdminPager();
 
-  const data = () => {
-    const result = orders();
+  const orders: SourceAccessor<AdminReadResult<Paginated<AdminOrderSummary>>> =
+    createMemo<AdminReadResult<Paginated<AdminOrderSummary>>>(() => {
+      const selected: OrderStatusFilter = status();
+      const statusFilter: OrderStatus | undefined =
+        selected === "all" ? undefined : selected;
+      return listAdminOrders({
+        ...(query().trim().length > 0 ? { search: query().trim() } : {}),
+        ...(statusFilter !== undefined ? { status: statusFilter } : {}),
+        page: page(),
+        pageSize: pageSize(),
+      });
+    });
+
+  const data: () => Paginated<AdminOrderSummary> | undefined = () => {
+    const result: AdminReadResult<Paginated<AdminOrderSummary>> = orders();
     return result.ok ? result.data : undefined;
   };
 
-  const failure = () => {
-    const result = orders();
+  const failure: () => AdminAccessFailure | undefined = () => {
+    const result: AdminReadResult<Paginated<AdminOrderSummary>> = orders();
     return result.ok ? undefined : result;
   };
 
-  const retry = () => refresh(orders);
+  const retry: () => Promise<AdminReadResult<Paginated<AdminOrderSummary>>> = () => refresh(orders);
 
-  createEffect(
+  createEffect<number>(
     () => baseSize(),
     () => {
       resetLoadMore();
@@ -68,18 +82,18 @@ export default function AdminOrdersPage() {
     },
   );
 
-  const filtersActive = () =>
+  const filtersActive: () => boolean = () =>
     queryDraft().trim().length > 0 ||
     query().trim().length > 0 ||
     status() !== "all";
 
-  const commitSearch = () => {
+  const commitSearch: () => void = () => {
     setQuery(queryDraft());
     setPage(1);
     resetLoadMore();
   };
 
-  const clearFilters = () => {
+  const clearFilters: () => void = () => {
     setQueryDraft("");
     setQuery("");
     setStatus("all");
@@ -139,7 +153,8 @@ export default function AdminOrdersPage() {
                     value={status()}
                     options={statusOptions}
                     onChange={(value) => {
-                      setStatus(value as OrderStatus | "all");
+                      if (!isOrderStatusFilter(value)) return;
+                      setStatus(value);
                       setPage(1);
                       resetLoadMore();
                     }}

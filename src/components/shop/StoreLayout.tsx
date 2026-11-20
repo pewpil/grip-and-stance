@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import { Footer } from "../landing/Footer";
 import { Header } from "../landing/Header";
@@ -8,7 +9,7 @@ export type StoreLayoutProps = ParentProps & {
   bagCount?: number;
 };
 
-export function StoreLayout(props: StoreLayoutProps) {
+export function StoreLayout(props: StoreLayoutProps): JSX.Element {
   return (
     <div id={style.storeLayout}>
       <a id={style.skipLink} href={`#${style.storeMain}`} target="_self">

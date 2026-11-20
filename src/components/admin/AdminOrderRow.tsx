@@ -1,15 +1,16 @@
-import type { AdminOrderSummary } from "../../lib/shop/contract";
 import { PAYMENT_METHOD_LABELS } from "../../lib/shop/contract";
+import type { AdminOrderSummary } from "../../lib/shop/contract";
 import { formatAdminDate, orderStatusTone } from "../../lib/admin/format";
 import { formatPeso } from "../../lib/shop/format";
 import { StatusBadge } from "../shop/StatusBadge";
 import style from "../../styles/components/admin/AdminOrderRow.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminOrderRowProps = {
   order: AdminOrderSummary;
 };
 
-export function AdminOrderRow(props: AdminOrderRowProps) {
+export function AdminOrderRow(props: AdminOrderRowProps): JSX.Element {
   return (
     <tr id={style.orderRow}>
       <td>

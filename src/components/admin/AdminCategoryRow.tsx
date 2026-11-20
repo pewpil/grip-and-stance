@@ -1,5 +1,6 @@
-import type { AdminCategoryView } from "../../lib/shop/contract";
 import style from "../../styles/components/admin/AdminCategoryRow.module.css";
+import type { AdminCategoryView } from "../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
 export type AdminCategoryRowProps = {
   category: AdminCategoryView;
@@ -7,7 +8,7 @@ export type AdminCategoryRowProps = {
   onDelete: (category: AdminCategoryView) => void;
 };
 
-export function AdminCategoryRow(props: AdminCategoryRowProps) {
+export function AdminCategoryRow(props: AdminCategoryRowProps): JSX.Element {
   return (
     <tr id={style.categoryRow}>
       <td>

@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
-import type { JSX } from "@solidjs/web";
 import style from "../../styles/components/admin/AdminButton.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminButtonVariant = "primary" | "secondary" | "destructive" | "quiet";
 
@@ -23,8 +23,8 @@ function variantClass(variant: AdminButtonVariant | undefined): string | undefin
   return style.adminButtonPrimary;
 }
 
-export function AdminButton(props: AdminButtonProps) {
-  const classes = () => ({
+export function AdminButton(props: AdminButtonProps): JSX.Element {
+  const classes: () => Record<string, boolean> = () => ({
     [style.adminButton]: true,
     [variantClass(props.variant) ?? style.adminButtonPrimary]: true,
   });

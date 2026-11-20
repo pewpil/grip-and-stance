@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import chevronIcon from "../../assets/icons/icon-chevron-down.svg";
 import searchIcon from "../../assets/icons/icon-search.svg";
@@ -14,7 +15,7 @@ export type FilterBarProps = {
   onSort: (value: SortOption) => void;
 };
 
-export function FilterBar(props: FilterBarProps) {
+export function FilterBar(props: FilterBarProps): JSX.Element {
   return (
     <section id={style.filterBar} aria-label="Filter products">
       <div id={style.filterControls}>

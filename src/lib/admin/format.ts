@@ -7,23 +7,23 @@
  */
 import type { AdminProductView, OrderStatus } from "../shop/contract";
 
-const MANILA = "Asia/Manila";
+const MANILA: string = "Asia/Manila";
 
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+const dateFormatter: Intl.DateTimeFormat = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
   timeZone: MANILA,
 });
 
-const dateLongFormatter = new Intl.DateTimeFormat("en-GB", {
+const dateLongFormatter: Intl.DateTimeFormat = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
   timeZone: MANILA,
 });
 
-const timeFormatter = new Intl.DateTimeFormat("en-GB", {
+const timeFormatter: Intl.DateTimeFormat = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
@@ -31,26 +31,26 @@ const timeFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 function toDate(iso: string): Date | null {
-  const date = new Date(iso);
+  const date: Date = new Date(iso);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
 /** `11 Nov 2026 · 13:02` — the admin list and detail format. */
 export function formatAdminDate(iso: string): string {
-  const date = toDate(iso);
+  const date: Date | null = toDate(iso);
   if (!date) return "—";
   return `${dateFormatter.format(date)} · ${timeFormatter.format(date)}`;
 }
 
 /** `11 Nov 2026` without a time. */
 export function formatAdminDay(iso: string): string {
-  const date = toDate(iso);
+  const date: Date | null = toDate(iso);
   return date ? dateLongFormatter.format(date) : "—";
 }
 
 /** `13:02` — used in the status timeline. */
 export function formatAdminTime(iso: string): string {
-  const date = toDate(iso);
+  const date: Date | null = toDate(iso);
   return date ? timeFormatter.format(date) : "—";
 }
 
@@ -61,11 +61,11 @@ export function formatPesoInput(cents: number): string {
 
 /** `A`, `AB`, `GM` — initials for the topbar avatar. */
 export function initials(value: string): string {
-  const parts = value
+  const parts: string[] = value
     .replace(/@.*$/, "")
     .split(/[\s._-]+/)
     .filter((part) => part.length > 0);
-  const letters = parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "");
+  const letters: string[] = parts.slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "");
   return letters.join("") || "GS";
 }
 

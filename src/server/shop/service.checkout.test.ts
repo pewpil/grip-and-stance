@@ -3,12 +3,87 @@
  * retry decisions and the `lastOrder` PII gate without a database.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
 import { commitEventResponse, createRequestEvent } from '@solidjs/web';
+import type { RequestEventLocals, ResponseStub } from '@solidjs/web';
 import { provideRequestEvent } from '@solidjs/web/storage';
+import type { CheckoutResult, OrderView } from '../../lib/shop/contract';
 
-const mocks = vi.hoisted(() => {
-  const now = new Date('2026-11-20T00:00:00.000Z');
-  const category = {
+type MockCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  nameNormalized: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type MockProduct = {
+  id: string;
+  slug: string;
+  sku: string;
+  name: string;
+  description: string;
+  care: string;
+  variant: string;
+  image: string;
+  priceCents: number;
+  stock: number;
+  active: boolean;
+  categoryId: string;
+  category: MockCategory;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type MockOrder = {
+  id: string;
+  orderNumber: string;
+  idempotencyKey: string;
+  customerName: string;
+  email: string;
+  emailNormalized: string;
+  contact: string;
+  address: string;
+  paymentMethod: string;
+  notes: string | null;
+  status: string;
+  subtotalCents: number;
+  totalCents: number;
+  cancelledAt: Date | null;
+  confirmedAt: Date | null;
+  preparingAt: Date | null;
+  shippedAt: Date | null;
+  completedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  items: {
+    id: string;
+    orderId: string;
+    productId: string;
+    snapshotName: string;
+    snapshotPriceCents: number;
+    quantity: number;
+    lineTotalCents: number;
+    createdAt: Date;
+  }[];
+};
+
+type CheckoutMocks = {
+  category: MockCategory;
+  product: MockProduct;
+  order: MockOrder;
+  transaction: Mock;
+  findOrder: Mock;
+  readCart: Mock;
+  writeCart: Mock;
+  clearCart: Mock;
+  completeSession: Mock;
+};
+
+const mocks: CheckoutMocks = vi.hoisted(() => {
+  const now: Date = new Date('2026-11-20T00:00:00.000Z');
+  const category: MockCategory = {
     id: 'cat_1',
     slug: 'training',
     name: 'Training',
@@ -16,7 +91,7 @@ const mocks = vi.hoisted(() => {
     createdAt: now,
     updatedAt: now,
   };
-  const product = {
+  const product: MockProduct = {
     id: 'product_1',
     slug: 'stance-pro-tee',
     sku: 'GS-TEE-01',
@@ -33,7 +108,7 @@ const mocks = vi.hoisted(() => {
     createdAt: now,
     updatedAt: now,
   };
-  const order = {
+  const order: MockOrder = {
     id: 'order_1',
     orderNumber: 'GS-2026-9999',
     idempotencyKey: '550e8400-e29b-41d4-a716-446655440000',
@@ -97,8 +172,9 @@ vi.mock('./cart-session', () => ({
 }));
 
 type ServiceModule = typeof import('./service');
+type SessionModule = typeof import('../session');
 
-const checkoutInput = {
+const checkoutInput: { name: string; email: string; contact: string; address: string; paymentMethod: 'cod'; notes: string; idempotencyKey: string; } = {
   name: 'Mock Shopper',
   email: 'Mock.Shopper@Example.com',
   contact: '+63 917 000 0000',
@@ -108,7 +184,9 @@ const checkoutInput = {
   idempotencyKey: '550e8400-e29b-41d4-a716-446655440000',
 };
 
-function uniqueError(target: string[]) {
+type PrismaUniqueError = Error & { code: string; meta: { target: string[] } };
+
+function uniqueError(target: string[]): PrismaUniqueError {
   return Object.assign(new Error('Unique constraint failed'), {
     code: 'P2002',
     meta: { target },
@@ -125,15 +203,15 @@ async function runRequest<T>(
   cookie: string | null,
   handler: () => Promise<T>,
 ): Promise<{ result: T; cookie: string | null }> {
-  const event = createRequestEvent(
+  const event: { request: Request; locals: RequestEventLocals; response: ResponseStub } = createRequestEvent(
     new Request('http://localhost/test', {
       headers: cookie ? { cookie } : undefined,
     }),
   );
   return provideRequestEvent(event, async () => {
-    const result = await handler();
-    const response = commitEventResponse(new Response('ok'), event);
-    const pairs = response.headers
+    const result: Awaited<T> = await handler();
+    const response: Response = commitEventResponse(new Response('ok'), event);
+    const pairs: string[] = response.headers
       .getSetCookie()
       .filter((value) => value.startsWith('session='));
     return {
@@ -169,8 +247,8 @@ describe('checkout unique conflicts', () => {
       .mockRejectedValueOnce(uniqueError(['order_number']))
       .mockResolvedValueOnce(mocks.order);
 
-    const service = await loadService();
-    const result = await service.checkout(checkoutInput);
+    const service: ServiceModule = await loadService();
+    const result: CheckoutResult = await service.checkout(checkoutInput);
 
     expect(result).toMatchObject({
       ok: true,
@@ -193,8 +271,8 @@ describe('checkout unique conflicts', () => {
     mocks.findOrder.mockResolvedValueOnce(null).mockResolvedValueOnce(mocks.order);
     mocks.transaction.mockRejectedValueOnce(uniqueError(['idempotency_key']));
 
-    const service = await loadService();
-    const result = await service.checkout(checkoutInput);
+    const service: ServiceModule = await loadService();
+    const result: CheckoutResult = await service.checkout(checkoutInput);
 
     expect(result).toMatchObject({
       ok: true,
@@ -208,10 +286,10 @@ describe('checkout unique conflicts', () => {
 describe('order confirmation PII gate', () => {
   it('returns null when the session lastOrder email does not match the order', async () => {
     mocks.findOrder.mockResolvedValue(mocks.order);
-    const service = await loadService();
-    const session = await import('../session');
+    const service: ServiceModule = await loadService();
+    const session: SessionModule = await import('../session');
 
-    const login = await runRequest(null, () =>
+    const login: { result: void; cookie: string | null; } = await runRequest<void>(null, () =>
       session.setSession({
         lastOrder: {
           orderNumber: 'GS-2026-9999',
@@ -220,7 +298,7 @@ describe('order confirmation PII gate', () => {
       }),
     );
 
-    const read = await runRequest(login.cookie, () =>
+    const read: { result: OrderView | null; cookie: string | null; } = await runRequest<OrderView | null>(login.cookie, () =>
       service.getOrderByNumber('GS-2026-9999'),
     );
     expect(read.result).toBeNull();
@@ -228,10 +306,10 @@ describe('order confirmation PII gate', () => {
 
   it('returns the order when both lastOrder fields match', async () => {
     mocks.findOrder.mockResolvedValue(mocks.order);
-    const service = await loadService();
-    const session = await import('../session');
+    const service: ServiceModule = await loadService();
+    const session: SessionModule = await import('../session');
 
-    const login = await runRequest(null, () =>
+    const login: { result: void; cookie: string | null; } = await runRequest<void>(null, () =>
       session.setSession({
         lastOrder: {
           orderNumber: 'GS-2026-9999',
@@ -240,7 +318,7 @@ describe('order confirmation PII gate', () => {
       }),
     );
 
-    const read = await runRequest(login.cookie, () =>
+    const read: { result: OrderView | null; cookie: string | null; } = await runRequest<OrderView | null>(login.cookie, () =>
       service.getOrderByNumber('GS-2026-9999'),
     );
     expect(read.result).toMatchObject({ orderNumber: 'GS-2026-9999' });

@@ -1,7 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import garmentHoodie from "../../assets/garments/garment-hoodie.svg";
 import style from "../../styles/components/landing/EditorialBand.module.css";
 
-export function EditorialBand() {
+export function EditorialBand(): JSX.Element {
   return (
     <section id={style.editorial} aria-labelledby={style.editorialTitle}>
       <figure id={style.editorialMedia}>

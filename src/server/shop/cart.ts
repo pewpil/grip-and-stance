@@ -32,10 +32,10 @@ export type CartProduct = {
   active: boolean;
 };
 
-export const MAX_CART_QUANTITY = 999;
-export const MAX_CART_LINES = 40;
+export const MAX_CART_QUANTITY: number = 999;
+export const MAX_CART_LINES: number = 40;
 
-const UNAVAILABLE = 'This product is no longer available.';
+const UNAVAILABLE: string = 'This product is no longer available.';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -43,13 +43,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function positiveInteger(value: unknown): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
-  const number = Math.floor(value);
+  const number: number = Math.floor(value);
   if (!Number.isInteger(number) || number < 1) return null;
   return number;
 }
 
 function quantityInteger(value: unknown): number | null {
-  const number = positiveInteger(value);
+  const number: number | null = positiveInteger(value);
   return number === null ? null : Math.min(number, MAX_CART_QUANTITY);
 }
 
@@ -60,26 +60,26 @@ function quantityInteger(value: unknown): number | null {
 export function sanitizeCartLines(raw: unknown): CartCookieLine[] {
   if (!Array.isArray(raw)) return [];
 
-  const merged = new Map<string, CartCookieLine>();
+  const merged: Map<string, CartCookieLine> = new Map<string, CartCookieLine>();
 
   for (const entry of raw) {
     if (!isRecord(entry)) continue;
     if (typeof entry.productId !== 'string') continue;
 
-    const productId = entry.productId.trim();
+    const productId: string = entry.productId.trim();
     if (!productId || productId.length > 64) continue;
 
-    const quantity = quantityInteger(entry.quantity);
+    const quantity: number | null = quantityInteger(entry.quantity);
     if (quantity === null) continue;
 
-    const previous = merged.get(productId);
-    const nextQuantity = Math.min(
+    const previous: CartCookieLine | undefined = merged.get(productId);
+    const nextQuantity: number = Math.min(
       MAX_CART_QUANTITY,
       (previous?.quantity ?? 0) + quantity,
     );
 
-    const incomingPrice = positiveInteger(entry.priceAtAddCents);
-    const priceAtAddCents = incomingPrice ?? previous?.priceAtAddCents;
+    const incomingPrice: number | null = positiveInteger(entry.priceAtAddCents);
+    const priceAtAddCents: number | undefined = incomingPrice ?? previous?.priceAtAddCents;
     merged.set(productId, {
       productId,
       quantity: nextQuantity,
@@ -98,7 +98,7 @@ export function pruneMissingCartLines(
   lines: readonly CartCookieLine[],
   products: ReadonlyMap<string, CartProduct>,
 ): { lines: CartCookieLine[]; removed: number } {
-  const pruned = lines.filter((line) => products.has(line.productId));
+  const pruned: CartCookieLine[] = lines.filter((line) => products.has(line.productId));
   return { lines: pruned, removed: lines.length - pruned.length };
 }
 
@@ -124,8 +124,8 @@ export function upsertCartLine(
   quantity: number,
   priceAtAddCents: number,
 ): CartCookieLine[] {
-  const safeQuantity = positiveInteger(quantity) ?? 1;
-  const existing = findCartLine(lines, productId);
+  const safeQuantity: number = positiveInteger(quantity) ?? 1;
+  const existing: CartCookieLine | undefined = findCartLine(lines, productId);
   const next: CartCookieLine = {
     productId,
     quantity: Math.min(
@@ -170,7 +170,7 @@ export function cartIssues(
   const issues: CartIssue[] = [];
 
   for (const line of lines) {
-    const product = products.get(line.productId);
+    const product: CartProduct | undefined = products.get(line.productId);
 
     if (!product) {
       issues.push({
@@ -255,14 +255,14 @@ export function buildCartView(
   products: ReadonlyMap<string, CartProduct>,
 ): CartView {
   const views: CartLineView[] = [];
-  let pieceCount = 0;
-  let subtotalCents = 0;
+  let pieceCount: number = 0;
+  let subtotalCents: number = 0;
 
   for (const line of lines) {
-    const product = products.get(line.productId);
+    const product: CartProduct | undefined = products.get(line.productId);
     if (!product) continue;
 
-    const lineTotalCents = product.priceCents * line.quantity;
+    const lineTotalCents: number = product.priceCents * line.quantity;
     pieceCount += line.quantity;
     subtotalCents += lineTotalCents;
 
@@ -282,7 +282,7 @@ export function buildCartView(
     });
   }
 
-  const issues = cartIssues(lines, products);
+  const issues: CartIssue[] = cartIssues(lines, products);
 
   return {
     lines: views,

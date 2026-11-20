@@ -11,7 +11,7 @@ import { ORDER_TIMELINE } from '../../lib/shop/order-status';
 import type { CartCookieLine, CartProduct } from './cart';
 
 /** PostgreSQL `INTEGER` maximum; order money columns are int4. */
-export const MAX_ORDER_TOTAL_CENTS = 2_147_483_647;
+export const MAX_ORDER_TOTAL_CENTS: number = 2_147_483_647;
 
 export class OrderAmountTooLargeError extends Error {
   constructor() {
@@ -48,16 +48,16 @@ export function buildOrderLines(
   products: ReadonlyMap<string, CartProduct>,
 ): OrderLinesDraft {
   const lines: OrderLineDraft[] = [];
-  let subtotalCents = 0;
-  let pieceCount = 0;
+  let subtotalCents: number = 0;
+  let pieceCount: number = 0;
 
   for (const line of cart) {
-    const product = products.get(line.productId);
+    const product: CartProduct | undefined = products.get(line.productId);
     if (!product) {
       throw new Error(`Cannot snapshot missing product ${line.productId}`);
     }
 
-    const lineTotalCents = product.priceCents * line.quantity;
+    const lineTotalCents: number = product.priceCents * line.quantity;
     if (lineTotalCents > MAX_ORDER_TOTAL_CENTS) {
       throw new OrderAmountTooLargeError();
     }
@@ -86,11 +86,11 @@ export function isOrderAmountSupported(
   cart: readonly CartCookieLine[],
   products: ReadonlyMap<string, CartProduct>,
 ): boolean {
-  let subtotalCents = 0;
+  let subtotalCents: number = 0;
   for (const line of cart) {
-    const product = products.get(line.productId);
+    const product: CartProduct | undefined = products.get(line.productId);
     if (!product) continue;
-    const lineTotalCents = product.priceCents * line.quantity;
+    const lineTotalCents: number = product.priceCents * line.quantity;
     if (
       lineTotalCents > MAX_ORDER_TOTAL_CENTS ||
       subtotalCents + lineTotalCents > MAX_ORDER_TOTAL_CENTS
@@ -136,7 +136,7 @@ function timestampFor(order: OrderTimestamps, status: OrderStatus): string | nul
 /** The forward timeline; Cancelled is shown separately, not as a step. */
 export function buildOrderTimeline(order: OrderTimestamps): OrderTimelineStep[] {
   return ORDER_TIMELINE.map((status) => {
-    const at = timestampFor(order, status);
+    const at: string | null = timestampFor(order, status);
     return { status, at, reached: at !== null };
   });
 }
@@ -157,16 +157,16 @@ export type CustomerOrderRow = {
  * total counts Completed orders only. Newest customer first.
  */
 export function deriveCustomers(rows: readonly CustomerOrderRow[]): AdminCustomerView[] {
-  const byEmail = new Map<string, AdminCustomerView>();
-  const latestAt = new Map<string, number>();
+  const byEmail: Map<string, AdminCustomerView> = new Map<string, AdminCustomerView>();
+  const latestAt: Map<string, number> = new Map<string, number>();
 
   for (const row of rows) {
-    const emailNormalized = row.emailNormalized.trim().toLowerCase();
+    const emailNormalized: string = row.emailNormalized.trim().toLowerCase();
     if (!emailNormalized) continue;
 
-    const createdAt = toIso(row.createdAt);
-    const createdAtMs = Date.parse(createdAt);
-    const existing = byEmail.get(emailNormalized);
+    const createdAt: string = toIso(row.createdAt);
+    const createdAtMs: number = Date.parse(createdAt);
+    const existing: AdminCustomerView | undefined = byEmail.get(emailNormalized);
 
     if (!existing) {
       byEmail.set(emailNormalized, {

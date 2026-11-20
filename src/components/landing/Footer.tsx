@@ -1,4 +1,6 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
+import type { Signal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   footerColumns,
   socialLinks,
@@ -7,12 +9,12 @@ import {
 import style from "../../styles/components/landing/Footer.module.css";
 import { BrandMark } from "./BrandMark";
 
-export function Footer() {
-  const [isDesktop, setIsDesktop] = createSignal(false);
+export function Footer(): JSX.Element {
+  const [isDesktop, setIsDesktop]: Signal<boolean> = createSignal<boolean>(false);
 
   onSettled(() => {
-    const query = window.matchMedia("(min-width: 64em)");
-    const update = () => setIsDesktop(query.matches);
+    const query: MediaQueryList = window.matchMedia("(min-width: 64em)");
+    const update: () => boolean = () => setIsDesktop(query.matches);
 
     update();
     query.addEventListener("change", update);
@@ -20,10 +22,10 @@ export function Footer() {
     return () => query.removeEventListener("change", update);
   });
 
-  const isColumnOpen = (column: FooterColumn) =>
+  const isColumnOpen: (column: FooterColumn) => boolean = (column: FooterColumn) =>
     column.openOnMobile === true || isDesktop();
 
-  const keepOpenOnDesktop = (event: MouseEvent) => {
+  const keepOpenOnDesktop: (event: MouseEvent) => void = (event: MouseEvent) => {
     if (isDesktop()) {
       event.preventDefault();
     }

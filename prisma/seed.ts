@@ -10,15 +10,16 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
-import type { OrderStatus, PaymentMethod } from '@prisma/client';
+import type { Category, Order, OrderStatus, PaymentMethod, Product } from '@prisma/client';
+import type { DefaultArgs } from '@prisma/client/runtime/client';
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString: string | undefined = process.env.DATABASE_URL;
 if (!connectionString) {
   throw new Error('DATABASE_URL is not set. Copy .env.example to .env and start Postgres.');
 }
 
-const adapter = new PrismaPg({ connectionString });
-const db = new PrismaClient({ adapter });
+const adapter: PrismaPg = new PrismaPg({ connectionString });
+const db: PrismaClient<{ adapter: PrismaPg }, never, DefaultArgs> = new PrismaClient({ adapter });
 
 type CategorySeed = {
   name: string;
@@ -60,6 +61,47 @@ type OrderSeed = {
   completedAt?: string;
   cancelledAt?: string;
   lines: OrderLineSeed[];
+};
+
+type OrderFields = {
+  customerName: string;
+  email: string;
+  emailNormalized: string;
+  contact: string;
+  address: string;
+  paymentMethod: PaymentMethod;
+  notes: string | null;
+  status: OrderStatus;
+  subtotalCents: number;
+  totalCents: number;
+  createdAt: Date;
+  confirmedAt: Date | null;
+  preparingAt: Date | null;
+  shippedAt: Date | null;
+  completedAt: Date | null;
+  cancelledAt: Date | null;
+};
+
+type SeededOrder = {
+  orderNumber: string;
+  emailNormalized: string;
+  status: OrderStatus;
+  totalCents: number;
+  items: { snapshotName: string; quantity: number; lineTotalCents: number }[];
+};
+
+type SeedSummary = {
+  categories: number;
+  categoryCounts: Record<string, number>;
+  products: number;
+  activeProducts: number;
+  activeInStock: number;
+  activeOutOfStock: number;
+  inactiveProducts: number;
+  orders: number;
+  orderItems: number;
+  customers: string[];
+  demoOrder: SeededOrder | undefined;
 };
 
 const categories: CategorySeed[] = [
@@ -360,14 +402,16 @@ function at(iso: string): Date {
 }
 
 async function main(): Promise<void> {
-  const productBySlug = new Map(products.map((product) => [product.slug, product]));
+  const productBySlug: Map<string, ProductSeed> = new Map<string, ProductSeed>(
+    products.map((product): [string, ProductSeed] => [product.slug, product]),
+  );
 
-  const summary = await db.$transaction(
+  const summary: SeedSummary = await db.$transaction(
     async (tx) => {
-      const categoryIds = new Map<string, string>();
+      const categoryIds: Map<string, string> = new Map<string, string>();
 
       for (const category of categories) {
-        const row = await tx.category.upsert({
+        const row: Category = await tx.category.upsert({
           where: { slug: category.slug },
           create: {
             name: category.name,
@@ -382,15 +426,15 @@ async function main(): Promise<void> {
         categoryIds.set(category.slug, row.id);
       }
 
-      const productIds = new Map<string, string>();
+      const productIds: Map<string, string> = new Map<string, string>();
 
       for (const product of products) {
-        const categoryId = categoryIds.get(product.categorySlug);
+        const categoryId: string | undefined = categoryIds.get(product.categorySlug);
         if (!categoryId) {
           throw new Error(`Unknown category slug "${product.categorySlug}" for ${product.slug}`);
         }
 
-        const row = await tx.product.upsert({
+        const row: Product = await tx.product.upsert({
           where: { slug: product.slug },
           create: {
             name: product.name,
@@ -422,8 +466,8 @@ async function main(): Promise<void> {
       }
 
       for (const order of orders) {
-        const lines = order.lines.map((line) => {
-          const product = productBySlug.get(line.productSlug);
+        const lines: { productId: string | null; snapshotName: string; snapshotPriceCents: number; quantity: number; lineTotalCents: number; }[] = order.lines.map((line) => {
+          const product: ProductSeed | undefined = productBySlug.get(line.productSlug);
           if (!product) {
             throw new Error(`Unknown product slug "${line.productSlug}" in ${order.orderNumber}`);
           }
@@ -436,9 +480,9 @@ async function main(): Promise<void> {
           };
         });
 
-        const subtotalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
+        const subtotalCents: number = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
 
-        const fields = {
+        const fields: OrderFields = {
           customerName: order.customerName,
           email: order.email,
           emailNormalized: normalizeEmail(order.email),
@@ -457,7 +501,7 @@ async function main(): Promise<void> {
           cancelledAt: order.cancelledAt ? at(order.cancelledAt) : null,
         };
 
-        const saved = await tx.order.upsert({
+        const saved: Order = await tx.order.upsert({
           where: { orderNumber: order.orderNumber },
           create: { orderNumber: order.orderNumber, ...fields },
           update: fields,
@@ -471,11 +515,11 @@ async function main(): Promise<void> {
         });
       }
 
-      const seededCategories = await tx.category.findMany({
+      const seededCategories: { slug: string; }[] = await tx.category.findMany({
         where: { slug: { in: categories.map((category) => category.slug) } },
         select: { slug: true },
       });
-      const seededProducts = await tx.product.findMany({
+      const seededProducts: { active: boolean; category: { slug: string; }; slug: string; stock: number; }[] = await tx.product.findMany({
         where: { slug: { in: products.map((product) => product.slug) } },
         select: {
           slug: true,
@@ -484,7 +528,7 @@ async function main(): Promise<void> {
           category: { select: { slug: true } },
         },
       });
-      const seededOrders = await tx.order.findMany({
+      const seededOrders: SeededOrder[] = await tx.order.findMany({
         where: { orderNumber: { in: orders.map((order) => order.orderNumber) } },
         select: {
           orderNumber: true,
@@ -498,22 +542,26 @@ async function main(): Promise<void> {
         },
       });
 
-      const activeProducts = seededProducts.filter((product) => product.active).length;
-      const activeInStock = seededProducts.filter(
+      const activeProducts: number = seededProducts.filter((product) => product.active).length;
+      const activeInStock: number = seededProducts.filter(
         (product) => product.active && product.stock > 0,
       ).length;
-      const activeOutOfStock = seededProducts.filter(
+      const activeOutOfStock: number = seededProducts.filter(
         (product) => product.active && product.stock === 0,
       ).length;
-      const inactiveProducts = seededProducts.filter((product) => !product.active).length;
-      const categoryCounts = new Map<string, number>();
+      const inactiveProducts: number = seededProducts.filter((product) => !product.active).length;
+      const categoryCounts: Map<string, number> = new Map<string, number>();
       for (const product of seededProducts) {
-        const slug = product.category.slug;
+        const slug: string = product.category.slug;
         categoryCounts.set(slug, (categoryCounts.get(slug) ?? 0) + 1);
       }
-      const customers = new Set(seededOrders.map((order) => order.emailNormalized));
-      const demoOrder = seededOrders.find((order) => order.orderNumber === 'GS-2026-0148');
-      const demoPieces =
+      const customers: Set<string> = new Set<string>(
+        seededOrders.map((order) => order.emailNormalized),
+      );
+      const demoOrder: SeededOrder | undefined = seededOrders.find(
+        (order) => order.orderNumber === 'GS-2026-0148',
+      );
+      const demoPieces: number =
         demoOrder?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
       // Assertions run INSIDE the transaction, against the seeded subset only,
@@ -536,7 +584,7 @@ async function main(): Promise<void> {
         );
       }
       for (const [slug, expected] of Object.entries(expectedCategoryCounts)) {
-        const actual = categoryCounts.get(slug) ?? 0;
+        const actual: number = categoryCounts.get(slug) ?? 0;
         if (actual !== expected) {
           throw new Error(
             `Seed category split is wrong: ${slug} has ${actual} products, expected ${expected}.`,
@@ -576,12 +624,12 @@ async function main(): Promise<void> {
     { timeout: 20_000 },
   );
 
-  const demoOrder = summary.demoOrder;
+  const demoOrder: SeededOrder | undefined = summary.demoOrder;
   if (!demoOrder) {
     throw new Error('GS-2026-0148 is missing from the seed summary.');
   }
 
-  const pieces = demoOrder.items.reduce((sum, item) => sum + item.quantity, 0);
+  const pieces: number = demoOrder.items.reduce((sum, item) => sum + item.quantity, 0);
 
   console.log('Seed complete (idempotent).');
   console.log(

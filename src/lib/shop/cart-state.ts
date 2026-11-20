@@ -7,6 +7,7 @@
  * returned. There is no local cart arithmetic.
  */
 import { createMemo, createSignal } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
 
 import { getCart } from "../../server/shop/functions";
 import type { CartMutationResult, CartView } from "./contract";
@@ -19,13 +20,15 @@ export type CartState = {
 };
 
 export function createCartState(): CartState {
-  const initial = createMemo(() => getCart());
-  const [current, setCurrent] = createSignal<CartView>();
+  const initial: SourceAccessor<CartView> = createMemo<CartView>(() => getCart());
+  const [current, setCurrent]: Signal<CartView | undefined> = createSignal<CartView>();
 
   return {
-    cart: () => current() ?? initial(),
-    replaceCart: (cart) => setCurrent(cart),
-    applyMutation: (result) => {
+    cart: (): CartView => current() ?? initial(),
+    replaceCart: (cart: CartView): void => {
+      setCurrent(cart);
+    },
+    applyMutation: (result: CartMutationResult): CartMutationResult => {
       setCurrent(result.cart);
       return result;
     },

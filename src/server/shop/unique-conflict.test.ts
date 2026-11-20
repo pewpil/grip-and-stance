@@ -8,7 +8,9 @@ import {
   uniqueConflictTargets,
 } from './unique-conflict';
 
-function p2002(target?: unknown) {
+type PrismaUniqueError = Error & { code: string; meta: { target?: unknown } };
+
+function p2002(target?: unknown): PrismaUniqueError {
   return Object.assign(new Error('Unique constraint failed'), {
     code: 'P2002',
     meta: target === undefined ? {} : { target },
@@ -35,7 +37,7 @@ describe('Prisma unique-conflict targets', () => {
   });
 
   it('does not treat serialization failures or ordinary errors as unique conflicts', () => {
-    const serialization = Object.assign(new Error('serialization'), { code: 'P2034' });
+    const serialization: Error & { code: string; } = Object.assign(new Error('serialization'), { code: 'P2034' });
     expect(isUniqueConflict(serialization)).toBe(false);
     expect(isSerializationFailure(serialization)).toBe(true);
     expect(isSerializationFailure(p2002(['order_number']))).toBe(false);

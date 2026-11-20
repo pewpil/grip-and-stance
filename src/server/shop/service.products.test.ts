@@ -3,10 +3,49 @@
  * active, in stock, same category, current excluded, and capped at two.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import type { ProductDetailResult } from '../../lib/shop/contract';
 
-const mocks = vi.hoisted(() => {
-  const now = new Date('2026-11-20T00:00:00.000Z');
-  const category = {
+type ServiceModule = typeof import('./service');
+
+type MockCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  nameNormalized: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type MockProduct = {
+  id: string;
+  slug: string;
+  sku: string;
+  name: string;
+  description: string;
+  care: string;
+  variant: string;
+  image: string;
+  priceCents: number;
+  stock: number;
+  active: boolean;
+  categoryId: string;
+  category: MockCategory;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type ProductServiceMocks = {
+  category: MockCategory;
+  product: MockProduct;
+  related: MockProduct;
+  findFirst: Mock;
+  findMany: Mock;
+};
+
+const mocks: ProductServiceMocks = vi.hoisted(() => {
+  const now: Date = new Date('2026-11-20T00:00:00.000Z');
+  const category: MockCategory = {
     id: 'cat_training',
     slug: 'training',
     name: 'Training',
@@ -15,7 +54,7 @@ const mocks = vi.hoisted(() => {
     updatedAt: now,
   };
 
-  const product = {
+  const product: MockProduct = {
     id: 'product_1',
     slug: 'stance-pro-tee',
     sku: 'GS-TEE-01',
@@ -33,7 +72,7 @@ const mocks = vi.hoisted(() => {
     updatedAt: now,
   };
 
-  const related = {
+  const related: MockProduct = {
     ...product,
     id: 'product_2',
     slug: 'kinetic-hoodie',
@@ -60,7 +99,7 @@ vi.mock('../db', () => ({
   },
 }));
 
-async function loadService() {
+async function loadService(): Promise<ServiceModule> {
   process.env.SESSION_SECRET = 'products-test-secret-value-32-chars';
   vi.resetModules();
   return import('./service');
@@ -80,8 +119,8 @@ afterEach(() => {
 
 describe('getProductBySlug related products', () => {
   it('queries at most two available same-category products, current excluded', async () => {
-    const service = await loadService();
-    const result = await service.getProductBySlug('stance-pro-tee');
+    const service: ServiceModule = await loadService();
+    const result: ProductDetailResult | null = await service.getProductBySlug('stance-pro-tee');
 
     expect(result?.product.slug).toBe('stance-pro-tee');
     expect(result?.related).toHaveLength(1);

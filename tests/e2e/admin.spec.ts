@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 /**
  * Database-backed admin flows.
@@ -16,12 +16,12 @@ import type { Page } from "@playwright/test";
  * cannot be typed into the login form. Without `RUN_DB_TESTS` or the
  * credentials the spec is skipped.
  */
-const adminReady =
+const adminReady: boolean =
   process.env.RUN_DB_TESTS === "1" &&
   Boolean(process.env.ADMIN_DEMO_EMAIL) &&
   Boolean(process.env.ADMIN_DEMO_PASSWORD);
 
-async function signIn(page: Page) {
+async function signIn(page: Page): Promise<void> {
   await page.goto("/admin/login");
   await page
     .getByLabel(/Email address/)
@@ -35,9 +35,9 @@ async function signIn(page: Page) {
 
 async function buyFirstProduct(page: Page): Promise<string> {
   await page.goto("/shop");
-  const firstCard = page.locator("article").first();
+  const firstCard: Locator = page.locator("article").first();
   await expect(firstCard).toBeVisible();
-  const name = (await firstCard.locator("h3").innerText()).trim();
+  const name: string = (await firstCard.locator("h3").innerText()).trim();
 
   await firstCard.getByRole("button", { name: "Add to bag" }).click();
   await page.goto("/bag");
@@ -68,8 +68,8 @@ test.describe("admin flows", () => {
   test("login, create, edit, and delete a product", async ({ page }) => {
     await signIn(page);
 
-    const stamp = Date.now().toString().slice(-6);
-    const productName = `E2E Tee ${stamp}`;
+    const stamp: string = Date.now().toString().slice(-6);
+    const productName: string = `E2E Tee ${stamp}`;
 
     await page.goto("/admin/products/new");
     await expect(
@@ -93,7 +93,7 @@ test.describe("admin flows", () => {
     await expect(page.getByText("Product created.")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
 
-    const search = page.getByLabel("Search products");
+    const search: Locator = page.getByLabel("Search products");
     await search.fill(productName);
     await search.press("Enter");
     await page.getByRole("link", { name: `Edit ${productName}` }).click();
@@ -126,11 +126,11 @@ test.describe("admin flows", () => {
   test("advance and cancel an order, and block deleting its product", async ({
     page,
   }) => {
-    const productName = await buyFirstProduct(page);
+    const productName: string = await buyFirstProduct(page);
     await signIn(page);
 
     await page.goto("/admin/products");
-    const productSearch = page.getByLabel("Search products");
+    const productSearch: Locator = page.getByLabel("Search products");
     await productSearch.fill(productName);
     await productSearch.press("Enter");
     await page

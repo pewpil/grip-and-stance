@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { For, Show } from "solid-js";
 import style from "../../styles/components/shop/Breadcrumb.module.css";
 
@@ -10,7 +11,7 @@ export type BreadcrumbProps = {
   items: readonly BreadcrumbItem[];
 };
 
-export function Breadcrumb(props: BreadcrumbProps) {
+export function Breadcrumb(props: BreadcrumbProps): JSX.Element {
   return (
     <nav id={style.breadcrumb} aria-label="Breadcrumb">
       <ol>

@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import style from "../../styles/components/shop/StatusBadge.module.css";
 
 export type StatusBadgeTone = "neutral" | "success" | "warning" | "critical";
@@ -7,7 +8,7 @@ export type StatusBadgeProps = {
   tone?: StatusBadgeTone;
 };
 
-export function StatusBadge(props: StatusBadgeProps) {
+export function StatusBadge(props: StatusBadgeProps): JSX.Element {
   return (
     <span
       id={style.statusBadge}

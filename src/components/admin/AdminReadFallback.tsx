@@ -1,7 +1,8 @@
 import { Show } from "solid-js";
-import type { AdminAccessFailure } from "../../lib/shop/contract";
 import { EmptyState } from "../shop/EmptyState";
 import { AdminRedirect } from "./AdminRedirect";
+import type { AdminAccessFailure } from "../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
 export type AdminReadFallbackProps = {
   result: AdminAccessFailure;
@@ -9,7 +10,7 @@ export type AdminReadFallbackProps = {
   title?: string;
 };
 
-export function AdminReadFallback(props: AdminReadFallbackProps) {
+export function AdminReadFallback(props: AdminReadFallbackProps): JSX.Element {
   return (
     <Show
       when={props.result.code === "unauthorized"}

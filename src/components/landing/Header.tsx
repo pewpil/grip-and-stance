@@ -1,4 +1,6 @@
 import { createSignal, For, Show } from "solid-js";
+import type { Signal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import closeIcon from "../../assets/icons/icon-close.svg";
 import bagIcon from "../../assets/icons/icon-bag.svg";
 import menuIcon from "../../assets/icons/icon-menu.svg";
@@ -13,8 +15,8 @@ export type HeaderProps = {
   bagCount?: number;
 };
 
-export function Header(props: HeaderProps) {
-  const [menuOpen, setMenuOpen] = createSignal(false);
+export function Header(props: HeaderProps): JSX.Element {
+  const [menuOpen, setMenuOpen]: Signal<boolean> = createSignal<boolean>(false);
 
   return (
     <header id={style.header}>

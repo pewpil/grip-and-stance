@@ -14,7 +14,7 @@ import { z } from 'zod';
 /* Shared value domains                                                       */
 /* -------------------------------------------------------------------------- */
 
-export const PAYMENT_METHODS = ['cod', 'ewallet', 'bank-transfer'] as const;
+export const PAYMENT_METHODS: readonly ["cod", "ewallet", "bank-transfer"] = ['cod', 'ewallet', 'bank-transfer'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -23,7 +23,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   'bank-transfer': 'Bank transfer',
 };
 
-export const ORDER_STATUSES = [
+export const ORDER_STATUSES: readonly ["Pending", "Confirmed", "Preparing", "Shipped", "Completed", "Cancelled"] = [
   'Pending',
   'Confirmed',
   'Preparing',
@@ -33,10 +33,10 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const SORT_OPTIONS = ['featured', 'price-asc', 'price-desc'] as const;
+export const SORT_OPTIONS: readonly ["featured", "price-asc", "price-desc"] = ['featured', 'price-asc', 'price-desc'] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];
 
-export const ADMIN_PRODUCT_STATUSES = ['all', 'active', 'inactive', 'out-of-stock'] as const;
+export const ADMIN_PRODUCT_STATUSES: readonly ["all", "active", "inactive", "out-of-stock"] = ['all', 'active', 'inactive', 'out-of-stock'] as const;
 export type AdminProductStatus = (typeof ADMIN_PRODUCT_STATUSES)[number];
 
 export type FieldErrors = Record<string, string>;
@@ -396,14 +396,14 @@ export type AdminSimpleResult = { ok: true } | AdminAccessFailure;
 /* Validation schemas                                                         */
 /* -------------------------------------------------------------------------- */
 
-const emailSchema = z
+const emailSchema: z.ZodPipe<z.ZodString, z.ZodEmail> = z
   .string()
   .trim()
   .min(1, 'Enter an email like name@example.com.')
   .max(200, 'Enter an email like name@example.com.')
   .pipe(z.email({ error: 'Enter an email like name@example.com.' }));
 
-const contactSchema = z
+const contactSchema: z.ZodString = z
   .string()
   .trim()
   .min(1, 'Enter a contact number.')
@@ -412,34 +412,54 @@ const contactSchema = z
     message: 'Enter a contact number.',
   });
 
-export const productListInputSchema = z.object({
+export const productListInputSchema: z.ZodObject<{
+  search: z.ZodOptional<z.ZodString>;
+  category: z.ZodOptional<z.ZodString>;
+  sort: z.ZodOptional<z.ZodEnum<{
+    featured: "featured";
+    "price-asc": "price-asc";
+    "price-desc": "price-desc";
+  }>>;
+}, z.core.$strip> = z.object({
   search: z.string().trim().max(100).optional(),
   category: z.string().trim().max(80).optional(),
   sort: z.enum(SORT_OPTIONS).optional(),
 });
 
-export const productSlugSchema = z
+export const productSlugSchema: z.ZodString = z
   .string()
   .trim()
   .min(1)
   .max(120)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Unknown product.');
 
-export const cartAddInputSchema = z.object({
+export const cartAddInputSchema: z.ZodObject<{ productId: z.ZodString; quantity: z.ZodDefault<z.ZodNumber>; }, z.core.$strip> = z.object({
   productId: z.string().trim().min(1).max(64),
   quantity: z.number().int().min(1, 'Choose at least one.').max(999).default(1),
 });
 
-export const cartQuantityInputSchema = z.object({
+export const cartQuantityInputSchema: z.ZodObject<{ productId: z.ZodString; quantity: z.ZodNumber; }, z.core.$strip> = z.object({
   productId: z.string().trim().min(1).max(64),
   quantity: z.number().int().min(1, 'Choose at least one.').max(999),
 });
 
-export const cartRemoveInputSchema = z.object({
+export const cartRemoveInputSchema: z.ZodObject<{ productId: z.ZodString; }, z.core.$strip> = z.object({
   productId: z.string().trim().min(1).max(64),
 });
 
-export const checkoutInputSchema = z.object({
+export const checkoutInputSchema: z.ZodObject<{
+  name: z.ZodString;
+  email: z.ZodPipe<z.ZodString, z.ZodEmail>;
+  contact: z.ZodString;
+  address: z.ZodString;
+  paymentMethod: z.ZodEnum<{
+    "bank-transfer": "bank-transfer";
+    cod: "cod";
+    ewallet: "ewallet";
+  }>;
+  notes: z.ZodOptional<z.ZodString>;
+  idempotencyKey: z.ZodOptional<z.ZodPipe<z.ZodUUID, z.ZodTransform<string, string>>>;
+}, z.core.$strip> = z.object({
   name: z.string().trim().min(1, 'Enter a full name.').max(120, 'Enter a full name.'),
   email: emailSchema,
   contact: contactSchema,
@@ -453,21 +473,32 @@ export const checkoutInputSchema = z.object({
     .optional(),
 });
 
-export const orderNumberSchema = z
+export const orderNumberSchema: z.ZodString = z
   .string()
   .trim()
   .min(1)
   .max(40)
   .regex(/^GS-\d{4}-\d{4,}$/i, 'Unknown order number.');
 
-export const adminLoginSchema = z.object({
+export const adminLoginSchema: z.ZodObject<{ email: z.ZodPipe<z.ZodString, z.ZodEmail>; password: z.ZodString; }, z.core.$strip> = z.object({
   email: emailSchema,
   password: z.string().min(1, 'Enter the demo password.').max(200),
 });
 
-export const adminProductStatusSchema = z.enum(ADMIN_PRODUCT_STATUSES).default('all');
+export const adminProductStatusSchema: z.ZodDefault<z.ZodEnum<{ active: "active"; all: "all"; inactive: "inactive"; "out-of-stock": "out-of-stock"; }>> = z.enum(ADMIN_PRODUCT_STATUSES).default('all');
 
-export const adminProductListInputSchema = z.object({
+export const adminProductListInputSchema: z.ZodObject<{
+  search: z.ZodOptional<z.ZodString>;
+  categoryId: z.ZodOptional<z.ZodString>;
+  status: z.ZodOptional<z.ZodDefault<z.ZodEnum<{
+    active: "active";
+    all: "all";
+    inactive: "inactive";
+    "out-of-stock": "out-of-stock";
+  }>>>;
+  page: z.ZodDefault<z.ZodNumber>;
+  pageSize: z.ZodDefault<z.ZodNumber>;
+}, z.core.$strip> = z.object({
   search: z.string().trim().max(100).optional(),
   categoryId: z.string().trim().min(1).max(64).optional(),
   status: adminProductStatusSchema.optional(),
@@ -475,19 +506,31 @@ export const adminProductListInputSchema = z.object({
   pageSize: z.number().int().min(1).max(100).default(6),
 });
 
-export const pageInputSchema = z.object({
+export const pageInputSchema: z.ZodObject<{ page: z.ZodDefault<z.ZodNumber>; pageSize: z.ZodDefault<z.ZodNumber>; }, z.core.$strip> = z.object({
   page: z.number().int().min(1).max(10_000).default(1),
   pageSize: z.number().int().min(1).max(100).default(6),
 });
 
-export const adminOrderListInputSchema = z.object({
+export const adminOrderListInputSchema: z.ZodObject<{
+  search: z.ZodOptional<z.ZodString>;
+  status: z.ZodOptional<z.ZodEnum<{
+    Cancelled: "Cancelled";
+    Completed: "Completed";
+    Confirmed: "Confirmed";
+    Pending: "Pending";
+    Preparing: "Preparing";
+    Shipped: "Shipped";
+  }>>;
+  page: z.ZodDefault<z.ZodNumber>;
+  pageSize: z.ZodDefault<z.ZodNumber>;
+}, z.core.$strip> = z.object({
   search: z.string().trim().max(100).optional(),
   status: z.enum(ORDER_STATUSES).optional(),
   page: z.number().int().min(1).max(10_000).default(1),
   pageSize: z.number().int().min(1).max(100).default(6),
 });
 
-const imageSchema = z
+const imageSchema: z.ZodString = z
   .string()
   .trim()
   .min(1, 'Add an image reference.')
@@ -500,7 +543,7 @@ const imageSchema = z
     { message: 'Use an https URL or an image path.' },
   );
 
-const skuSchema = z
+const skuSchema: z.ZodString = z
   .string()
   .trim()
   .toUpperCase()
@@ -508,7 +551,18 @@ const skuSchema = z
   .max(40, 'Use a shorter SKU.')
   .regex(/^[A-Z0-9-]+$/, 'Use letters, numbers, and hyphens only.');
 
-export const adminProductInputSchema = z.object({
+export const adminProductInputSchema: z.ZodObject<{
+  name: z.ZodString;
+  sku: z.ZodOptional<z.ZodString>;
+  categoryId: z.ZodString;
+  priceCents: z.ZodNumber;
+  stock: z.ZodNumber;
+  active: z.ZodBoolean;
+  image: z.ZodString;
+  description: z.ZodString;
+  care: z.ZodOptional<z.ZodString>;
+  variant: z.ZodOptional<z.ZodString>;
+}, z.core.$strip> = z.object({
   name: z.string().trim().min(1, 'Enter a product name.').max(120, 'Enter a product name.'),
   sku: skuSchema.optional(),
   categoryId: z.string().trim().min(1, 'Choose a category.').max(64, 'Choose a category.'),
@@ -534,13 +588,23 @@ export const adminProductInputSchema = z.object({
   variant: z.string().trim().max(80, 'Use a shorter variant.').optional(),
 });
 
-export const adminCategoryInputSchema = z.object({
+export const adminCategoryInputSchema: z.ZodObject<{ name: z.ZodString; }, z.core.$strip> = z.object({
   name: z.string().trim().min(1, 'Enter a category name.').max(60, 'Enter a category name.'),
 });
 
-export const adminIdSchema = z.string().trim().min(1).max(64);
+export const adminIdSchema: z.ZodString = z.string().trim().min(1).max(64);
 
-export const adminOrderStatusInputSchema = z.object({
+export const adminOrderStatusInputSchema: z.ZodObject<{
+  orderId: z.ZodString;
+  status: z.ZodEnum<{
+    Cancelled: "Cancelled";
+    Completed: "Completed";
+    Confirmed: "Confirmed";
+    Pending: "Pending";
+    Preparing: "Preparing";
+    Shipped: "Shipped";
+  }>;
+}, z.core.$strip> = z.object({
   orderId: z.string().trim().min(1).max(64),
   status: z.enum(ORDER_STATUSES),
 });

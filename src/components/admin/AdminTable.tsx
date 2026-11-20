@@ -1,5 +1,5 @@
-import type { JSX } from "@solidjs/web";
 import style from "../../styles/components/admin/AdminTable.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminTableProps = {
   label: string;
@@ -7,7 +7,7 @@ export type AdminTableProps = {
   children: JSX.Element;
 };
 
-export function AdminTable(props: AdminTableProps) {
+export function AdminTable(props: AdminTableProps): JSX.Element {
   return (
     <div id={style.tableWrap}>
       <table id={style.adminTable}>

@@ -1,6 +1,7 @@
 import { Show } from "solid-js";
 import type { ParentProps } from "solid-js";
 import style from "../../styles/components/admin/AdminPageHeader.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminPageHeaderProps = ParentProps & {
   eyebrow: string;
@@ -8,7 +9,7 @@ export type AdminPageHeaderProps = ParentProps & {
   meta?: string;
 };
 
-export function AdminPageHeader(props: AdminPageHeaderProps) {
+export function AdminPageHeader(props: AdminPageHeaderProps): JSX.Element {
   return (
     <header id={style.adminPageHeader}>
       <div id={style.pageHeading}>

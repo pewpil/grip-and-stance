@@ -1,18 +1,47 @@
 import { createSignal, flush } from "solid-js";
+import type { Signal } from "solid-js";
 import { cleanup, fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AdminCategoryView, AdminProductView } from "../../lib/shop/contract";
+import type { Mock } from "vitest";
+import type { Navigator } from "@solidjs/router";
+import type {
+  AdminCategoryView,
+  AdminProductDeleteResult,
+  AdminProductInput,
+  AdminProductMutationResult,
+  AdminProductView,
+} from "../../lib/shop/contract";
 
-const mocks = vi.hoisted(() => ({
-  navigate: vi.fn(),
-  createProduct: vi.fn(),
-  updateProduct: vi.fn(),
-  deleteProduct: vi.fn(),
-  setProductActive: vi.fn(),
+type ProductFormMocks = {
+  navigate: Mock<(...args: unknown[]) => void>;
+  createProduct: Mock<
+    (input: AdminProductInput) => Promise<AdminProductMutationResult>
+  >;
+  updateProduct: Mock<
+    (id: string, input: AdminProductInput) => Promise<AdminProductMutationResult>
+  >;
+  deleteProduct: Mock<(id: string) => Promise<AdminProductDeleteResult>>;
+  setProductActive: Mock<
+    (id: string, active: boolean) => Promise<AdminProductMutationResult>
+  >;
+};
+
+const mocks: ProductFormMocks = vi.hoisted<ProductFormMocks>(() => ({
+  navigate: vi.fn<(...args: unknown[]) => unknown>(),
+  createProduct: vi.fn<
+    (input: AdminProductInput) => Promise<AdminProductMutationResult>
+  >(),
+  updateProduct: vi.fn<
+    (id: string, input: AdminProductInput) => Promise<AdminProductMutationResult>
+  >(),
+  deleteProduct: vi.fn<(id: string) => Promise<AdminProductDeleteResult>>(),
+  setProductActive: vi.fn<
+    (id: string, active: boolean) => Promise<AdminProductMutationResult>
+  >(),
 }));
 
 vi.mock("@solidjs/router", () => ({
-  useNavigate: () => mocks.navigate,
+  useNavigate: (): Navigator => mocks.navigate,
 }));
 
 vi.mock("../../server/shop/functions", () => ({
@@ -23,7 +52,6 @@ vi.mock("../../server/shop/functions", () => ({
 }));
 
 import { ProductForm } from "./ProductForm";
-
 const category: AdminCategoryView = {
   id: "cat-training",
   slug: "training",
@@ -84,7 +112,7 @@ describe("ProductForm", () => {
 
     flush();
 
-    const categorySelect = screen.getByLabelText(/Category/) as HTMLSelectElement;
+    const categorySelect: HTMLSelectElement = screen.getByLabelText<HTMLSelectElement>(/Category/);
     expect(categorySelect.value).toBe("");
 
     fireEvent.input(screen.getByLabelText(/Product name/), {
@@ -136,7 +164,7 @@ describe("ProductForm", () => {
       <ProductForm initial={productA} categories={[category]} mode="edit" />
     ));
 
-    const nameInput = await screen.findByDisplayValue("Alpha Tee");
+    const nameInput: HTMLElement = await screen.findByDisplayValue("Alpha Tee");
     expect(screen.getByLabelText(/Category/)).toHaveValue("cat-training");
     expect(screen.getByLabelText(/Price/)).toHaveValue("1290.00");
     expect(screen.getByLabelText(/Stock/)).toHaveValue(10);
@@ -158,7 +186,7 @@ describe("ProductForm", () => {
 
   it("re-seeds when the product id changes instead of keeping stale props", async () => {
     mocks.updateProduct.mockResolvedValue({ ok: true, product: productB });
-    const [initial, setInitial] = createSignal<AdminProductView | null>(productA);
+    const [initial, setInitial]: Signal<AdminProductView | null> = createSignal<AdminProductView | null>(productA);
 
     render(() => (
       <ProductForm initial={initial()} categories={[category]} mode="edit" />
@@ -169,7 +197,7 @@ describe("ProductForm", () => {
     setInitial(productB);
     flush();
 
-    const nameInput = await screen.findByDisplayValue("Beta Hoodie");
+    const nameInput: HTMLElement = await screen.findByDisplayValue("Beta Hoodie");
     fireEvent.click(screen.getByRole("button", { name: "Save product" }));
 
     await waitFor(() =>

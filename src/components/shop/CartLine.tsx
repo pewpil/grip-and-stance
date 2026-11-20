@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { formatPeso } from "../../lib/shop/format";
 import { resolveProductImage } from "../../lib/shop/imagery";
@@ -12,14 +13,14 @@ export type CartLineProps = {
   disabled?: boolean;
 };
 
-export function CartLine(props: CartLineProps) {
-  const imageSrc = () => resolveProductImage(props.line.image);
-  const unavailable = () => !props.line.active || props.line.stock < 1;
+export function CartLine(props: CartLineProps): JSX.Element {
+  const imageSrc: () => string | undefined = () => resolveProductImage(props.line.image);
+  const unavailable: () => boolean = () => !props.line.active || props.line.stock < 1;
 
-  const changeQuantity = (next: number) =>
+  const changeQuantity: (next: number) => void = (next: number) =>
     props.onQuantity(props.line.productId, next);
 
-  const remove = () => props.onRemove(props.line.productId);
+  const remove: () => void = () => props.onRemove(props.line.productId);
 
   return (
     <article id={style.cartLine}>

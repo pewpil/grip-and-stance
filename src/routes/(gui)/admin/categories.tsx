@@ -9,7 +9,9 @@ import {
   refresh,
   Show,
 } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
 import { useNavigate } from "@solidjs/router";
+import type { Navigator } from "@solidjs/router";
 import { AdminButton } from "../../../components/admin/AdminButton";
 import { AdminFilterBar } from "../../../components/admin/AdminFilterBar";
 import { AdminFormField } from "../../../components/admin/AdminFormField";
@@ -20,10 +22,10 @@ import { AdminSearchField } from "../../../components/admin/AdminSearchField";
 import { AdminTable } from "../../../components/admin/AdminTable";
 import { AdminTableSkeleton } from "../../../components/admin/AdminTableSkeleton";
 import { ConfirmDialog } from "../../../components/admin/ConfirmDialog";
-import { Toast, type ToastTone } from "../../../components/admin/Toast";
+import { Toast, type ToastMessage, type ToastTone } from "../../../components/admin/Toast";
 import { EmptyState } from "../../../components/shop/EmptyState";
-import type { AdminCategoryView } from "../../../lib/shop/contract";
 import { adminCategoryInputSchema } from "../../../lib/shop/contract";
+import type { AdminAccessFailure, AdminCategoryDeleteResult, AdminCategoryInput, AdminCategoryMutationResult, AdminCategoryView, AdminReadResult } from "../../../lib/shop/contract";
 import {
   createCategory,
   deleteCategory,
@@ -31,69 +33,71 @@ import {
   updateCategory,
 } from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/admin/categories.module.css";
+import type { ZodSafeParseResult } from "zod";
+import type { JSX } from "@solidjs/web";
 
-export default function AdminCategoriesPage() {
-  const navigate = useNavigate();
+export default function AdminCategoriesPage(): JSX.Element {
+  const navigate: Navigator = useNavigate();
 
-  const [queryDraft, setQueryDraft] = createSignal("");
-  const [query, setQuery] = createSignal("");
+  const [queryDraft, setQueryDraft]: Signal<string> = createSignal<string>("");
+  const [query, setQuery]: Signal<string> = createSignal<string>("");
 
-  const [toast, setToast] = createSignal<{ message: string; tone: ToastTone }>();
-  const [editorOpen, setEditorOpen] = createSignal(false);
-  const [editingCategory, setEditingCategory] = createSignal<AdminCategoryView>();
-  const [nameDraft, setNameDraft] = createSignal("");
-  const [nameError, setNameError] = createSignal("");
-  const [dialogError, setDialogError] = createSignal("");
-  const [saving, setSaving] = createSignal(false);
-  const [deleteTarget, setDeleteTarget] = createSignal<AdminCategoryView>();
-  const [blockedTarget, setBlockedTarget] = createSignal<AdminCategoryView>();
-  const [blockedCount, setBlockedCount] = createSignal(0);
-  const [deletePending, setDeletePending] = createSignal(false);
+  const [toast, setToast]: Signal<ToastMessage | undefined> = createSignal<ToastMessage>();
+  const [editorOpen, setEditorOpen]: Signal<boolean> = createSignal<boolean>(false);
+  const [editingCategory, setEditingCategory]: Signal<AdminCategoryView | undefined> = createSignal<AdminCategoryView>();
+  const [nameDraft, setNameDraft]: Signal<string> = createSignal<string>("");
+  const [nameError, setNameError]: Signal<string> = createSignal<string>("");
+  const [dialogError, setDialogError]: Signal<string> = createSignal<string>("");
+  const [saving, setSaving]: Signal<boolean> = createSignal<boolean>(false);
+  const [deleteTarget, setDeleteTarget]: Signal<AdminCategoryView | undefined> = createSignal<AdminCategoryView>();
+  const [blockedTarget, setBlockedTarget]: Signal<AdminCategoryView | undefined> = createSignal<AdminCategoryView>();
+  const [blockedCount, setBlockedCount]: Signal<number> = createSignal<number>(0);
+  const [deletePending, setDeletePending]: Signal<boolean> = createSignal<boolean>(false);
 
   let editorPanel: HTMLElement | undefined;
   let lastTrigger: HTMLElement | null = null;
 
-  const categories = createMemo(() => listAdminCategories());
+  const categories: SourceAccessor<AdminReadResult<AdminCategoryView[]>> = createMemo<AdminReadResult<AdminCategoryView[]>>(() => listAdminCategories());
 
-  const data = () => {
-    const result = categories();
+  const data: () => AdminCategoryView[] | undefined = () => {
+    const result: AdminReadResult<AdminCategoryView[]> = categories();
     return result.ok ? result.data : undefined;
   };
 
-  const failure = () => {
-    const result = categories();
+  const failure: () => AdminAccessFailure | undefined = () => {
+    const result: AdminReadResult<AdminCategoryView[]> = categories();
     return result.ok ? undefined : result;
   };
 
-  const filtered = createMemo(() => {
-    const all = data();
+  const filtered: SourceAccessor<AdminCategoryView[]> = createMemo<AdminCategoryView[]>(() => {
+    const all: AdminCategoryView[] | undefined = data();
     if (!all) return [];
-    const needle = query().trim().toLowerCase();
+    const needle: string = query().trim().toLowerCase();
     if (needle.length === 0) return all;
     return all.filter((category) =>
       category.name.toLowerCase().includes(needle),
     );
   });
 
-  const total = () => filtered().length;
-  const unfilteredTotal = () => data()?.length ?? 0;
-  const totalLabel = () =>
+  const total: () => number = () => filtered().length;
+  const unfilteredTotal: () => number = () => data()?.length ?? 0;
+  const totalLabel: () => string = () =>
     `${unfilteredTotal()} ${unfilteredTotal() === 1 ? "category" : "categories"}`;
 
-  const retry = () => refresh(categories);
+  const retry: () => Promise<AdminReadResult<AdminCategoryView[]>> = () => refresh(categories);
 
-  const showToast = (message: string, tone: ToastTone = "success") => {
+  const showToast: (message: string, tone?: ToastTone) => void = (message: string, tone: ToastTone = "success") => {
     setToast({ message, tone });
   };
 
-  createEffect(
+  createEffect<boolean>(
     () => editorOpen(),
     (open) => {
       if (!open) return;
       if (typeof document === "undefined") return;
-      const previousOverflow = document.body.style.overflow;
+      const previousOverflow: string = document.body.style.overflow;
       document.body.style.overflow = "hidden";
-      const timer = setTimeout(() => {
+      const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
         editorPanel?.querySelector<HTMLInputElement>("input")?.focus();
       }, 0);
       return () => {
@@ -106,7 +110,7 @@ export default function AdminCategoriesPage() {
   onSettled(() => {
     if (typeof document === "undefined") return;
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown: (event: KeyboardEvent) => void = (event: KeyboardEvent) => {
       if (!editorOpen()) return;
 
       if (event.key === "Escape") {
@@ -117,7 +121,7 @@ export default function AdminCategoriesPage() {
 
       if (event.key !== "Tab" || !editorPanel) return;
 
-      const focusable = Array.from(
+      const focusable: HTMLElement[] = Array.from<HTMLElement>(
         editorPanel.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
         ),
@@ -125,9 +129,9 @@ export default function AdminCategoriesPage() {
 
       if (focusable.length === 0) return;
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
+      const first: HTMLElement = focusable[0];
+      const last: HTMLElement = focusable[focusable.length - 1];
+      const active: Element | null = document.activeElement;
 
       if (event.shiftKey && active === first) {
         event.preventDefault();
@@ -142,19 +146,19 @@ export default function AdminCategoriesPage() {
     return () => document.removeEventListener("keydown", onKeyDown);
   });
 
-  const filtersActive = () =>
+  const filtersActive: () => boolean = () =>
     queryDraft().trim().length > 0 || query().trim().length > 0;
 
-  const commitSearch = () => {
+  const commitSearch: () => void = () => {
     setQuery(queryDraft());
   };
 
-  const clearFilters = () => {
+  const clearFilters: () => void = () => {
     setQueryDraft("");
     setQuery("");
   };
 
-  const closeEditor = (force = false) => {
+  const closeEditor: (force?: boolean) => void = (force = false) => {
     if (saving() && !force) return;
     setEditorOpen(false);
     setEditingCategory(undefined);
@@ -164,8 +168,11 @@ export default function AdminCategoriesPage() {
     setTimeout(() => lastTrigger?.focus(), 0);
   };
 
-  const openCreate = () => {
-    lastTrigger = document.activeElement as HTMLElement | null;
+  const openCreate: () => void = () => {
+    lastTrigger =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     setEditingCategory(undefined);
     setNameDraft("");
     setNameError("");
@@ -173,8 +180,11 @@ export default function AdminCategoriesPage() {
     setEditorOpen(true);
   };
 
-  const openEdit = (category: AdminCategoryView) => {
-    lastTrigger = document.activeElement as HTMLElement | null;
+  const openEdit: (category: AdminCategoryView) => void = (category: AdminCategoryView) => {
+    lastTrigger =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     setEditingCategory(category);
     setNameDraft(category.name);
     setNameError("");
@@ -182,10 +192,10 @@ export default function AdminCategoriesPage() {
     setEditorOpen(true);
   };
 
-  const saveCategory = async () => {
+  const saveCategory: () => Promise<void> = async () => {
     if (saving()) return;
 
-    const parsed = adminCategoryInputSchema.safeParse({ name: nameDraft() });
+    const parsed: ZodSafeParseResult<AdminCategoryInput> = adminCategoryInputSchema.safeParse({ name: nameDraft() });
     if (!parsed.success) {
       setNameError(
         parsed.error.issues[0]?.message ?? "Enter a category name.",
@@ -198,8 +208,8 @@ export default function AdminCategoriesPage() {
     setDialogError("");
 
     try {
-      const editing = editingCategory();
-      const result = editing
+      const editing: AdminCategoryView | undefined = editingCategory();
+      const result: AdminCategoryMutationResult = editing
         ? await updateCategory(editing.id, { name: parsed.data.name })
         : await createCategory({ name: parsed.data.name });
 
@@ -234,13 +244,13 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const confirmDelete = async () => {
-    const target = deleteTarget();
+  const confirmDelete: () => Promise<void> = async () => {
+    const target: AdminCategoryView | undefined = deleteTarget();
     if (!target || deletePending()) return;
 
     setDeletePending(true);
     try {
-      const result = await deleteCategory(target.id);
+      const result: AdminCategoryDeleteResult = await deleteCategory(target.id);
       if (result.ok) {
         setDeleteTarget(undefined);
         refresh(categories);

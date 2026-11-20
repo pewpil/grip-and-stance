@@ -1,9 +1,11 @@
 import { flush, Loading } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { cleanup, render, screen, waitFor } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CartView } from "./contract";
+import type { Mock } from "vitest";
+import type { CartMutationResult, CartView } from "./contract";
 
-const mocks = vi.hoisted(() => ({
+const mocks: { getCart: Mock } = vi.hoisted(() => ({
   getCart: vi.fn(),
 }));
 
@@ -48,7 +50,7 @@ const oneLineCart: CartView = {
   checkoutReady: true,
 };
 
-function CartProbe(props: { state: CartState }) {
+function CartProbe(props: { state: CartState }): JSX.Element {
   return (
     <div>
       <p data-testid="pieces">{props.state.cart().pieceCount}</p>
@@ -99,7 +101,7 @@ describe("createCartState", () => {
       expect(screen.getByTestId("pieces")).toHaveTextContent("0"),
     );
 
-    const applied = state.applyMutation({ ok: true, cart: oneLineCart });
+    const applied: CartMutationResult = state.applyMutation({ ok: true, cart: oneLineCart });
     flush();
 
     expect(applied).toEqual({ ok: true, cart: oneLineCart });
@@ -122,7 +124,7 @@ describe("createCartState", () => {
 
     await screen.findByTestId("pieces");
 
-    const result = state.applyMutation({
+    const result: CartMutationResult = state.applyMutation({
       ok: false,
       code: "insufficient-stock",
       message: "Only 2 left.",

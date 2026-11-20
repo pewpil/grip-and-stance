@@ -1,12 +1,13 @@
-import type { AdminCustomerView } from "../../lib/shop/contract";
 import { formatPeso } from "../../lib/shop/format";
 import style from "../../styles/components/admin/AdminCustomerRow.module.css";
+import type { AdminCustomerView } from "../../lib/shop/contract";
+import type { JSX } from "@solidjs/web";
 
 export type AdminCustomerRowProps = {
   customer: AdminCustomerView;
 };
 
-export function AdminCustomerRow(props: AdminCustomerRowProps) {
+export function AdminCustomerRow(props: AdminCustomerRowProps): JSX.Element {
   return (
     <tr id={style.customerRow}>
       <td>

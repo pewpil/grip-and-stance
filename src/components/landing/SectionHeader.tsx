@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import style from "../../styles/components/landing/SectionHeader.module.css";
 
@@ -10,7 +11,7 @@ export type SectionHeaderProps = {
   };
 };
 
-export function SectionHeader(props: SectionHeaderProps) {
+export function SectionHeader(props: SectionHeaderProps): JSX.Element {
   return (
     <header id={style.sectionHeader}>
       <div>

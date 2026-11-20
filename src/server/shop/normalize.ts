@@ -18,7 +18,7 @@ export function normalizeCategoryName(name: string): string {
 
 /** A URL-safe slug, capped at 80 characters. */
 export function slugify(value: string): string {
-  const slug = value
+  const slug: string = value
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -33,11 +33,11 @@ export function slugify(value: string): string {
  * Picks the first free slug: `base`, `base-2`, `base-3`, … The caller supplies
  * the set of already-used slugs. Deterministic and testable.
  */
-export function uniqueSlug(base: string, used: ReadonlySet<string>, fallback = 'item'): string {
-  const root = slugify(base) || fallback;
+export function uniqueSlug(base: string, used: ReadonlySet<string>, fallback: string = 'item'): string {
+  const root: string = slugify(base) || fallback;
   if (!used.has(root)) return root;
-  for (let suffix = 2; suffix < 10_000; suffix += 1) {
-    const candidate = `${root}-${suffix}`;
+  for (let suffix: number = 2; suffix < 10_000; suffix += 1) {
+    const candidate: string = `${root}-${suffix}`;
     if (!used.has(candidate)) return candidate;
   }
   return `${root}-${Date.now().toString(36)}`;
@@ -45,7 +45,7 @@ export function uniqueSlug(base: string, used: ReadonlySet<string>, fallback = '
 
 /** Uppercase SKU made from a slug, capped at 40 characters. */
 export function deriveSku(slug: string): string {
-  const compact = slug
+  const compact: string = slug
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
@@ -56,10 +56,10 @@ export function deriveSku(slug: string): string {
 
 /** Unique SKU candidate against the supplied used set. */
 export function uniqueSku(base: string, used: ReadonlySet<string>): string {
-  const root = base.slice(0, 32).replace(/-+$/g, '') || 'GS-ITEM';
+  const root: string = base.slice(0, 32).replace(/-+$/g, '') || 'GS-ITEM';
   if (!used.has(root)) return root;
-  for (let suffix = 2; suffix < 10_000; suffix += 1) {
-    const candidate = `${root}-${suffix}`.slice(0, 40);
+  for (let suffix: number = 2; suffix < 10_000; suffix += 1) {
+    const candidate: string = `${root}-${suffix}`.slice(0, 40);
     if (!used.has(candidate)) return candidate;
   }
   return `${root}-${Date.now().toString(36)}`.slice(0, 40);
@@ -76,7 +76,7 @@ export function toFieldErrors(
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const issue of issues) {
-    const key = String(issue.path[0] ?? 'form');
+    const key: string = String(issue.path[0] ?? 'form');
     if (!(key in errors)) errors[key] = issue.message;
   }
   return errors;

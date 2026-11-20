@@ -15,6 +15,7 @@
 import { getRequestEvent } from '@solidjs/web';
 import type { RequestEvent, ResponseStub } from '@solidjs/web';
 import { createCookie } from '@remix-run/cookie';
+import type { Cookie } from '@remix-run/cookie';
 import { env } from 'virtual:solid-env/server';
 
 /** A guest cart line. Prices are never trusted from here; they are hints. */
@@ -48,13 +49,13 @@ export interface SessionData {
   lastOrder?: SessionLastOrder;
 }
 
-const MAX_AGE = 60 * 60 * 24 * 7; // seconds — drives cookie Max-Age AND the enforced expiry
+const MAX_AGE: number = 60 * 60 * 24 * 7; // seconds — drives cookie Max-Age AND the enforced expiry
 
 // Rotation: SESSION_SECRET is comma-separated, newest first — the first
 // entry signs, every entry verifies. To rotate, prepend the new secret
 // (`SESSION_SECRET="new,old"`) and drop the old one after a MAX_AGE
 // window. Dropping every old secret logs every outstanding session out.
-const secrets = (env.SESSION_SECRET ?? '')
+const secrets: string[] = (env.SESSION_SECRET ?? '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -64,7 +65,7 @@ if (secrets.length === 0) {
   );
 }
 
-const cookie = createCookie('session', {
+const cookie: Cookie = createCookie('session', {
   secrets,
   httpOnly: true, // explicit: @remix-run/cookie defaults httpOnly/secure to FALSE
   // LAN/device testing over plain HTTP needs the cookie sent; production is HTTPS.
@@ -74,7 +75,7 @@ const cookie = createCookie('session', {
 });
 
 function event(): RequestEvent & { response: ResponseStub } {
-  const e = getRequestEvent();
+  const e: RequestEvent | undefined = getRequestEvent();
   if (!e) {
     throw new Error(
       'session: no request event — call within a server function, SSR handler, or middleware',
@@ -90,10 +91,10 @@ function event(): RequestEvent & { response: ResponseStub } {
  * (the request is what arrived; the response is what you're building).
  */
 export async function getSession(): Promise<SessionData | null> {
-  const raw = await cookie.parse(event().request.headers.get('cookie'));
+  const raw: string | null = await cookie.parse(event().request.headers.get('cookie'));
   if (!raw) return null;
   try {
-    const { data, exp } = JSON.parse(raw) as { data: SessionData; exp: number };
+    const { data, exp }: { data: SessionData; exp: number; } = JSON.parse(raw) as { data: SessionData; exp: number };
     // Expiry is enforced HERE, server-side: the signed format carries no
     // expiry of its own (the MAC covers the value only), and cookie
     // Max-Age is browser hygiene a client is free to ignore.
@@ -105,7 +106,7 @@ export async function getSession(): Promise<SessionData | null> {
 
 /** Replaces the session (whole-payload write) on the outgoing response. */
 export async function setSession(data: SessionData): Promise<void> {
-  const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
+  const exp: number = Math.floor(Date.now() / 1000) + MAX_AGE;
   event().response.headers.append(
     'set-cookie',
     await cookie.serialize(JSON.stringify({ data, exp })),

@@ -1,10 +1,11 @@
 import { For } from "solid-js";
 import style from "../../styles/components/admin/AdminTableSkeleton.module.css";
+import type { JSX } from "@solidjs/web";
 
-const rows = [0, 1, 2, 3, 4] as const;
-const bars = [0, 1, 2, 3, 4, 5, 6] as const;
+const rows: readonly [0, 1, 2, 3, 4] = [0, 1, 2, 3, 4];
+const bars: readonly [0, 1, 2, 3, 4, 5, 6] = [0, 1, 2, 3, 4, 5, 6];
 
-export function AdminTableSkeleton() {
+export function AdminTableSkeleton(): JSX.Element {
   return (
     <div id={style.tableSkeleton} aria-busy="true" aria-live="polite">
       <p id={style.skeletonLabel}>Loading records</p>

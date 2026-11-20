@@ -7,20 +7,22 @@ import {
   refresh,
   Show,
 } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
 import { useNavigate, useParams } from "@solidjs/router";
+import type { Navigator } from "@solidjs/router";
 import { AdminButton } from "../../../../components/admin/AdminButton";
 import { AdminPageHeader } from "../../../../components/admin/AdminPageHeader";
 import { AdminReadFallback } from "../../../../components/admin/AdminReadFallback";
 import { AdminTable } from "../../../../components/admin/AdminTable";
 import { AdminTimeline } from "../../../../components/admin/AdminTimeline";
 import { ConfirmDialog } from "../../../../components/admin/ConfirmDialog";
-import { Toast, type ToastTone } from "../../../../components/admin/Toast";
+import { Toast, type ToastMessage, type ToastTone } from "../../../../components/admin/Toast";
 import { EmptyState } from "../../../../components/shop/EmptyState";
 import { InlineBanner, type InlineBannerTone } from "../../../../components/shop/InlineBanner";
 import { LoadingState } from "../../../../components/shop/LoadingState";
 import { StatusBadge } from "../../../../components/shop/StatusBadge";
-import type { OrderStatus } from "../../../../lib/shop/contract";
 import { PAYMENT_METHOD_LABELS } from "../../../../lib/shop/contract";
+import type { AdminAccessFailure, AdminOrderDetail, AdminOrderStatusResult, AdminReadResult, OrderStatus } from "../../../../lib/shop/contract";
 import {
   formatAdminDate,
   orderStatusTone,
@@ -32,6 +34,7 @@ import {
   updateOrderStatus,
 } from "../../../../server/shop/functions";
 import style from "../../../../styles/pages/(gui)/admin/orders/[id].module.css";
+import type { JSX } from "@solidjs/web";
 
 type Banner = {
   tone: InlineBannerTone;
@@ -45,48 +48,48 @@ function staleMessage(status: OrderStatus | null): string {
     : "It is now in a different state. Refresh to see the current status before saving.";
 }
 
-export default function AdminOrderDetailPage() {
-  const params = useParams();
-  const navigate = useNavigate();
+export default function AdminOrderDetailPage(): JSX.Element {
+  const params: { id: string } = useParams<{ id: string }>();
+  const navigate: Navigator = useNavigate();
 
-  const order = createMemo(() => getAdminOrder(params.id ?? ""));
+  const order: SourceAccessor<AdminReadResult<AdminOrderDetail | null>> = createMemo<AdminReadResult<AdminOrderDetail | null>>(() => getAdminOrder(params.id));
 
-  const [banner, setBanner] = createSignal<Banner>();
-  const [toast, setToast] = createSignal<{ message: string; tone: ToastTone }>();
-  const [transitionPending, setTransitionPending] = createSignal(false);
-  const [cancelOpen, setCancelOpen] = createSignal(false);
-  const [cancelPending, setCancelPending] = createSignal(false);
+  const [banner, setBanner]: Signal<Banner | undefined> = createSignal<Banner>();
+  const [toast, setToast]: Signal<ToastMessage | undefined> = createSignal<ToastMessage>();
+  const [transitionPending, setTransitionPending]: Signal<boolean> = createSignal<boolean>(false);
+  const [cancelOpen, setCancelOpen]: Signal<boolean> = createSignal<boolean>(false);
+  const [cancelPending, setCancelPending]: Signal<boolean> = createSignal<boolean>(false);
 
-  const data = () => {
-    const result = order();
+  const data: () => AdminOrderDetail | null | undefined = () => {
+    const result: AdminReadResult<AdminOrderDetail | null> = order();
     return result.ok ? result.data : undefined;
   };
 
-  const failure = () => {
-    const result = order();
+  const failure: () => AdminAccessFailure | undefined = () => {
+    const result: AdminReadResult<AdminOrderDetail | null> = order();
     return result.ok ? undefined : result;
   };
 
-  const missing = () => {
-    const result = order();
+  const missing: () => boolean = () => {
+    const result: AdminReadResult<AdminOrderDetail | null> = order();
     return result.ok && result.data === null;
   };
 
-  const retry = () => refresh(order);
+  const retry: () => Promise<AdminReadResult<AdminOrderDetail | null>> = () => refresh(order);
 
-  const showToast = (message: string, tone: ToastTone = "success") => {
+  const showToast: (message: string, tone?: ToastTone) => void = (message: string, tone: ToastTone = "success") => {
     setToast({ message, tone });
   };
 
-  const advance = async () => {
-    const current = data();
+  const advance: () => Promise<void> = async () => {
+    const current: AdminOrderDetail | null | undefined = data();
     if (!current || !current.nextStatus || transitionPending()) return;
 
     setTransitionPending(true);
     setBanner(undefined);
 
     try {
-      const result = await updateOrderStatus({
+      const result: AdminOrderStatusResult = await updateOrderStatus({
         orderId: current.id,
         status: current.nextStatus,
       });
@@ -128,15 +131,15 @@ export default function AdminOrderDetailPage() {
     }
   };
 
-  const cancel = async () => {
-    const current = data();
+  const cancel: () => Promise<void> = async () => {
+    const current: AdminOrderDetail | null | undefined = data();
     if (!current || cancelPending()) return;
 
     setCancelPending(true);
     setBanner(undefined);
 
     try {
-      const result = await cancelOrder(current.id);
+      const result: AdminOrderStatusResult = await cancelOrder(current.id);
 
       if (result.ok) {
         setCancelOpen(false);

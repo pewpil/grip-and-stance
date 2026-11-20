@@ -18,6 +18,6 @@ export function isAdminNavActive(href: string, pathname: string): boolean {
 }
 
 export function adminSectionTitle(pathname: string): string {
-  const active = adminNavItems.find((item) => isAdminNavActive(item.href, pathname));
+  const active: AdminNavItemDefinition | undefined = adminNavItems.find((item) => isAdminNavActive(item.href, pathname));
   return active?.label ?? "Admin";
 }

@@ -20,7 +20,7 @@ function isPrismaLike(error: unknown): error is PrismaLikeError {
 export function uniqueConflictTargets(error: unknown): string[] {
   if (!isPrismaLike(error) || error.code !== 'P2002') return [];
 
-  const target = error.meta?.target;
+  const target: unknown = error.meta?.target;
   if (Array.isArray(target)) {
     return target.filter((value): value is string => typeof value === 'string');
   }

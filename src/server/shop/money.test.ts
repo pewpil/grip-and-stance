@@ -26,7 +26,7 @@ describe('money', () => {
   });
 
   it('the assessment example totals PHP 325.50', () => {
-    const total = parsePesoToCents('120.00')! * 2 + parsePesoToCents('85.50')!;
+    const total: number = parsePesoToCents('120.00')! * 2 + parsePesoToCents('85.50')!;
     expect(total).toBe(32550);
     expect(formatPeso(total)).toBe('₱325.50');
   });

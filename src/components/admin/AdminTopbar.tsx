@@ -1,5 +1,6 @@
 import style from "../../styles/components/admin/AdminTopbar.module.css";
 import { initials } from "../../lib/admin/format";
+import type { JSX } from "@solidjs/web";
 
 export type AdminTopbarProps = {
   title: string;
@@ -9,7 +10,7 @@ export type AdminTopbarProps = {
   onMenu: () => void;
 };
 
-export function AdminTopbar(props: AdminTopbarProps) {
+export function AdminTopbar(props: AdminTopbarProps): JSX.Element {
   return (
     <header id={style.adminTopbar}>
       <button

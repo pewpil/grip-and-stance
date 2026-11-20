@@ -1,4 +1,5 @@
 import style from "../../styles/components/admin/AdminNavItem.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminNavItemProps = {
   index: string;
@@ -8,7 +9,7 @@ export type AdminNavItemProps = {
   onNavigate?: () => void;
 };
 
-export function AdminNavItem(props: AdminNavItemProps) {
+export function AdminNavItem(props: AdminNavItemProps): JSX.Element {
   return (
     <li id={style.navItem}>
       <a

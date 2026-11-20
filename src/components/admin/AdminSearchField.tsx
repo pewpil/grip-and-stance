@@ -1,5 +1,6 @@
 import { onSettled } from "solid-js";
 import style from "../../styles/components/admin/AdminSearchField.module.css";
+import type { JSX } from "@solidjs/web";
 
 export type AdminSearchFieldProps = {
   label: string;
@@ -10,7 +11,7 @@ export type AdminSearchFieldProps = {
   disabled?: boolean;
 };
 
-export function AdminSearchField(props: AdminSearchFieldProps) {
+export function AdminSearchField(props: AdminSearchFieldProps): JSX.Element {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   onSettled(() => {
@@ -19,7 +20,7 @@ export function AdminSearchField(props: AdminSearchFieldProps) {
     };
   });
 
-  const commitSoon = () => {
+  const commitSoon: () => void = () => {
     if (timer !== undefined) clearTimeout(timer);
     if (!props.onCommit) return;
     timer = setTimeout(() => props.onCommit?.(), 300);

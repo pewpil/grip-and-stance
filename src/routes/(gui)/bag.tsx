@@ -1,4 +1,6 @@
 import { createSignal, Errored, For, Loading, Show } from "solid-js";
+import type { Signal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { ConfirmDialog } from "../../components/admin/ConfirmDialog";
 import { Breadcrumb } from "../../components/shop/Breadcrumb";
 import { CartLine } from "../../components/shop/CartLine";
@@ -7,7 +9,8 @@ import { EmptyState } from "../../components/shop/EmptyState";
 import { InlineBanner } from "../../components/shop/InlineBanner";
 import { LoadingState } from "../../components/shop/LoadingState";
 import { StoreLayout } from "../../components/shop/StoreLayout";
-import type { CartView } from "../../lib/shop/contract";
+import type { CartIssue, CartMutationResult, CartView } from "../../lib/shop/contract";
+import type { CartState } from "../../lib/shop/cart-state";
 import { createCartState } from "../../lib/shop/cart-state";
 import { dedupeCartIssues } from "../../lib/shop/cart-issues";
 import {
@@ -18,32 +21,32 @@ import {
 } from "../../server/shop/functions";
 import style from "../../styles/pages/(gui)/bag.module.css";
 
-export default function BagPage() {
-  const cartState = createCartState();
+export default function BagPage(): JSX.Element {
+  const cartState: CartState = createCartState();
 
-  const [pendingLine, setPendingLine] = createSignal<string>();
-  const [clearing, setClearing] = createSignal(false);
-  const [clearOpen, setClearOpen] = createSignal(false);
-  const [fixing, setFixing] = createSignal(false);
-  const [message, setMessage] = createSignal("");
-  const [announcement, setAnnouncement] = createSignal("");
+  const [pendingLine, setPendingLine]: Signal<string | undefined> = createSignal<string>();
+  const [clearing, setClearing]: Signal<boolean> = createSignal<boolean>(false);
+  const [clearOpen, setClearOpen]: Signal<boolean> = createSignal<boolean>(false);
+  const [fixing, setFixing]: Signal<boolean> = createSignal<boolean>(false);
+  const [message, setMessage]: Signal<string> = createSignal<string>("");
+  const [announcement, setAnnouncement]: Signal<string> = createSignal<string>("");
 
-  const itemLabel = () => (cartState.cart().itemCount === 1 ? "item" : "items");
-  const pieceLabel = () =>
+  const itemLabel: () => "item" | "items" = () => (cartState.cart().itemCount === 1 ? "item" : "items");
+  const pieceLabel: () => "piece" | "pieces" = () =>
     cartState.cart().pieceCount === 1 ? "piece" : "pieces";
-  const busy = () =>
+  const busy: () => boolean = () =>
     pendingLine() !== undefined || clearing() || fixing();
 
-  const issues = () => dedupeCartIssues(cartState.cart().issues);
-  const issueMessage = () => issues().map((issue) => issue.message).join(" ");
+  const issues: () => CartIssue[] = () => dedupeCartIssues(cartState.cart().issues);
+  const issueMessage: () => string = () => issues().map((issue) => issue.message).join(" ");
 
-  const changeQuantity = async (productId: string, quantity: number) => {
+  const changeQuantity: (productId: string, quantity: number) => Promise<void> = async (productId: string, quantity: number) => {
     if (busy()) return;
 
     setPendingLine(productId);
     setMessage("");
     try {
-      const result = cartState.applyMutation(
+      const result: CartMutationResult = cartState.applyMutation(
         await updateCartQuantity({ productId, quantity }),
       );
       if (!result.ok) {
@@ -58,13 +61,13 @@ export default function BagPage() {
     }
   };
 
-  const removeLine = async (productId: string) => {
+  const removeLine: (productId: string) => Promise<void> = async (productId: string) => {
     if (busy()) return;
 
     setPendingLine(productId);
     setMessage("");
     try {
-      const result = cartState.applyMutation(
+      const result: CartMutationResult = cartState.applyMutation(
         await removeFromCart({ productId }),
       );
       if (!result.ok) {
@@ -79,13 +82,13 @@ export default function BagPage() {
     }
   };
 
-  const clearBag = async () => {
+  const clearBag: () => Promise<void> = async () => {
     if (busy()) return;
 
     setClearing(true);
     setMessage("");
     try {
-      const result = cartState.applyMutation(await clearCart());
+      const result: CartMutationResult = cartState.applyMutation(await clearCart());
       if (!result.ok) {
         setMessage(result.message);
         return;
@@ -103,22 +106,22 @@ export default function BagPage() {
    * Explicit review action: accept current prices, drop unavailable lines,
    * and lower quantities to the stock the server reports.
    */
-  const updateBag = async () => {
+  const updateBag: () => Promise<void> = async () => {
     if (busy()) return;
 
     setFixing(true);
     setMessage("");
     try {
-      const issues = cartState.cart().issues;
+      const pendingIssues: CartIssue[] = cartState.cart().issues;
       let latest: CartView = cartState.cart();
 
-      if (issues.some((issue) => issue.kind === "price-change")) {
+      if (pendingIssues.some((issue) => issue.kind === "price-change")) {
         latest = await syncCartPrices();
         cartState.replaceCart(latest);
       }
 
-      const handled = new Set<string>();
-      for (const issue of issues) {
+      const handled: Set<string> = new Set<string>();
+      for (const issue of pendingIssues) {
         if (issue.kind === "price-change" || handled.has(issue.productId)) {
           continue;
         }
@@ -129,7 +132,7 @@ export default function BagPage() {
           issue.availableStock !== null &&
           issue.availableStock >= 1
         ) {
-          const result = await updateCartQuantity({
+          const result: CartMutationResult = await updateCartQuantity({
             productId: issue.productId,
             quantity: issue.availableStock,
           });
@@ -140,7 +143,7 @@ export default function BagPage() {
           issue.kind === "inactive" ||
           issue.kind === "out-of-stock"
         ) {
-          const result = await removeFromCart({ productId: issue.productId });
+          const result: CartMutationResult = await removeFromCart({ productId: issue.productId });
           latest = result.cart;
           cartState.replaceCart(latest);
         }
@@ -226,7 +229,7 @@ export default function BagPage() {
                       message={issueMessage()}
                       action={{
                         label: fixing() ? "Updating…" : "Update bag",
-                        onClick: () => {
+                        onClick: (): void => {
                           void updateBag();
                         },
                         disabled: busy(),

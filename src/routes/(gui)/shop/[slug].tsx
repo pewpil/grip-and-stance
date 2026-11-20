@@ -1,5 +1,8 @@
 import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js";
+import type { Signal, SourceAccessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { useParams } from "@solidjs/router";
+import type { Params } from "@solidjs/router";
 import { Breadcrumb, type BreadcrumbItem } from "../../../components/shop/Breadcrumb";
 import { EmptyState } from "../../../components/shop/EmptyState";
 import { LoadingState } from "../../../components/shop/LoadingState";
@@ -9,6 +12,12 @@ import { ShopProductCard } from "../../../components/shop/ShopProductCard";
 import { StoreLayout } from "../../../components/shop/StoreLayout";
 import { formatPeso } from "../../../lib/shop/format";
 import { resolveProductImage } from "../../../lib/shop/imagery";
+import type {
+  CartMutationResult,
+  ProductDetailResult,
+  ProductView,
+} from "../../../lib/shop/contract";
+import type { CartState } from "../../../lib/shop/cart-state";
 import { createCartState } from "../../../lib/shop/cart-state";
 import {
   addToCart,
@@ -16,19 +25,19 @@ import {
 } from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/shop/[slug].module.css";
 
-export default function ProductPage() {
-  const cartState = createCartState();
-  const params = useParams();
+export default function ProductPage(): JSX.Element {
+  const cartState: CartState = createCartState();
+  const params: Params = useParams<Params>();
 
-  const [quantity, setQuantity] = createSignal(1);
-  const [announcement, setAnnouncement] = createSignal("");
-  const [pendingAdd, setPendingAdd] = createSignal<string>();
+  const [quantity, setQuantity]: Signal<number> = createSignal<number>(1);
+  const [announcement, setAnnouncement]: Signal<string> = createSignal<string>("");
+  const [pendingAdd, setPendingAdd]: Signal<string | undefined> = createSignal<string>();
 
-  const slug = () => params.slug ?? "";
-  const detail = createMemo(() => getProductBySlug(slug()));
+  const slug: () => string = () => params.slug ?? "";
+  const detail: SourceAccessor<ProductDetailResult | null> = createMemo<ProductDetailResult | null>(() => getProductBySlug(slug()));
 
-  const breadcrumbs = createMemo<BreadcrumbItem[]>(() => {
-    const current = detail();
+  const breadcrumbs: SourceAccessor<BreadcrumbItem[]> = createMemo<BreadcrumbItem[]>(() => {
+    const current: ProductDetailResult | null = detail();
     if (!current) {
       return [
         { label: "Home", href: "/" },
@@ -47,22 +56,22 @@ export default function ProductPage() {
     ];
   });
 
-  const stockText = () => {
-    const current = detail()?.product;
+  const stockText: () => string = () => {
+    const current: ProductView | undefined = detail()?.product;
     if (!current || current.stock < 1) return "Out of stock";
     if (current.stock <= 6) return `Only ${current.stock} left in stock`;
     return `${current.stock} in stock`;
   };
 
-  const outOfStock = () => (detail()?.product.stock ?? 0) < 1;
-  const maxQuantity = () => Math.max(1, detail()?.product.stock ?? 1);
-  const safeQuantity = () => Math.min(quantity(), maxQuantity());
-  const imageSrc = () => {
-    const current = detail()?.product;
+  const outOfStock: () => boolean = () => (detail()?.product.stock ?? 0) < 1;
+  const maxQuantity: () => number = () => Math.max(1, detail()?.product.stock ?? 1);
+  const safeQuantity: () => number = () => Math.min(quantity(), maxQuantity());
+  const imageSrc: () => string | undefined = () => {
+    const current: ProductView | undefined = detail()?.product;
     return current ? resolveProductImage(current.image) : undefined;
   };
 
-  const announceAdded = (name: string, pieces: number, amount: number) => {
+  const announceAdded: (name: string, pieces: number, amount: number) => void = (name: string, pieces: number, amount: number) => {
     setAnnouncement(
       `${amount} × ${name} added to bag. ${pieces} ${
         pieces === 1 ? "piece" : "pieces"
@@ -70,19 +79,19 @@ export default function ProductPage() {
     );
   };
 
-  const addProduct = async (productId: string, amount = 1) => {
+  const addProduct: (productId: string, amount?: number) => Promise<void> = async (productId: string, amount = 1) => {
     if (pendingAdd() !== undefined) return;
 
     setPendingAdd(productId);
     try {
-      const result = cartState.applyMutation(
+      const result: CartMutationResult = cartState.applyMutation(
         await addToCart({ productId, quantity: amount }),
       );
       if (!result.ok) {
         setAnnouncement(result.message);
         return;
       }
-      const name =
+      const name: string | undefined =
         detail()?.product.id === productId
           ? detail()?.product.name
           : detail()?.related.find((item) => item.id === productId)?.name;
@@ -94,8 +103,8 @@ export default function ProductPage() {
     }
   };
 
-  const addCurrentProduct = () => {
-    const current = detail()?.product;
+  const addCurrentProduct: () => void = () => {
+    const current: ProductView | undefined = detail()?.product;
     if (!current) return;
     void addProduct(current.id, safeQuantity());
   };

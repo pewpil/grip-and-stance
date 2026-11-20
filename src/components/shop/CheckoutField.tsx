@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import style from "../../styles/components/shop/CheckoutField.module.css";
 
@@ -16,19 +17,19 @@ export type CheckoutFieldProps = {
   inputMode?: "text" | "email" | "tel" | "numeric";
 };
 
-export function CheckoutField(props: CheckoutFieldProps) {
-  const inputId = () => `${style.field}-${props.name}`;
-  const errorId = () => `${inputId()}-error`;
-  const hintId = () => `${inputId()}-hint`;
+export function CheckoutField(props: CheckoutFieldProps): JSX.Element {
+  const inputId: () => string = () => `${style.field}-${props.name}`;
+  const errorId: () => string = () => `${inputId()}-error`;
+  const hintId: () => string = () => `${inputId()}-hint`;
 
-  const describedBy = () =>
+  const describedBy: () => string | undefined = () =>
     props.error !== undefined
       ? errorId()
       : props.hint !== undefined
         ? hintId()
         : undefined;
 
-  const showHint = () =>
+  const showHint: () => boolean = () =>
     props.error === undefined && props.hint !== undefined;
 
   return (

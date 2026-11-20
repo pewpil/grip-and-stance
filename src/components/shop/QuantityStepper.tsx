@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import style from "../../styles/components/shop/QuantityStepper.module.css";
 
 export type QuantityStepperProps = {
@@ -8,17 +9,17 @@ export type QuantityStepperProps = {
   disabled?: boolean;
 };
 
-export function QuantityStepper(props: QuantityStepperProps) {
-  const decreaseDisabled = () =>
+export function QuantityStepper(props: QuantityStepperProps): JSX.Element {
+  const decreaseDisabled: () => boolean = () =>
     props.disabled === true || props.value <= 1;
-  const increaseDisabled = () =>
+  const increaseDisabled: () => boolean = () =>
     props.disabled === true || props.value >= props.max;
 
-  const decrease = () => {
+  const decrease: () => void = () => {
     if (props.value > 1) props.onChange(props.value - 1);
   };
 
-  const increase = () => {
+  const increase: () => void = () => {
     if (props.value < props.max) props.onChange(props.value + 1);
   };
 
