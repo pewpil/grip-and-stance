@@ -1,0 +1,117 @@
+div#toast {
+  position: fixed;
+  bottom: var(--spacing-24);
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  width: min(100% - var(--spacing-32), 36rem);
+  min-height: 64px;
+  padding: var(--spacing-8) var(--spacing-8) var(--spacing-8) var(--spacing-16);
+  border-radius: var(--radius-input);
+  background: var(--surface-fixed-dark);
+  color: var(--text-on-fixed-dark);
+  box-shadow: var(--elevation-overlay);
+  transform: translateX(-50%);
+  animation: adminToastIn var(--duration-200) var(--ease-entry);
+}
+
+span#toastIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--text-on-fixed-dark) 12%, transparent);
+  color: var(--charge);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+}
+
+div#toast.toastError span#toastIcon {
+  color: var(--red-300);
+}
+
+p#toastMessage {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  overflow-wrap: anywhere;
+}
+
+button#toastAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: var(--spacing-12);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--charge);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 600;
+
+  &:hover {
+    background: color-mix(in oklab, var(--text-on-fixed-dark) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus-on-fixed-dark);
+    outline-offset: var(--border-width-control);
+  }
+}
+
+button#toastClose {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-fixed-dark-secondary);
+  font-size: var(--text-20);
+  line-height: var(--leading-20);
+
+  &:hover {
+    background: color-mix(in oklab, var(--text-on-fixed-dark) 8%, transparent);
+    color: var(--text-on-fixed-dark);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus-on-fixed-dark);
+    outline-offset: var(--border-width-control);
+  }
+}
+
+@keyframes adminToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 47.99em) {
+  div#toast {
+    bottom: var(--spacing-16);
+    width: calc(100% - var(--spacing-32));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div#toast {
+    animation: none;
+  }
+}

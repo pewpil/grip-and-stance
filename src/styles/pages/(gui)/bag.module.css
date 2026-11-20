@@ -41,10 +41,28 @@ div#bagLayout {
   gap: var(--spacing-32);
 }
 
+div#bagNotices {
+  display: grid;
+  gap: var(--spacing-12);
+  margin-bottom: var(--spacing-24);
+}
+
 section#bagLines > ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+p#announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (min-width: 64em) {

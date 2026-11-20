@@ -1,0 +1,44 @@
+div#productsPage {
+  display: grid;
+  gap: var(--spacing-24);
+}
+
+div#productsContent {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+div#productsEmpty {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-12);
+  padding-block: var(--spacing-24);
+}
+
+button#clearEmptyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: var(--spacing-16);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 500;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+}

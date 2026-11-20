@@ -2,7 +2,8 @@ import { Show } from "solid-js";
 import style from "../../styles/components/shop/CheckoutField.module.css";
 
 export type CheckoutFieldProps = {
-  id: string;
+  /** Field key, used only to build ids scoped to this component's module. */
+  name: string;
   label: string;
   value: string;
   onInput: (value: string) => void;
@@ -16,11 +17,15 @@ export type CheckoutFieldProps = {
 };
 
 export function CheckoutField(props: CheckoutFieldProps) {
+  const inputId = () => `${style.field}-${props.name}`;
+  const errorId = () => `${inputId()}-error`;
+  const hintId = () => `${inputId()}-hint`;
+
   const describedBy = () =>
     props.error !== undefined
-      ? `${props.id}-error`
+      ? errorId()
       : props.hint !== undefined
-        ? `${props.id}-hint`
+        ? hintId()
         : undefined;
 
   const showHint = () =>
@@ -28,7 +33,7 @@ export function CheckoutField(props: CheckoutFieldProps) {
 
   return (
     <div id={style.field} class={{ [style.fieldError]: props.error !== undefined }}>
-      <label id={style.fieldLabel} for={props.id}>
+      <label id={style.fieldLabel} for={inputId()}>
         {props.label}
         <Show when={props.required === true}>
           <span aria-hidden="true"> *</span>
@@ -39,7 +44,7 @@ export function CheckoutField(props: CheckoutFieldProps) {
         when={props.textarea === true}
         fallback={
           <input
-            id={props.id}
+            id={inputId()}
             type={props.type ?? "text"}
             value={props.value}
             required={props.required === true}
@@ -52,7 +57,7 @@ export function CheckoutField(props: CheckoutFieldProps) {
         }
       >
         <textarea
-          id={props.id}
+          id={inputId()}
           rows="4"
           value={props.value}
           required={props.required === true}
@@ -65,13 +70,13 @@ export function CheckoutField(props: CheckoutFieldProps) {
 
       <Show when={props.error}>
         {(error) => (
-          <p id={`${props.id}-error`} class={style.fieldMessage}>
+          <p id={errorId()} class={style.fieldMessage} role="alert">
             {error()}
           </p>
         )}
       </Show>
       <Show when={showHint()}>
-        <p id={`${props.id}-hint`} class={style.fieldHint}>
+        <p id={hintId()} class={style.fieldHint}>
           {props.hint}
         </p>
       </Show>

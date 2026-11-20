@@ -44,6 +44,18 @@ export default defineConfig({
                 new URL('./vitest-env-server-stub.ts', import.meta.url),
               ),
             },
+            {
+              find: /^server-only$/,
+              replacement: fileURLToPath(
+                new URL('./vitest-boundary-stub.ts', import.meta.url),
+              ),
+            },
+            {
+              find: /^client-only$/,
+              replacement: fileURLToPath(
+                new URL('./vitest-boundary-stub.ts', import.meta.url),
+              ),
+            },
           ],
         },
       },

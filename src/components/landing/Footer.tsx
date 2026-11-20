@@ -1,7 +1,6 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import {
   footerColumns,
-  legalLinks,
   socialLinks,
   type FooterColumn,
 } from "../../data/landing";
@@ -100,15 +99,6 @@ export function Footer() {
         <div id={style.footerLegal}>
           <p>© 2026 Grip &amp; Stance</p>
           <p id={style.footerNote}>Prices in PHP, VAT included</p>
-          <ul id={style.footerLegalLinks}>
-            <For each={legalLinks}>
-              {(link) => (
-                <li>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              )}
-            </For>
-          </ul>
         </div>
       </div>
     </footer>

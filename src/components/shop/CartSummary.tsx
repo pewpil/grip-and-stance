@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { formatPeso } from "../../lib/shop/money";
+import { formatPeso } from "../../lib/shop/format";
 import style from "../../styles/components/shop/CartSummary.module.css";
 
 export type CartSummaryProps = {
@@ -8,6 +8,9 @@ export type CartSummaryProps = {
   subtotalCents: number;
   totalCents: number;
   checkoutDisabled: boolean;
+  onClear?: () => void;
+  clearing?: boolean;
+  clearDisabled?: boolean;
 };
 
 export function CartSummary(props: CartSummaryProps) {
@@ -55,6 +58,17 @@ export function CartSummary(props: CartSummaryProps) {
         <a id={style.checkoutAction} href="/checkout">
           Checkout
         </a>
+      </Show>
+
+      <Show when={props.onClear !== undefined}>
+        <button
+          id={style.clearAction}
+          type="button"
+          disabled={props.clearing === true || props.clearDisabled === true}
+          onClick={() => props.onClear?.()}
+        >
+          {props.clearing === true ? "Clearing…" : "Clear bag"}
+        </button>
       </Show>
     </aside>
   );

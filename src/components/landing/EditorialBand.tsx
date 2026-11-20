@@ -18,9 +18,6 @@ export function EditorialBand() {
           No shortcuts. No noise. Just gear that keeps up with the sessions
           nobody sees.
         </p>
-        <a id={style.editorialLink} href="/journal/the-kinetic-standard">
-          Read the story <span aria-hidden="true">→</span>
-        </a>
       </div>
     </section>
   );

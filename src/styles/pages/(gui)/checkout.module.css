@@ -56,6 +56,11 @@ div#formSections {
   min-width: 0;
 }
 
+div#formNotices {
+  display: grid;
+  gap: var(--spacing-12);
+}
+
 section#formSection {
   display: grid;
   gap: var(--spacing-16);

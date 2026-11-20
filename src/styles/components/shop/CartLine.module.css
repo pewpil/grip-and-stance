@@ -123,6 +123,12 @@ button#removeButton {
   &:focus-visible {
     outline-color: var(--focus);
   }
+
+  &:disabled {
+    color: var(--text-tertiary);
+    text-decoration: none;
+    cursor: not-allowed;
+  }
 }
 
 @media (min-width: 48em) {

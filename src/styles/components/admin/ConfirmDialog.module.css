@@ -1,0 +1,98 @@
+div#dialogOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-24);
+  background: var(--scrim);
+}
+
+section#dialogPanel {
+  display: grid;
+  gap: var(--spacing-12);
+  width: min(100%, 27.5rem);
+  max-height: calc(100dvh - var(--spacing-48));
+  overflow-y: auto;
+  padding: var(--spacing-24);
+  border: var(--border-width-hairline) solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--elevation-overlay);
+}
+
+h2.dialogTitle {
+  font-family: var(--font-display-stack);
+  font-size: var(--text-24);
+  line-height: var(--leading-24);
+  font-weight: 400;
+  letter-spacing: -0.4px;
+  text-transform: uppercase;
+}
+
+p.dialogMessage {
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+}
+
+p.dialogNote {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+}
+
+div#dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-8);
+  margin-top: var(--spacing-8);
+}
+
+button#dialogCancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: var(--spacing-16);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+
+  &:disabled {
+    border-color: var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+  }
+}
+
+@media (max-width: 47.99em) {
+  div#dialogActions {
+    flex-direction: column-reverse;
+  }
+
+  div#dialogActions > button,
+  div#dialogActions > a {
+    width: 100%;
+  }
+}

@@ -1,5 +1,8 @@
 /**
  * Money helpers. All amounts are integer centavos so totals never drift.
+ *
+ * Pure and isomorphic: the storefront, the admin, and the server service all
+ * format the same centavos with the same rules.
  */
 
 const pesoFormatter = new Intl.NumberFormat("en-PH", {

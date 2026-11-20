@@ -43,11 +43,15 @@ p#bannerMessage {
   color: var(--text);
 }
 
-a#bannerAction {
+a#bannerAction,
+button#bannerAction {
   display: inline-flex;
   align-items: center;
   justify-self: start;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-size: var(--text-14);
   line-height: var(--leading-14);
   font-weight: 600;
@@ -57,5 +61,19 @@ a#bannerAction {
 
   &:hover {
     text-decoration-thickness: 2px;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline-color: var(--focus);
+  }
+
+  &:disabled {
+    color: var(--text-tertiary);
+    text-decoration: none;
+    cursor: not-allowed;
   }
 }

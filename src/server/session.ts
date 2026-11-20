@@ -17,9 +17,35 @@ import type { RequestEvent, ResponseStub } from '@solidjs/web';
 import { createCookie } from '@remix-run/cookie';
 import { env } from 'virtual:solid-env/server';
 
+/** A guest cart line. Prices are never trusted from here; they are hints. */
+export interface SessionCartLine {
+  productId: string;
+  quantity: number;
+  /** Price captured when the line was added, used only for change detection. */
+  priceAtAddCents?: number;
+}
+
+/** Demo-only admin identity. `simulated` is always true. */
+export interface SessionAdmin {
+  email: string;
+  simulated: true;
+}
+
+/** The one order this browser may read back without an admin session. */
+export interface SessionLastOrder {
+  orderNumber: string;
+  emailNormalized: string;
+}
+
 /** Augment with whatever the app stores; keep it small (cookies cap at ~4KB). */
 export interface SessionData {
   userId?: string;
+  /** Demo admin session; guarded server-side on every admin call. */
+  admin?: SessionAdmin;
+  /** Guest cart: identifiers and quantities only. */
+  cart?: SessionCartLine[];
+  /** Set by a successful checkout; gates public order confirmation reads. */
+  lastOrder?: SessionLastOrder;
 }
 
 const MAX_AGE = 60 * 60 * 24 * 7; // seconds — drives cookie Max-Age AND the enforced expiry
@@ -41,7 +67,8 @@ if (secrets.length === 0) {
 const cookie = createCookie('session', {
   secrets,
   httpOnly: true, // explicit: @remix-run/cookie defaults httpOnly/secure to FALSE
-  secure: true,
+  // LAN/device testing over plain HTTP needs the cookie sent; production is HTTPS.
+  secure: process.env.NODE_ENV === 'production',
   sameSite: 'Lax',
   maxAge: MAX_AGE,
 });

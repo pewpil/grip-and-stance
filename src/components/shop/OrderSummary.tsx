@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
-import { formatPeso } from "../../lib/shop/money";
-import type { CartLineView } from "../../lib/shop/types";
+import { formatPeso } from "../../lib/shop/format";
+import type { CartLineView } from "../../lib/shop/contract";
 import style from "../../styles/components/shop/OrderSummary.module.css";
 
 export type OrderSummaryProps = {
@@ -11,6 +11,8 @@ export type OrderSummaryProps = {
   totalCents: number;
   submitting: boolean;
   disabled: boolean;
+  /** When present, Review bag becomes the primary action instead of Place order. */
+  reviewHref?: string;
 };
 
 export function OrderSummary(props: OrderSummaryProps) {
@@ -26,18 +28,18 @@ export function OrderSummary(props: OrderSummaryProps) {
       </p>
 
       <ul id={style.orderItems}>
-        <For each={props.lines}>
+        <For each={props.lines} keyed={(line) => line.productId}>
           {(line) => (
             <li>
-              <span id={style.orderItemName}>{line.product.name}</span>
+              <span id={style.orderItemName}>{line().name}</span>
               <span id={style.orderItemMeta}>
-                × {line.quantity} · {formatPeso(line.unitPriceCents)}
+                × {line().quantity} · {formatPeso(line().unitPriceCents)}
               </span>
               <data
                 id={style.orderItemTotal}
-                value={formatPeso(line.lineTotalCents)}
+                value={formatPeso(line().lineTotalCents)}
               >
-                {formatPeso(line.lineTotalCents)}
+                {formatPeso(line().lineTotalCents)}
               </data>
             </li>
           )}
@@ -65,19 +67,30 @@ export function OrderSummary(props: OrderSummaryProps) {
 
       <p id={style.orderNote}>No shipping fee, tax or service charge.</p>
 
-      <button
-        id={style.placeOrder}
-        type="submit"
-        disabled={disabled()}
-        aria-busy={props.submitting ? "true" : undefined}
+      <Show
+        when={props.reviewHref}
+        fallback={
+          <button
+            id={style.placeOrder}
+            type="submit"
+            disabled={disabled()}
+            aria-busy={props.submitting ? "true" : undefined}
+          >
+            <Show when={props.submitting}>
+              <span id={style.orderSpinner} aria-hidden="true" />
+            </Show>
+            {props.submitting
+              ? "Placing order…"
+              : `Place order · ${formatPeso(props.totalCents)}`}
+          </button>
+        }
       >
-        <Show when={props.submitting}>
-          <span id={style.orderSpinner} aria-hidden="true" />
-        </Show>
-        {props.submitting
-          ? "Placing order…"
-          : `Place order · ${formatPeso(props.totalCents)}`}
-      </button>
+        {(href) => (
+          <a id={style.placeOrder} href={href()}>
+            Review bag
+          </a>
+        )}
+      </Show>
     </aside>
   );
 }

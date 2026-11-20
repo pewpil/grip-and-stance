@@ -1,16 +1,20 @@
 import { Show } from "solid-js";
-import { formatPeso } from "../../lib/shop/money";
-import type { Product } from "../../lib/shop/types";
+import { formatPeso } from "../../lib/shop/format";
+import { resolveProductImage } from "../../lib/shop/imagery";
+import type { ProductView } from "../../lib/shop/contract";
 import style from "../../styles/components/shop/ShopProductCard.module.css";
 
 export type ShopProductCardProps = {
-  product: Product;
-  categoryName: string;
+  product: ProductView;
   onAdd: (productId: string) => void;
+  pending?: boolean;
+  /** Disable every add control while another add is in flight. */
+  addDisabled?: boolean;
 };
 
 export function ShopProductCard(props: ShopProductCardProps) {
-  const soldOut = () => props.product.stock < 1;
+  const imageSrc = () => resolveProductImage(props.product.image);
+  const soldOut = () => !props.product.available;
   const lowStock = () =>
     props.product.stock > 0 && props.product.stock <= 6;
 
@@ -30,7 +34,7 @@ export function ShopProductCard(props: ShopProductCardProps) {
     >
       <figure id={style.productMedia}>
         <Show
-          when={props.product.garment}
+          when={imageSrc()}
           fallback={
             <span id={style.mediaLabel}>
               <span id={style.mediaName}>{props.product.name} · </span>
@@ -38,18 +42,15 @@ export function ShopProductCard(props: ShopProductCardProps) {
             </span>
           }
         >
-          {(garment) => (
+          {(src) => (
             <img
-              src={garment()}
+              src={src()}
               alt={props.product.name}
               width="216"
               height="300"
               loading="lazy"
             />
           )}
-        </Show>
-        <Show when={props.product.isNew === true}>
-          <span class={style.badgeNew}>New</span>
         </Show>
         <Show when={soldOut()}>
           <span class={style.badgeSoldOut}>Out of stock</span>
@@ -65,7 +66,7 @@ export function ShopProductCard(props: ShopProductCardProps) {
           {props.product.name}
         </a>
       </h3>
-      <p id={style.productCategory}>{props.categoryName}</p>
+      <p id={style.productCategory}>{props.product.category.name}</p>
       <data id={style.productPrice} value={formatPeso(props.product.priceCents)}>
         {formatPeso(props.product.priceCents)}
       </data>
@@ -79,10 +80,11 @@ export function ShopProductCard(props: ShopProductCardProps) {
       <button
         id={style.addButton}
         type="button"
-        disabled={soldOut()}
+        disabled={soldOut() || props.pending === true || props.addDisabled === true}
+        aria-busy={props.pending === true ? "true" : undefined}
         onClick={addToBag}
       >
-        Add to bag
+        {props.pending === true ? "Adding…" : "Add to bag"}
       </button>
 
       <a

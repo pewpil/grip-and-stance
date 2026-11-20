@@ -19,9 +19,11 @@
     "vite.config.ts",
     "oxlint.config.ts",
     "prisma.config.ts",
+    "prisma/seed.ts",
     "playwright.config.ts",
     "vitest-setup.ts",
     "vitest-env-server-stub.ts",
+    "vitest-boundary-stub.ts",
     "*.d.ts"
   ],
   "exclude": ["dist", "node_modules", "netlify", "tests"]

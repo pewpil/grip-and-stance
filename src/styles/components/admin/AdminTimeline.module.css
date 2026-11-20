@@ -1,0 +1,109 @@
+ol#adminTimeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--spacing-8);
+  width: 100%;
+}
+
+li#timelineStep {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-4);
+  min-width: 0;
+  padding-top: var(--spacing-16);
+}
+
+li#timelineStep::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: var(--border-width-hairline);
+  background: var(--border);
+}
+
+li#timelineStep:last-child::before {
+  right: 50%;
+}
+
+span#timelineMarker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+li#timelineStep.timelineStepReached span#timelineMarker {
+  border-color: var(--surface-inverse);
+  background: var(--surface-inverse);
+}
+
+span#timelineLabel {
+  color: var(--text-secondary);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+li#timelineStep.timelineStepReached span#timelineLabel {
+  color: var(--text);
+}
+
+span#timelineTime {
+  color: var(--text-secondary);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+}
+
+li#timelineStep.timelineStepPending span#timelineTime {
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 47.99em) {
+  ol#adminTimeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  li#timelineStep {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    padding-block: var(--spacing-8);
+    padding-top: var(--spacing-8);
+  }
+
+  li#timelineStep::before {
+    top: 0;
+    bottom: 0;
+    left: 6px;
+    right: auto;
+    width: var(--border-width-hairline);
+    height: auto;
+  }
+
+  li#timelineStep:first-child::before {
+    top: 50%;
+  }
+
+  li#timelineStep:last-child::before {
+    top: 0;
+    bottom: 50%;
+    right: auto;
+  }
+
+  span#timelineMarker {
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+}

@@ -1,0 +1,118 @@
+button#adminButton,
+a#adminButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: 44px;
+  padding-inline: var(--spacing-24);
+  border: var(--border-width-control) solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-100) ease,
+    border-color var(--duration-100) ease,
+    color var(--duration-100) ease,
+    transform var(--duration-100) ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    border-color: var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+button#adminButton.adminButtonPrimary,
+a#adminButton.adminButtonPrimary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+
+  &:hover {
+    background: var(--accent-hover);
+  }
+}
+
+button#adminButton.adminButtonSecondary,
+a#adminButton.adminButtonSecondary {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+button#adminButton.adminButtonDestructive,
+a#adminButton.adminButtonDestructive {
+  border-color: var(--status-critical);
+  background: transparent;
+  color: var(--status-critical);
+
+  &:hover {
+    background: var(--status-critical-surface);
+  }
+}
+
+button#adminButton.adminButtonQuiet,
+a#adminButton.adminButtonQuiet {
+  min-height: 44px;
+  padding-inline: var(--spacing-12);
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    background: var(--surface-hover);
+    transform: none;
+  }
+}
+
+span#buttonLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+span#buttonSpinner {
+  width: 14px;
+  height: 14px;
+  border: var(--border-width-control) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: adminButtonSpin 800ms linear infinite;
+}
+
+@keyframes adminButtonSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  span#buttonSpinner {
+    animation: none;
+  }
+}

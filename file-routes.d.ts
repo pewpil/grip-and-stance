@@ -48,6 +48,60 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/(gui)/[...404]"), Extract<"route", keyof typeof import("./src/routes/(gui)/[...404]")>>>;
     },
     {
+      path: "/(gui)/admin";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/categories";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/categories"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/categories")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/customers";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/customers"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/customers")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/login";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/login"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/login")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/orders/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/orders/[id]"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/orders/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/orders/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/orders/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/orders/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/products/:id";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/products/[id]"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/products/[id]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(gui)/admin/products/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/products/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/products/index")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/(gui)/bag";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/bag"), Extract<"default", keyof typeof import("./src/routes/(gui)/bag")>>>;
@@ -138,6 +192,79 @@ declare module "virtual:file-routes" {
           id: "/:slug";
           page: true;
           $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/shop/[slug]"), Extract<"default", keyof typeof import("./src/routes/(gui)/shop/[slug]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        }
+      ];
+    },
+    {
+      path: "/admin";
+      id: "/(gui)/admin";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin")>>>;
+      $$route?: undefined;
+      children: readonly [
+        {
+          path: "/";
+          id: "/";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/login";
+          id: "/login";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/login"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/login")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/orders/";
+          id: "/orders/";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/orders/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/orders/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/customers";
+          id: "/customers";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/customers"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/customers")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/products/";
+          id: "/products/";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/products/index"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/products/index")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/categories";
+          id: "/categories";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/categories"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/categories")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/orders/:id";
+          id: "/orders/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/orders/[id]"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/orders/[id]")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/products/:id";
+          id: "/products/:id";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(gui)/admin/products/[id]"), Extract<"default", keyof typeof import("./src/routes/(gui)/admin/products/[id]")>>>;
           $$route?: undefined;
           children?: undefined;
         }

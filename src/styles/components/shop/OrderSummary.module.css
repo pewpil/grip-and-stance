@@ -113,7 +113,8 @@ p#orderNote {
   color: var(--text-secondary);
 }
 
-button#placeOrder {
+button#placeOrder,
+a#placeOrder {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -129,6 +130,7 @@ button#placeOrder {
   font-size: var(--text-16);
   line-height: var(--leading-16);
   font-weight: 600;
+  text-decoration: none;
   transition:
     background-color 100ms ease,
     transform 100ms ease;

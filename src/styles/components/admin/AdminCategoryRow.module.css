@@ -1,0 +1,101 @@
+tr#categoryRow:hover {
+  background: var(--surface-hover);
+}
+
+p#categoryName {
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+td#categoryActionsCell {
+  width: 11rem;
+}
+
+div#categoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-8);
+}
+
+button#editButton,
+button#deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--spacing-12);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+}
+
+button#deleteButton {
+  border-color: var(--status-critical);
+  color: var(--status-critical);
+}
+
+@media (max-width: 47.99em) {
+  tr#categoryRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name count"
+      "actions actions";
+  }
+
+  tr#categoryRow > td:nth-child(1) {
+    grid-area: name;
+  }
+
+  tr#categoryRow > td:nth-child(2) {
+    grid-area: count;
+    text-align: right;
+  }
+
+  tr#categoryRow > td:nth-child(2)::before {
+    content: "Products";
+    display: block;
+    color: var(--text-secondary);
+    font-family: var(--font-mono-stack);
+    font-size: var(--text-12);
+    line-height: var(--leading-16);
+  }
+
+  tr#categoryRow > td:nth-child(3) {
+    grid-area: actions;
+  }
+
+  td#categoryActionsCell {
+    width: auto;
+  }
+
+  div#categoryActions {
+    justify-content: flex-start;
+  }
+}
+
+@media (min-width: 48em) {
+  tr#categoryRow > td:nth-child(2) {
+    width: 14%;
+  }
+}

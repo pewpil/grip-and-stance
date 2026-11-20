@@ -1,12 +1,14 @@
 import type { ParentProps } from "solid-js";
 import { Footer } from "../landing/Footer";
 import { Header } from "../landing/Header";
-import { useShop } from "../../lib/shop/store";
 import style from "../../styles/components/shop/StoreLayout.module.css";
 
-export function StoreLayout(props: ParentProps) {
-  const shop = useShop();
+export type StoreLayoutProps = ParentProps & {
+  /** Pieces in the bag from the server `CartView`. Omit on pages without a bag count. */
+  bagCount?: number;
+};
 
+export function StoreLayout(props: StoreLayoutProps) {
   return (
     <div id={style.storeLayout}>
       <a id={style.skipLink} href={`#${style.storeMain}`} target="_self">
@@ -17,7 +19,7 @@ export function StoreLayout(props: ParentProps) {
           This demo store needs JavaScript to keep your bag and place orders.
         </p>
       </noscript>
-      <Header bagCount={shop.cartPieceCount()} />
+      <Header bagCount={props.bagCount} />
       <main id={style.storeMain} tabindex="-1">
         {props.children}
       </main>

@@ -1,0 +1,118 @@
+nav#adminPagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  padding-block: var(--spacing-16);
+}
+
+p#paginationCount {
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+div#paginationControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+button#pageButton,
+button#pageButtonNext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: var(--spacing-16);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  font-weight: 500;
+  transition:
+    background-color var(--duration-100) ease,
+    transform var(--duration-100) ease;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+
+  &:disabled {
+    border-color: var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+  }
+}
+
+p#pageIndicator {
+  min-width: 6rem;
+  text-align: center;
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+  color: var(--text-secondary);
+}
+
+button#loadMore {
+  display: none;
+}
+
+@media (max-width: 47.99em) {
+  nav#adminPagination {
+    justify-content: center;
+  }
+
+  div#paginationControls {
+    display: none;
+  }
+
+  button#loadMore {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding-inline: var(--spacing-16);
+    border: var(--border-width-control) solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--text-14);
+    line-height: var(--leading-14);
+    font-weight: 600;
+    transition:
+      background-color var(--duration-100) ease,
+      transform var(--duration-100) ease;
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: var(--border-width-control) solid var(--focus);
+      outline-offset: var(--border-width-control);
+    }
+  }
+}

@@ -3,7 +3,6 @@ import closeIcon from "../../assets/icons/icon-close.svg";
 import bagIcon from "../../assets/icons/icon-bag.svg";
 import menuIcon from "../../assets/icons/icon-menu.svg";
 import searchIcon from "../../assets/icons/icon-search.svg";
-import userIcon from "../../assets/icons/icon-user.svg";
 import { navItems } from "../../data/landing";
 import style from "../../styles/components/landing/Header.module.css";
 import { AnnouncementBar } from "./AnnouncementBar";
@@ -48,12 +47,7 @@ export function Header(props: HeaderProps) {
             <For each={navItems}>
               {(item) => (
                 <li>
-                  <a
-                    href={item.href}
-                    class={{ [style.navLinkSale]: item.sale === true }}
-                  >
-                    {item.label}
-                  </a>
+                  <a href={item.href}>{item.label}</a>
                 </li>
               )}
             </For>
@@ -61,11 +55,8 @@ export function Header(props: HeaderProps) {
         </nav>
 
         <div id={style.headerActions}>
-          <a href="/search" aria-label="Search">
+          <a href="/shop" aria-label="Search products">
             <img src={searchIcon} alt="" width="24" height="24" />
-          </a>
-          <a href="/account" aria-label="Account">
-            <img src={userIcon} alt="" width="24" height="24" />
           </a>
           <a
             id={style.bagLink}
@@ -95,7 +86,6 @@ export function Header(props: HeaderProps) {
                   <li>
                     <a
                       href={item.href}
-                      class={{ [style.navLinkSale]: item.sale === true }}
                       onClick={() => {
                         setMenuOpen(false);
                       }}
@@ -108,20 +98,12 @@ export function Header(props: HeaderProps) {
             </ul>
             <div id={style.mobileUtilities}>
               <a
-                href="/search"
+                href="/shop"
                 onClick={() => {
                   setMenuOpen(false);
                 }}
               >
-                Search
-              </a>
-              <a
-                href="/account"
-                onClick={() => {
-                  setMenuOpen(false);
-                }}
-              >
-                Account
+                Search products
               </a>
             </div>
           </nav>

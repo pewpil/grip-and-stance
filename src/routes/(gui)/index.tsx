@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { createMemo, Errored, For, Loading, Show } from "solid-js";
 import { CategoryTile } from "../../components/landing/CategoryTile";
 import { EditorialBand } from "../../components/landing/EditorialBand";
 import { Footer } from "../../components/landing/Footer";
@@ -7,10 +7,15 @@ import { Hero } from "../../components/landing/Hero";
 import { Newsletter } from "../../components/landing/Newsletter";
 import { ProductCard } from "../../components/landing/ProductCard";
 import { SectionHeader } from "../../components/landing/SectionHeader";
-import { categories, products } from "../../data/landing";
+import { EmptyState } from "../../components/shop/EmptyState";
+import { ProductGridSkeleton } from "../../components/shop/ProductGridSkeleton";
+import { categories } from "../../data/landing";
+import { listProducts } from "../../server/shop/functions";
 import style from "../../styles/pages/(gui)/index.module.css";
 
 export default function Home() {
+  const featured = createMemo(() => listProducts({ sort: "featured" }));
+
   return (
     <div id={style.page}>
       <a id={style.skipLink} href={`#${style.main}`} target="_self">
@@ -33,11 +38,29 @@ export default function Home() {
             title="New this week"
             action={{ label: "View all", href: "/shop" }}
           />
-          <div id={style.productGrid}>
-            <For each={products}>
-              {(product) => <ProductCard product={product} />}
-            </For>
-          </div>
+          <Errored
+            fallback={(_error, reset) => (
+              <EmptyState
+                icon="search"
+                title="Could not load new arrivals"
+                body="The products did not load. Check your connection and try again."
+                actionLabel="Try again"
+                onAction={reset}
+              />
+            )}
+          >
+            <Loading fallback={<ProductGridSkeleton label="Loading new arrivals" count={4} />}>
+              <Show when={featured()}>
+                {(result) => (
+                  <div id={style.productGrid}>
+                    <For each={result().items.slice(0, 4)}>
+                      {(product) => <ProductCard product={product} />}
+                    </For>
+                  </div>
+                )}
+              </Show>
+            </Loading>
+          </Errored>
         </section>
         <EditorialBand />
         <Newsletter />

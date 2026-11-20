@@ -18,8 +18,11 @@ import { provideRequestEvent } from '@solidjs/web/storage';
 
 type SessionModule = typeof import('./session');
 
-async function loadSession(secret: string): Promise<SessionModule> {
+const initialNodeEnv = process.env.NODE_ENV;
+
+async function loadSession(secret: string, nodeEnv = 'test'): Promise<SessionModule> {
   process.env.SESSION_SECRET = secret;
+  process.env.NODE_ENV = nodeEnv;
   vi.resetModules();
   return import('./session');
 }
@@ -27,6 +30,7 @@ async function loadSession(secret: string): Promise<SessionModule> {
 afterEach(() => {
   vi.useRealTimers();
   delete process.env.SESSION_SECRET;
+  process.env.NODE_ENV = initialNodeEnv;
 });
 
 /** One full server round trip: request in, handler under the event scope, Response out. */
@@ -53,7 +57,7 @@ function sessionPair(response: Response): string {
 
 describe('session helper (real request/response cycle)', () => {
   it('login sets a signed, attribute-correct session cookie on the outgoing response', async () => {
-    const { setSession } = await loadSession('secret-one');
+    const { setSession } = await loadSession('secret-one', 'production');
     const { response } = await runRequest(
       new Request('http://localhost/login'),
       () => setSession({ userId: 'user_1' }),
@@ -67,6 +71,18 @@ describe('session helper (real request/response cycle)', () => {
     expect(cookie).toContain(`Max-Age=${60 * 60 * 24 * 7}`);
     // signed: value.signature, neither readable as plain JSON
     expect(cookie.split(';')[0]).toMatch(/^session=[^;]+\.[^;.]+$/);
+  });
+
+  it('omits Secure outside production so LAN HTTP testing can carry the cookie', async () => {
+    const { setSession } = await loadSession('secret-one');
+    const { response } = await runRequest(
+      new Request('http://localhost/login'),
+      () => setSession({ userId: 'user_1' }),
+    );
+    const [cookie] = response.headers.getSetCookie();
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).not.toContain('Secure');
+    expect(cookie).toContain('SameSite=Lax');
   });
 
   it('the next request carrying the cookie reads the session back', async () => {

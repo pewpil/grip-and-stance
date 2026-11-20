@@ -1,5 +1,13 @@
-import { createSignal, For, Show } from "solid-js";
-import { createStore } from "solid-js";
+import {
+  createSignal,
+  createStore,
+  Errored,
+  For,
+  Loading,
+  onFlush,
+  onSettled,
+  Show,
+} from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { Breadcrumb } from "../../components/shop/Breadcrumb";
 import { CheckoutField } from "../../components/shop/CheckoutField";
@@ -12,33 +20,23 @@ import { LoadingState } from "../../components/shop/LoadingState";
 import { OrderSummary } from "../../components/shop/OrderSummary";
 import { PaymentOption } from "../../components/shop/PaymentOption";
 import { StoreLayout } from "../../components/shop/StoreLayout";
-import { useShop } from "../../lib/shop/store";
-import type { PaymentMethod } from "../../lib/shop/types";
+import type { PaymentMethod } from "../../lib/shop/contract";
+import { createCartState } from "../../lib/shop/cart-state";
+import {
+  emptyCheckoutErrors,
+  focusFirstInvalidCheckout,
+  validateCheckout,
+  type CheckoutErrors,
+} from "../../lib/shop/checkout-form";
+import { dedupeCartIssues } from "../../lib/shop/cart-issues";
+import { checkout } from "../../server/shop/functions";
 import style from "../../styles/pages/(gui)/checkout.module.css";
-
-type CheckoutErrors = {
-  name: string;
-  email: string;
-  contact: string;
-  address: string;
-  payment: string;
-  notes: string;
-};
 
 type Banner = {
   tone: InlineBannerTone;
   title: string;
   message: string;
   action?: { label: string; href: string };
-};
-
-const emptyErrors: CheckoutErrors = {
-  name: "",
-  email: "",
-  contact: "",
-  address: "",
-  payment: "",
-  notes: "",
 };
 
 const paymentMethods: readonly {
@@ -63,8 +61,45 @@ const paymentMethods: readonly {
   },
 ];
 
+const serverFieldKeys: Record<string, keyof CheckoutErrors> = {
+  name: "name",
+  email: "email",
+  contact: "contact",
+  address: "address",
+  paymentMethod: "payment",
+  notes: "notes",
+};
+
+/** Client-generated UUID so a retry cannot create a second order. */
+function makeIdempotencyKey(): string {
+  const cryptoRef = globalThis.crypto;
+  if (typeof cryptoRef?.randomUUID === "function") {
+    return cryptoRef.randomUUID();
+  }
+
+  const bytes = new Uint8Array(16);
+  if (typeof cryptoRef?.getRandomValues === "function") {
+    cryptoRef.getRandomValues(bytes);
+  } else {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256);
+    }
+  }
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(
+    12,
+    16,
+  )}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 export default function CheckoutPage() {
-  const shop = useShop();
+  const cartState = createCartState();
   const navigate = useNavigate();
 
   const [name, setName] = createSignal("");
@@ -74,9 +109,26 @@ export default function CheckoutPage() {
   const [payment, setPayment] = createSignal<PaymentMethod>("cod");
   const [notes, setNotes] = createSignal("");
   const [submitting, setSubmitting] = createSignal(false);
+  const [idempotencyKey, setIdempotencyKey] = createSignal("");
   const [banner, setBanner] = createSignal<Banner>();
 
-  const [errors, setErrors] = createStore<CheckoutErrors>({ ...emptyErrors });
+  const [errors, setErrors] = createStore<CheckoutErrors>({
+    ...emptyCheckoutErrors,
+  });
+
+  let formElement: HTMLFormElement | undefined;
+
+  onSettled(() => {
+    if (idempotencyKey().length === 0) {
+      setIdempotencyKey(makeIdempotencyKey());
+    }
+  });
+
+  const ready = () => idempotencyKey().length > 0;
+
+  const cartIssues = () => dedupeCartIssues(cartState.cart().issues);
+  const needsReview = () =>
+    cartIssues().length > 0 || banner()?.action?.href === "/bag";
 
   const fieldError = (value: string) =>
     value.length > 0 ? value : undefined;
@@ -118,41 +170,14 @@ export default function CheckoutPage() {
     clearError("notes");
   };
 
-  const validate = (): CheckoutErrors => {
-    const next: CheckoutErrors = { ...emptyErrors };
-
-    if (name().trim().length === 0) {
-      next.name = "Enter a full name.";
-    }
-
-    const emailValue = email().trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-      next.email = "Enter an email like name@example.com.";
-    }
-
-    const digits = contact().replace(/\D/g, "");
-    if (contact().trim().length === 0 || digits.length < 7) {
-      next.contact = "Enter a contact number.";
-    }
-
-    if (address().trim().length === 0) {
-      next.address = "Enter the delivery address.";
-    }
-
-    if (
-      payment() !== "cod" &&
-      payment() !== "ewallet" &&
-      payment() !== "bank-transfer"
-    ) {
-      next.payment = "Choose a payment method.";
-    }
-
-    if (notes().trim().length > 500) {
-      next.notes = "Keep order notes under 500 characters.";
-    }
-
-    return next;
-  };
+  const validate = (): CheckoutErrors =>
+    validateCheckout({
+      name: name(),
+      email: email(),
+      contact: contact(),
+      address: address(),
+      notes: notes(),
+    });
 
   const applyErrors = (next: CheckoutErrors) => {
     setErrors((draft) => {
@@ -165,22 +190,28 @@ export default function CheckoutPage() {
     });
   };
 
-  const focusFirstInvalid = (next: CheckoutErrors) => {
-    const fieldIds: Record<string, string> = {
-      name: "customerName",
-      email: "customerEmail",
-      contact: "customerContact",
-      address: "customerAddress",
-    };
-    const key = Object.keys(fieldIds).find(
-      (field) => next[field as keyof CheckoutErrors].length > 0,
-    );
-    if (!key) return;
-    document.getElementById(fieldIds[key])?.focus();
+  const focusFirstInvalid = () => {
+    onFlush(() => {
+      focusFirstInvalidCheckout(formElement);
+    });
   };
 
   const submitOrder = async () => {
-    if (submitting()) return;
+    if (submitting() || !ready()) return;
+
+    if (cartIssues().length > 0 || !cartState.cart().checkoutReady) {
+      setBanner({
+        tone: "warning",
+        title: "Review your bag",
+        message:
+          cartIssues()
+            .map((issue) => issue.message)
+            .join(" ") ||
+          "Your bag changed. Review it before placing the order.",
+        action: { label: "Review bag", href: "/bag" },
+      });
+      return;
+    }
 
     const next = validate();
     applyErrors(next);
@@ -191,240 +222,301 @@ export default function CheckoutPage() {
         title: "Check your details",
         message: "Some required fields are missing or invalid.",
       });
-      focusFirstInvalid(next);
+      focusFirstInvalid();
       return;
     }
 
     setBanner(undefined);
     setSubmitting(true);
 
-    // Yield one task so the disabled/loading state paints before the mock saves.
-    await new Promise<void>((resolve) => {
-      setTimeout(resolve, 0);
-    });
+    try {
+      const result = await checkout({
+        name: name().trim(),
+        email: email().trim(),
+        contact: contact().trim(),
+        address: address().trim(),
+        paymentMethod: payment(),
+        notes: notes().trim(),
+        idempotencyKey: idempotencyKey(),
+      });
 
-    const result = shop.createOrder({
-      name: name().trim(),
-      email: email().trim(),
-      contact: contact().trim(),
-      address: address().trim(),
-      paymentMethod: payment(),
-      notes: notes().trim(),
-    });
+      if (result.ok) {
+        setSubmitting(false);
+        navigate(`/order/${result.order.orderNumber}`);
+        return;
+      }
 
-    if (!result.ok) {
-      if (result.reason === "price-change") {
+      if (result.code === "validation") {
+        const mapped: CheckoutErrors = { ...emptyCheckoutErrors };
+        for (const [key, message] of Object.entries(result.fieldErrors)) {
+          const localKey = serverFieldKeys[key];
+          if (localKey !== undefined) mapped[localKey] = message;
+        }
+        applyErrors(mapped);
+        setBanner({
+          tone: "critical",
+          title: "Check your details",
+          message: result.message,
+        });
+        focusFirstInvalid();
+      } else if (result.code === "cart-changed") {
+        cartState.replaceCart(result.cart);
+        setIdempotencyKey(makeIdempotencyKey());
         setBanner({
           tone: "warning",
           title: "Price or availability changed",
           message:
-            "Review your bag to accept the new price, then check out again.",
+            result.changes.map((change) => change.message).join(" ") ||
+            result.message,
           action: { label: "Review bag", href: "/bag" },
         });
-      } else if (result.reason === "availability") {
+      } else if (result.code === "empty-cart") {
         setBanner({
-          tone: "warning",
-          title: "Price or availability changed",
-          message:
-            "One or more items in your bag are no longer available. Review your bag to continue.",
-          action: { label: "Review bag", href: "/bag" },
+          tone: "critical",
+          title: "Your bag is empty",
+          message: result.message,
+          action: { label: "Shop all", href: "/shop" },
         });
       } else {
         setBanner({
           tone: "critical",
-          title: "Your bag is empty",
-          message: "Add something to your bag before checking out.",
-          action: { label: "Shop all", href: "/shop" },
+          title: "Could not place order",
+          message: result.message,
         });
       }
+    } catch {
+      setBanner({
+        tone: "critical",
+        title: "Could not place order",
+        message: "The order service is unavailable. Try again in a moment.",
+      });
+    } finally {
       setSubmitting(false);
-      return;
     }
-
-    setSubmitting(false);
-    navigate(`/order/${result.order.orderNumber}`);
   };
 
   return (
-    <StoreLayout>
-      <div id={style.checkoutPage}>
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Shop", href: "/shop" },
-            { label: "Checkout" },
-          ]}
-        />
+    <Errored
+      fallback={(_error, reset) => (
+        <StoreLayout>
+          <div id={style.checkoutPage}>
+            <EmptyState
+              icon="bag"
+              title="Could not load checkout"
+              body="Your bag did not load. Check your connection and try again."
+              actionLabel="Try again"
+              onAction={reset}
+            />
+          </div>
+        </StoreLayout>
+      )}
+    >
+      <Loading
+        fallback={
+          <StoreLayout>
+            <LoadingState label="Loading checkout" />
+          </StoreLayout>
+        }
+      >
+        <StoreLayout bagCount={cartState.cart().pieceCount}>
+          <div id={style.checkoutPage}>
+            <Breadcrumb
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Shop", href: "/shop" },
+                { label: "Checkout" },
+              ]}
+            />
 
-        <header id={style.checkoutHeader}>
-          <p id={style.eyebrow}>Checkout</p>
-          <h1>Checkout</h1>
-          <p id={style.checkoutLead}>Guest checkout · no account needed</p>
-        </header>
+            <header id={style.checkoutHeader}>
+              <p id={style.eyebrow}>Checkout</p>
+              <h1>Checkout</h1>
+              <p id={style.checkoutLead}>Guest checkout · no account needed</p>
+            </header>
 
-        <Show
-          when={shop.hydrated()}
-          fallback={
-            <div id={style.emptyWrap}>
-              <LoadingState label="Loading checkout" />
-            </div>
-          }
-        >
-          <Show
-            when={shop.cartLines().length > 0}
-            fallback={
-              <div id={style.emptyWrap}>
-                <EmptyState
-                  icon="bag"
-                  title="Your bag is empty"
-                  body="There is nothing to check out yet. Add a product and come back."
-                  actionLabel="Shop all"
-                  actionHref="/shop"
-                />
-              </div>
-            }
-          >
-          <form
-            id={style.checkoutForm}
-            novalidate
-            aria-busy={submitting() ? "true" : undefined}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submitOrder();
-            }}
-          >
-            <div id={style.checkoutLayout}>
-              <div id={style.formSections}>
-                <Show when={banner()}>
-                  {(value) => (
-                    <InlineBanner
-                      tone={value().tone}
-                      title={value().title}
-                      message={value().message}
-                      action={value().action}
-                    />
-                  )}
-                </Show>
-
-                <section
-                  id={style.formSection}
-                  aria-labelledby={style.contactHeading}
-                >
-                  <h2 id={style.contactHeading}>01 / Contact</h2>
-                  <div id={style.fieldRow}>
-                    <CheckoutField
-                      id="customerName"
-                      label="Customer name"
-                      value={name()}
-                      onInput={changeName}
-                      required
-                      autocomplete="name"
-                      error={fieldError(errors.name)}
-                      hint="As it appears on the order."
-                    />
-                    <CheckoutField
-                      id="customerEmail"
-                      label="Email address"
-                      type="email"
-                      value={email()}
-                      onInput={changeEmail}
-                      required
-                      inputMode="email"
-                      autocomplete="email"
-                      error={fieldError(errors.email)}
-                      hint="Order updates go here."
-                    />
-                  </div>
-                  <CheckoutField
-                    id="customerContact"
-                    label="Contact number"
-                    type="tel"
-                    value={contact()}
-                    onInput={changeContact}
-                    required
-                    inputMode="tel"
-                    autocomplete="tel"
-                    error={fieldError(errors.contact)}
-                    hint="Mobile or landline, any common format."
+            <Show
+              when={cartState.cart().lines.length > 0}
+              fallback={
+                <div id={style.emptyWrap}>
+                  <EmptyState
+                    icon="bag"
+                    title="Your bag is empty"
+                    body="There is nothing to check out yet. Add a product and come back."
+                    actionLabel="Shop all"
+                    actionHref="/shop"
                   />
-                </section>
+                </div>
+              }
+            >
+              <form
+                id={style.checkoutForm}
+                ref={(element) => {
+                  formElement = element;
+                }}
+                novalidate
+                aria-busy={submitting() ? "true" : undefined}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void submitOrder();
+                }}
+              >
+                <div id={style.checkoutLayout}>
+                  <div id={style.formSections}>
+                    <Show
+                      when={
+                        banner() !== undefined ||
+                        cartIssues().length > 0
+                      }
+                    >
+                      <div id={style.formNotices}>
+                        <Show when={banner()}>
+                          {(value) => (
+                            <InlineBanner
+                              tone={value().tone}
+                              title={value().title}
+                              message={value().message}
+                              action={value().action}
+                            />
+                          )}
+                        </Show>
+                        <Show when={cartIssues().length > 0}>
+                          <InlineBanner
+                            tone="warning"
+                            title="Review your bag"
+                            message={cartIssues()
+                              .map((issue) => issue.message)
+                              .join(" ")}
+                            action={{ label: "Review bag", href: "/bag" }}
+                          />
+                        </Show>
+                      </div>
+                    </Show>
 
-                <section
-                  id={style.formSection}
-                  aria-labelledby={style.deliveryHeading}
-                >
-                  <h2 id={style.deliveryHeading}>02 / Delivery</h2>
-                  <CheckoutField
-                    id="customerAddress"
-                    label="Delivery address"
-                    value={address()}
-                    onInput={changeAddress}
-                    textarea
-                    required
-                    autocomplete="street-address"
-                    error={fieldError(errors.address)}
-                    hint="Unit, street, barangay, city, postal code."
-                  />
-                </section>
-
-                <fieldset
-                  id={style.paymentSection}
-                  aria-labelledby={style.paymentHeading}
-                >
-                  <legend id={style.paymentHeading}>03 / Payment</legend>
-                  <div id={style.paymentOptions}>
-                    <For each={paymentMethods}>
-                      {(method) => (
-                        <PaymentOption
-                          name="paymentMethod"
-                          value={method.value}
-                          label={method.label}
-                          note={method.note}
-                          meta="No fee"
-                          checked={payment() === method.value}
-                          onSelect={changePayment}
+                    <section
+                      id={style.formSection}
+                      aria-labelledby={style.contactHeading}
+                    >
+                      <h2 id={style.contactHeading}>01 / Contact</h2>
+                      <div id={style.fieldRow}>
+                        <CheckoutField
+                          name="customerName"
+                          label="Customer name"
+                          value={name()}
+                          onInput={changeName}
+                          required
+                          autocomplete="name"
+                          error={fieldError(errors.name)}
+                          hint="As it appears on the order."
                         />
-                      )}
-                    </For>
+                        <CheckoutField
+                          name="customerEmail"
+                          label="Email address"
+                          type="email"
+                          value={email()}
+                          onInput={changeEmail}
+                          required
+                          inputMode="email"
+                          autocomplete="email"
+                          error={fieldError(errors.email)}
+                          hint="Order updates go here."
+                        />
+                      </div>
+                      <CheckoutField
+                        name="customerContact"
+                        label="Contact number"
+                        type="tel"
+                        value={contact()}
+                        onInput={changeContact}
+                        required
+                        inputMode="tel"
+                        autocomplete="tel"
+                        error={fieldError(errors.contact)}
+                        hint="Mobile or landline, any common format."
+                      />
+                    </section>
+
+                    <section
+                      id={style.formSection}
+                      aria-labelledby={style.deliveryHeading}
+                    >
+                      <h2 id={style.deliveryHeading}>02 / Delivery</h2>
+                      <CheckoutField
+                        name="customerAddress"
+                        label="Delivery address"
+                        value={address()}
+                        onInput={changeAddress}
+                        textarea
+                        required
+                        autocomplete="street-address"
+                        error={fieldError(errors.address)}
+                        hint="Unit, street, barangay, city, postal code."
+                      />
+                    </section>
+
+                    <fieldset
+                      id={style.paymentSection}
+                      aria-labelledby={style.paymentHeading}
+                    >
+                      <legend id={style.paymentHeading}>03 / Payment</legend>
+                      <div id={style.paymentOptions}>
+                        <For each={paymentMethods}>
+                          {(method) => (
+                            <PaymentOption
+                              name="paymentMethod"
+                              value={method.value}
+                              label={method.label}
+                              note={method.note}
+                              meta="No fee"
+                              checked={payment() === method.value}
+                              onSelect={changePayment}
+                            />
+                          )}
+                        </For>
+                      </div>
+                      <Show when={errors.payment.length > 0}>
+                        <p id={style.paymentError} role="alert">
+                          {errors.payment}
+                        </p>
+                      </Show>
+                    </fieldset>
+
+                    <section
+                      id={style.formSection}
+                      aria-labelledby={style.notesHeading}
+                    >
+                      <h2 id={style.notesHeading}>04 / Order notes</h2>
+                      <CheckoutField
+                        name="orderNotes"
+                        label="Order notes (optional)"
+                        value={notes()}
+                        onInput={changeNotes}
+                        textarea
+                        error={fieldError(errors.notes)}
+                        hint="Optional. Delivery instructions only."
+                      />
+                    </section>
                   </div>
-                  <Show when={errors.payment.length > 0}>
-                    <p id={style.paymentError} role="alert">
-                      {errors.payment}
-                    </p>
-                  </Show>
-                </fieldset>
 
-                <section
-                  id={style.formSection}
-                  aria-labelledby={style.notesHeading}
-                >
-                  <h2 id={style.notesHeading}>04 / Order notes</h2>
-                  <CheckoutField
-                    id="orderNotes"
-                    label="Order notes (optional)"
-                    value={notes()}
-                    onInput={changeNotes}
-                    textarea
-                    error={fieldError(errors.notes)}
-                    hint="Optional. Delivery instructions only."
+                  <OrderSummary
+                    lines={cartState.cart().lines}
+                    lineCount={cartState.cart().itemCount}
+                    pieceCount={cartState.cart().pieceCount}
+                    subtotalCents={cartState.cart().subtotalCents}
+                    totalCents={cartState.cart().totalCents}
+                    submitting={submitting()}
+                    disabled={
+                      !ready() ||
+                      !cartState.cart().checkoutReady ||
+                      needsReview()
+                    }
+                    reviewHref={needsReview() ? "/bag" : undefined}
                   />
-                </section>
-              </div>
-
-              <OrderSummary
-                lines={shop.cartLines()}
-                lineCount={shop.cartLineCount()}
-                pieceCount={shop.cartPieceCount()}
-                subtotalCents={shop.subtotalCents()}
-                totalCents={shop.totalCents()}
-                submitting={submitting()}
-                disabled={submitting()}
-              />
-            </div>
-          </form>
-          </Show>
-        </Show>
-      </div>
-    </StoreLayout>
+                </div>
+              </form>
+            </Show>
+          </div>
+        </StoreLayout>
+      </Loading>
+    </Errored>
   );
 }

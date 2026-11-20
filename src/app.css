@@ -2,6 +2,24 @@
 @import "./styles/font-stacks.css";
 @import "./styles/elevation.css";
 
+/* Motion tokens. FigCraft cannot export durations (its number variables carry a
+ * px unit), so the documented motion collection is declared once here. */
+:root {
+  --duration-100: 100ms;
+  --duration-150: 150ms;
+  --duration-200: 200ms;
+  --duration-250: 250ms;
+  --duration-300: 300ms;
+  --duration-exit-120: 120ms;
+  --duration-exit-160: 160ms;
+  --duration-exit-200: 200ms;
+  --duration-exit-240: 240ms;
+  --ease-entry: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-standard: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-linear: linear;
+}
+
 /* Global reset. Component and page styling lives in CSS Modules under src/styles/. */
 
 *,

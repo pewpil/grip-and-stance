@@ -1,0 +1,61 @@
+header#adminPageHeader {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  padding-bottom: var(--spacing-24);
+  border-bottom: var(--border-width-hairline) solid var(--border);
+}
+
+div#pageHeading {
+  display: grid;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+p#pageEyebrow {
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+h1#pageTitle {
+  font-family: var(--font-display-stack);
+  font-size: var(--text-40);
+  line-height: var(--leading-40);
+  font-weight: 400;
+  letter-spacing: -0.8px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+p#pageMeta {
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  color: var(--text-secondary);
+}
+
+div#pageActions {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+div#pageActions:empty {
+  display: none;
+}
+
+@media (min-width: 64em) {
+  h1#pageTitle {
+    font-size: var(--text-56);
+    line-height: var(--leading-56);
+    letter-spacing: -1.1px;
+  }
+}

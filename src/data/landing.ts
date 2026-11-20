@@ -1,4 +1,3 @@
-import garmentHoodie from "../assets/garments/garment-hoodie.svg";
 import garmentShorts from "../assets/garments/garment-shorts.svg";
 import garmentShell from "../assets/garments/garment-shell.svg";
 import garmentTee from "../assets/garments/garment-tee.svg";
@@ -6,7 +5,6 @@ import garmentTee from "../assets/garments/garment-tee.svg";
 export type NavItem = {
   label: string;
   href: string;
-  sale?: boolean;
 };
 
 export type Category = {
@@ -16,19 +14,6 @@ export type Category = {
   href: string;
   garment: string;
   imageAlt: string;
-};
-
-export type ProductState = "default" | "new" | "sold-out";
-
-export type Product = {
-  slug: string;
-  name: string;
-  category: string;
-  price: string;
-  href: string;
-  state: ProductState;
-  garment?: string;
-  imageAlt?: string;
 };
 
 export type FooterLink = {
@@ -54,7 +39,6 @@ export const navItems: readonly NavItem[] = [
   { label: "Training", href: "/shop?category=training" },
   { label: "Running", href: "/shop?category=running" },
   { label: "Court", href: "/shop?category=court" },
-  { label: "Sale", href: "/shop?sale=true", sale: true },
 ];
 
 export const categories: readonly Category[] = [
@@ -84,47 +68,6 @@ export const categories: readonly Category[] = [
   },
 ];
 
-export const products: readonly Product[] = [
-  {
-    slug: "stance-pro-tee",
-    name: "Stance Pro Tee",
-    category: "Training",
-    price: "₱1,290.00",
-    href: "/shop/stance-pro-tee",
-    state: "default",
-    garment: garmentTee,
-    imageAlt: "Stance Pro Tee",
-  },
-  {
-    slug: "kinetic-hoodie",
-    name: "Kinetic Hoodie",
-    category: "Training",
-    price: "₱2,890.00",
-    href: "/shop/kinetic-hoodie",
-    state: "new",
-    garment: garmentHoodie,
-    imageAlt: "Kinetic Hoodie",
-  },
-  {
-    slug: "pace-7-short",
-    name: 'Pace 7" Short',
-    category: "Running",
-    price: "₱1,490.00",
-    href: "/shop/pace-7-short",
-    state: "default",
-    garment: garmentShorts,
-    imageAlt: 'Pace 7" Short',
-  },
-  {
-    slug: "court-low",
-    name: "Court Low",
-    category: "Court",
-    price: "₱4,290.00",
-    href: "/shop/court-low",
-    state: "sold-out",
-  },
-];
-
 export const footerColumns: readonly FooterColumn[] = [
   {
     id: "shop",
@@ -134,28 +77,6 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: "Training", href: "/shop?category=training" },
       { label: "Running", href: "/shop?category=running" },
       { label: "Court", href: "/shop?category=court" },
-      { label: "Sale", href: "/shop?sale=true" },
-    ],
-  },
-  {
-    id: "help",
-    title: "Help",
-    links: [
-      { label: "Size guide", href: "/help/size-guide" },
-      { label: "Delivery", href: "/help/delivery" },
-      { label: "Returns", href: "/help/returns" },
-      { label: "Track order", href: "/track-order" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    id: "company",
-    title: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Stores", href: "/stores" },
-      { label: "Careers", href: "/careers" },
-      { label: "Journal", href: "/journal" },
     ],
   },
   {
@@ -175,9 +96,4 @@ export const socialLinks: readonly FooterLink[] = [
   { label: "Instagram", href: "https://instagram.com" },
   { label: "TikTok", href: "https://tiktok.com" },
   { label: "YouTube", href: "https://youtube.com" },
-];
-
-export const legalLinks: readonly FooterLink[] = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
 ];

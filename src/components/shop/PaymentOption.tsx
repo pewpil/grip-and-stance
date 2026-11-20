@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "../../lib/shop/types";
+import type { PaymentMethod } from "../../lib/shop/contract";
 import style from "../../styles/components/shop/PaymentOption.module.css";
 
 export type PaymentOptionProps = {

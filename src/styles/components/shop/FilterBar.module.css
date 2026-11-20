@@ -65,7 +65,7 @@ div#chips {
   gap: var(--spacing-8);
 }
 
-button.chip {
+div#chips > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -96,7 +96,7 @@ button.chip {
   }
 }
 
-button.chip.chipSelected {
+div#chips > button.chipSelected {
   border-color: var(--surface-inverse);
   background: var(--surface-inverse);
   color: var(--text-inverse);

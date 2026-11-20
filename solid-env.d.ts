@@ -22,6 +22,9 @@ declare module 'virtual:solid-env/server' {
   const env: {
     readonly "DATABASE_URL": __Out<__Schema["server"]["DATABASE_URL"]>;
     readonly "SESSION_SECRET": __Out<__Schema["server"]["SESSION_SECRET"]>;
+    readonly "ADMIN_DEMO_EMAIL": __Out<__Schema["server"]["ADMIN_DEMO_EMAIL"]>;
+    readonly "ADMIN_DEMO_PASSWORD": __Out<__Schema["server"]["ADMIN_DEMO_PASSWORD"]>;
+    readonly "ADMIN_DEMO_PASSWORD_HASH": __Out<__Schema["server"]["ADMIN_DEMO_PASSWORD_HASH"]>;
     readonly "VITE_APP_NAME": __Out<__Schema["client"]["VITE_APP_NAME"]>;
   };
   export { env };

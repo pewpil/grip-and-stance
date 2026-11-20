@@ -1,16 +1,14 @@
 import { For } from "solid-js";
 import chevronIcon from "../../assets/icons/icon-chevron-down.svg";
 import searchIcon from "../../assets/icons/icon-search.svg";
-import type { Category } from "../../lib/shop/types";
+import type { SortOption, StorefrontCategory } from "../../lib/shop/contract";
 import style from "../../styles/components/shop/FilterBar.module.css";
-
-export type SortOption = "featured" | "price-asc" | "price-desc";
 
 export type FilterBarProps = {
   query: string;
   category: string;
   sort: SortOption;
-  categories: readonly Category[];
+  categories: readonly StorefrontCategory[];
   onQuery: (value: string) => void;
   onCategory: (slug: string) => void;
   onSort: (value: SortOption) => void;
@@ -37,10 +35,7 @@ export function FilterBar(props: FilterBarProps) {
 
         <div id={style.chips} role="group" aria-label="Filter by category">
           <button
-            class={{
-              [style.chip]: true,
-              [style.chipSelected]: props.category === "all",
-            }}
+            class={{ [style.chipSelected]: props.category === "all" }}
             type="button"
             aria-pressed={props.category === "all" ? "true" : "false"}
             onClick={() => props.onCategory("all")}
@@ -50,10 +45,7 @@ export function FilterBar(props: FilterBarProps) {
           <For each={props.categories}>
             {(category) => (
               <button
-                class={{
-                  [style.chip]: true,
-                  [style.chipSelected]: props.category === category.slug,
-                }}
+                class={{ [style.chipSelected]: props.category === category.slug }}
                 type="button"
                 aria-pressed={
                   props.category === category.slug ? "true" : "false"

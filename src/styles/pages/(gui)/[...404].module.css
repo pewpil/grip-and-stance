@@ -1,0 +1,12 @@
+div#notFoundPage {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: var(--spacing-64) var(--spacing-24);
+}
+
+@media (min-width: 64em) {
+  div#notFoundPage {
+    padding: var(--spacing-96) var(--spacing-40);
+  }
+}

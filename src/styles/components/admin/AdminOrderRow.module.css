@@ -1,0 +1,154 @@
+tr#orderRow:hover {
+  background: var(--surface-hover);
+}
+
+p#orderNumber {
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  font-variant-numeric: tabular-nums;
+}
+
+p#orderDate {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+}
+
+p#customerName {
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+p#customerEmail {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+  overflow-wrap: anywhere;
+}
+
+td#orderPayment {
+  color: var(--text-secondary);
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+}
+
+td#orderActionsCell {
+  width: 8rem;
+}
+
+a#viewAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: var(--spacing-12);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+}
+
+@media (max-width: 47.99em) {
+  tr#orderRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "number status"
+      "customer customer"
+      "total payment"
+      "action action";
+  }
+
+  tr#orderRow > td:nth-child(1) {
+    grid-area: number;
+  }
+
+  tr#orderRow > td:nth-child(2) {
+    grid-area: customer;
+  }
+
+  tr#orderRow > td:nth-child(3) {
+    grid-area: total;
+    text-align: left;
+  }
+
+  tr#orderRow > td:nth-child(3)::before {
+    content: "Total";
+    display: block;
+    color: var(--text-secondary);
+    font-family: var(--font-mono-stack);
+    font-size: var(--text-12);
+    line-height: var(--leading-16);
+  }
+
+  tr#orderRow > td:nth-child(4) {
+    grid-area: payment;
+    text-align: right;
+  }
+
+  tr#orderRow > td:nth-child(4)::before {
+    content: "Payment";
+    display: block;
+    color: var(--text-secondary);
+    font-family: var(--font-mono-stack);
+    font-size: var(--text-12);
+    line-height: var(--leading-16);
+  }
+
+  tr#orderRow > td:nth-child(5) {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  tr#orderRow > td:nth-child(6) {
+    grid-area: action;
+  }
+
+  td#orderActionsCell {
+    width: auto;
+  }
+
+  a#viewAction {
+    width: 100%;
+  }
+}
+
+@media (min-width: 48em) {
+  tr#orderRow > td:nth-child(1) {
+    width: 18%;
+  }
+
+  tr#orderRow > td:nth-child(2) {
+    width: 26%;
+  }
+
+  tr#orderRow > td:nth-child(3) {
+    width: 14%;
+  }
+
+  tr#orderRow > td:nth-child(4) {
+    width: 15%;
+  }
+
+  tr#orderRow > td:nth-child(5) {
+    width: 12%;
+  }
+}

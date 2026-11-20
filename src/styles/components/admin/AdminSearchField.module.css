@@ -1,0 +1,65 @@
+div#searchField {
+  position: relative;
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 22rem;
+}
+
+span#searchIcon {
+  position: absolute;
+  top: 50%;
+  left: var(--spacing-12);
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: currentColor;
+  color: var(--text);
+  mask-image: url("../../../assets/icons/icon-search.svg");
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 18px 18px;
+  pointer-events: none;
+}
+
+label#searchLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+input#searchInput {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--spacing-16) 0 var(--spacing-40);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+
+  &::placeholder {
+    color: var(--text-secondary);
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+
+  &:disabled {
+    border-color: var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+  }
+}

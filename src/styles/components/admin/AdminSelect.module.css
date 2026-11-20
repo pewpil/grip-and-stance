@@ -1,0 +1,90 @@
+div#adminSelect {
+  display: grid;
+  gap: var(--spacing-4);
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+
+label#selectLabel {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-4);
+  color: var(--text-secondary);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+span#requiredMark {
+  color: var(--text-secondary);
+}
+
+div#selectWrap {
+  position: relative;
+}
+
+span#selectChevron {
+  position: absolute;
+  top: 50%;
+  right: var(--spacing-16);
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: currentColor;
+  color: var(--text);
+  mask-image: url("../../../assets/icons/icon-chevron-down.svg");
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 16px 16px;
+  pointer-events: none;
+}
+
+select.selectInput {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--spacing-40) 0 var(--spacing-16);
+  border: var(--border-width-control) solid var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui-stack);
+  font-size: var(--text-14);
+  line-height: var(--leading-14);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--border-width-control) solid var(--focus);
+    outline-offset: var(--border-width-control);
+  }
+
+  &:disabled {
+    border-color: var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+  }
+}
+
+select.selectInput.selectInputError {
+  border-color: var(--status-critical);
+}
+
+p.selectHint {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+}
+
+p.selectError {
+  color: var(--status-critical);
+  font-size: var(--text-12);
+  line-height: var(--leading-16);
+}

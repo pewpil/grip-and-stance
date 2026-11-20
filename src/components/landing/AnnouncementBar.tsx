@@ -11,9 +11,6 @@ export function AnnouncementBar() {
             <span id={style.announcementExtra}> · 30-day returns</span>
           </span>
         </p>
-        <a id={style.announcementLink} href="/track-order">
-          Track order
-        </a>
       </div>
     </div>
   );

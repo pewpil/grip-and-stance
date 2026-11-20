@@ -1,11 +1,25 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  Errored,
+  For,
+  Loading,
+  onSettled,
+  Show,
+} from "solid-js";
 import { useSearchParams } from "@solidjs/router";
 import { Breadcrumb } from "../../../components/shop/Breadcrumb";
 import { EmptyState } from "../../../components/shop/EmptyState";
-import { FilterBar, type SortOption } from "../../../components/shop/FilterBar";
+import { FilterBar } from "../../../components/shop/FilterBar";
+import { ProductGridSkeleton } from "../../../components/shop/ProductGridSkeleton";
 import { ShopProductCard } from "../../../components/shop/ShopProductCard";
 import { StoreLayout } from "../../../components/shop/StoreLayout";
-import { useShop } from "../../../lib/shop/store";
+import type { SortOption } from "../../../lib/shop/contract";
+import { createCartState } from "../../../lib/shop/cart-state";
+import {
+  addToCart,
+  listProducts,
+} from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/shop/index.module.css";
 
 const sortLabels: Record<SortOption, string> = {
@@ -15,137 +29,183 @@ const sortLabels: Record<SortOption, string> = {
 };
 
 export default function ShopPage() {
-  const shop = useShop();
+  const cartState = createCartState();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [queryDraft, setQueryDraft] = createSignal("");
   const [query, setQuery] = createSignal("");
   const [sort, setSort] = createSignal<SortOption>("featured");
   const [announcement, setAnnouncement] = createSignal("");
+  const [addingId, setAddingId] = createSignal<string>();
 
-  const category = createMemo(() => {
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+  onSettled(() => () => {
+    if (searchTimer !== undefined) clearTimeout(searchTimer);
+  });
+
+  /** Commit the typed search after a pause; typing itself never fetches. */
+  const changeQuery = (value: string) => {
+    setQueryDraft(value);
+    if (searchTimer !== undefined) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchTimer = undefined;
+      setQuery(value);
+    }, 275);
+  };
+
+  const selectedCategory = () => {
     const value = searchParams.category;
-    if (
-      typeof value === "string" &&
-      shop.shoppableCategories().some((item) => item.slug === value)
-    ) {
-      return value;
-    }
-    return "all";
+    return typeof value === "string" && value.length > 0 ? value : "all";
+  };
+
+  const listing = createMemo(() => {
+    const search = query().trim();
+    const category = selectedCategory();
+    return listProducts({
+      ...(search.length > 0 ? { search } : {}),
+      ...(category !== "all" ? { category } : {}),
+      sort: sort(),
+    });
   });
 
-  const visibleProducts = createMemo(() => {
-    const term = query().trim().toLocaleLowerCase();
-    const selected = category();
-
-    const matches = shop
-      .activeProducts()
-      .filter((product) => selected === "all" || product.category === selected)
-      .filter(
-        (product) =>
-          term.length === 0 ||
-          product.name.toLocaleLowerCase().includes(term),
-      );
-
-    if (sort() === "price-asc") {
-      return [...matches].sort((a, b) => a.priceCents - b.priceCents);
-    }
-    if (sort() === "price-desc") {
-      return [...matches].sort((a, b) => b.priceCents - a.priceCents);
-    }
-    return matches;
-  });
-
-  const categoryName = (slug: string) =>
-    shop.categories().find((item) => item.slug === slug)?.name ?? slug;
+  const activeCount = () =>
+    listing().categories.reduce(
+      (total, category) => total + category.productCount,
+      0,
+    );
 
   const chooseCategory = (slug: string) => {
     setSearchParams({ category: slug === "all" ? undefined : slug });
   };
 
   const clearFilters = () => {
+    if (searchTimer !== undefined) {
+      clearTimeout(searchTimer);
+      searchTimer = undefined;
+    }
+    setQueryDraft("");
     setQuery("");
     setSort("featured");
     setSearchParams({ category: undefined });
   };
 
-  const addProduct = (productId: string) => {
-    const product = shop.productById(productId);
-    if (!product) return;
-    if (!shop.addToCart(productId, 1)) return;
+  const addProduct = async (productId: string) => {
+    if (addingId() !== undefined) return;
 
-    const pieces = shop.cartPieceCount();
-    setAnnouncement(
-      `${product.name} added to bag. ${pieces} ${
-        pieces === 1 ? "piece" : "pieces"
-      } in bag.`,
-    );
+    setAddingId(productId);
+    try {
+      const result = cartState.applyMutation(
+        await addToCart({ productId, quantity: 1 }),
+      );
+      const product = listing().items.find((item) => item.id === productId);
+
+      if (!result.ok) {
+        setAnnouncement(result.message);
+        return;
+      }
+
+      const pieces = result.cart.pieceCount;
+      setAnnouncement(
+        `${product?.name ?? "Item"} added to bag. ${pieces} ${
+          pieces === 1 ? "piece" : "pieces"
+        } in bag.`,
+      );
+    } catch {
+      setAnnouncement("We could not add that item. Try again.");
+    } finally {
+      setAddingId(undefined);
+    }
   };
 
   return (
-    <StoreLayout>
-      <div id={style.shopPage}>
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Shop", href: "/shop" },
-            { label: "All products" },
-          ]}
-        />
-
-        <header id={style.pageHeader}>
-          <div>
-            <p id={style.eyebrow}>Shop / All products</p>
-            <h1>Shop all</h1>
-          </div>
-          <p id={style.headerCount}>
-            {shop.activeProducts().length} products
-          </p>
-        </header>
-
-        <FilterBar
-          query={query()}
-          category={category()}
-          sort={sort()}
-          categories={shop.shoppableCategories()}
-          onQuery={setQuery}
-          onCategory={chooseCategory}
-          onSort={setSort}
-        />
-
-        <p id={style.listingMeta} aria-live="polite">
-          Showing {visibleProducts().length} of {shop.activeProducts().length}{" "}
-          products · sorted by {sortLabels[sort()]}
-        </p>
-
-        <Show
-          when={visibleProducts().length > 0}
-          fallback={
+    <Errored
+      fallback={(_error, reset) => (
+        <StoreLayout>
+          <div id={style.shopPage}>
             <EmptyState
               icon="search"
-              title="No products match"
-              body="Try a different search term, or clear the filters to see everything in stock."
-              actionLabel="Clear filters"
-              onAction={clearFilters}
+              title="Could not load the shop"
+              body="The product list did not load. Check your connection and try again."
+              actionLabel="Try again"
+              onAction={reset}
             />
-          }
-        >
-          <div id={style.productGrid}>
-            <For each={visibleProducts()}>
-              {(product) => (
-                <ShopProductCard
-                  product={product}
-                  categoryName={categoryName(product.category)}
-                  onAdd={addProduct}
-                />
-              )}
-            </For>
           </div>
-        </Show>
+        </StoreLayout>
+      )}
+    >
+      <Loading
+        fallback={
+          <StoreLayout>
+            <ProductGridSkeleton label="Loading products" />
+          </StoreLayout>
+        }
+      >
+        <StoreLayout bagCount={cartState.cart().pieceCount}>
+          <div id={style.shopPage}>
+            <Breadcrumb
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Shop", href: "/shop" },
+                { label: "All products" },
+              ]}
+            />
 
-        <p id={style.announcement} aria-live="polite">
-          {announcement()}
-        </p>
-      </div>
-    </StoreLayout>
+            <header id={style.pageHeader}>
+              <div>
+                <p id={style.eyebrow}>Shop / All products</p>
+                <h1>Shop all</h1>
+              </div>
+              <p id={style.headerCount}>{activeCount()} products</p>
+            </header>
+
+            <FilterBar
+              query={queryDraft()}
+              category={selectedCategory()}
+              sort={sort()}
+              categories={listing().categories}
+              onQuery={changeQuery}
+              onCategory={chooseCategory}
+              onSort={setSort}
+            />
+
+            <p id={style.listingMeta} aria-live="polite">
+              Showing {listing().total} of {activeCount()} products · sorted by{" "}
+              {sortLabels[sort()]}
+            </p>
+
+            <Show
+              when={listing().items.length > 0}
+              fallback={
+                <EmptyState
+                  icon="search"
+                  title="No products match"
+                  body="Try a different search term, or clear the filters to see everything in stock."
+                  actionLabel="Clear filters"
+                  onAction={clearFilters}
+                />
+              }
+            >
+              <div id={style.productGrid}>
+                <For each={listing().items}>
+                  {(product) => (
+                    <ShopProductCard
+                      product={product}
+                      pending={addingId() === product.id}
+                      addDisabled={addingId() !== undefined}
+                      onAdd={addProduct}
+                    />
+                  )}
+                </For>
+              </div>
+            </Show>
+
+            <p id={style.announcement} aria-live="polite">
+              {announcement()}
+            </p>
+          </div>
+        </StoreLayout>
+      </Loading>
+    </Errored>
   );
 }

@@ -180,7 +180,7 @@ ul#footerLegalLinks > li > a {
   }
 
   div#footerColumns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     gap: var(--spacing-24);
   }
 
@@ -216,7 +216,7 @@ ul#footerLegalLinks > li > a {
   }
 
   div#footerColumns {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
 }
 

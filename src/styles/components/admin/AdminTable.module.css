@@ -1,0 +1,114 @@
+div#tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table#adminTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+caption#tableCaption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+thead#tableHead > tr {
+  border-bottom: var(--border-width-hairline) solid var(--border-strong);
+}
+
+thead#tableHead th {
+  padding: var(--spacing-12) var(--spacing-16);
+  color: var(--text-secondary);
+  font-family: var(--font-mono-stack);
+  font-size: var(--text-12);
+  line-height: var(--leading-12);
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+thead#tableHead th[data-align="right"] {
+  text-align: right;
+}
+
+tbody#tableBody {
+  vertical-align: middle;
+}
+
+tbody#tableBody td {
+  padding: var(--spacing-12) var(--spacing-16);
+  border-bottom: var(--border-width-hairline) solid var(--border);
+  color: var(--text);
+  font-size: var(--text-14);
+  line-height: var(--leading-20);
+  vertical-align: middle;
+}
+
+tbody#tableBody td[data-align="right"] {
+  text-align: right;
+  font-family: var(--font-mono-stack);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 47.99em) {
+  div#tableWrap {
+    overflow-x: visible;
+  }
+
+  table#adminTable,
+  tbody#tableBody {
+    display: block;
+    width: 100%;
+  }
+
+  table#adminTable {
+    position: relative;
+  }
+
+  thead#tableHead {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  tbody#tableBody {
+    display: grid;
+    gap: var(--spacing-16);
+  }
+
+  tbody#tableBody > tr {
+    display: grid;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16);
+    border: var(--border-width-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  tbody#tableBody > tr > td {
+    padding: 0;
+    border-bottom: 0;
+    font-size: var(--text-14);
+    line-height: var(--leading-20);
+  }
+}
