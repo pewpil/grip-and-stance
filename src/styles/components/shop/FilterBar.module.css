@@ -1,150 +1,156 @@
 section#filterBar {
   display: grid;
   gap: var(--spacing-16);
-}
 
-div#filterControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-12);
-}
+  & > div#filterControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
 
-div#searchWrap {
-  position: relative;
-  flex: 1 1 14rem;
-  min-width: 0;
-  max-width: 22rem;
-}
+    & > div#searchWrap {
+      position: relative;
+      flex: 1 1 14rem;
+      min-width: 0;
+      max-width: 22rem;
 
-div#searchWrap > img {
-  position: absolute;
-  top: 50%;
-  left: var(--spacing-12);
-  width: 18px;
-  height: 18px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
+      & > img {
+        position: absolute;
+        top: 50%;
+        left: var(--spacing-12);
+        width: 18px;
+        height: 18px;
+        transform: translateY(-50%);
+        pointer-events: none;
+      }
 
-label#visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
+      & > label#visuallyHidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
 
-input#searchInput {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 var(--spacing-16) 0 var(--spacing-40);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-input);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
+      & > input#searchInput {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 var(--spacing-16) 0 var(--spacing-40);
+        border: var(--border-width-control) solid var(--border-strong);
+        border-radius: var(--radius-input);
+        background: var(--surface);
+        color: var(--text);
+        font-size: var(--text-14);
+        line-height: var(--leading-14);
 
-  &::placeholder {
-    color: var(--text-secondary);
+        &::placeholder {
+          color: var(--text-secondary);
+        }
+
+        &:focus-visible {
+          outline-color: var(--focus);
+        }
+      }
+    }
+
+    & > div#chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-8);
+
+      & > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding-inline: var(--spacing-16);
+        border: var(--border-width-control) solid var(--border-strong);
+        border-radius: var(--radius-chip);
+        background: transparent;
+        color: var(--text);
+        font-size: var(--text-14);
+        line-height: var(--leading-14);
+        font-weight: 500;
+        transition:
+          background-color 100ms ease,
+          color 100ms ease,
+          transform 100ms ease;
+
+        &:hover {
+          background: var(--surface-hover);
+        }
+
+        &:active {
+          transform: scale(0.97);
+        }
+
+        &:focus-visible {
+          outline-color: var(--focus);
+        }
+      }
+
+      & > button.chipSelected {
+        border-color: var(--surface-inverse);
+        background: var(--surface-inverse);
+        color: var(--text-inverse);
+      }
+    }
+
+    & > div#sortWrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-8);
+      margin-left: auto;
+
+      & > label#sortLabel {
+        font-family: var(--font-mono-stack);
+        font-size: var(--text-12);
+        line-height: var(--leading-12);
+        color: var(--text-secondary);
+      }
+
+      & > select#sortSelect {
+        appearance: none;
+        min-height: 44px;
+        padding: 0 var(--spacing-40) 0 var(--spacing-16);
+        border: var(--border-width-control) solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-ui-stack);
+        font-size: var(--text-14);
+        line-height: var(--leading-14);
+        cursor: pointer;
+
+        &:focus-visible {
+          outline-color: var(--focus);
+        }
+      }
+
+      & > img {
+        position: absolute;
+        right: var(--spacing-16);
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+      }
+    }
   }
-
-  &:focus-visible {
-    outline-color: var(--focus);
-  }
-}
-
-div#chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-8);
-}
-
-div#chips > button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding-inline: var(--spacing-16);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-chip);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 500;
-  transition:
-    background-color 100ms ease,
-    color 100ms ease,
-    transform 100ms ease;
-
-  &:hover {
-    background: var(--surface-hover);
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
-
-  &:focus-visible {
-    outline-color: var(--focus);
-  }
-}
-
-div#chips > button.chipSelected {
-  border-color: var(--surface-inverse);
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
-}
-
-div#sortWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-8);
-  margin-left: auto;
-}
-
-label#sortLabel {
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  color: var(--text-secondary);
-}
-
-select#sortSelect {
-  appearance: none;
-  min-height: 44px;
-  padding: 0 var(--spacing-40) 0 var(--spacing-16);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-ui-stack);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline-color: var(--focus);
-  }
-}
-
-div#sortWrap > img {
-  position: absolute;
-  right: var(--spacing-16);
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
 }
 
 @media (min-width: 48em) {
-  label#sortLabel {
-    display: none;
+  section#filterBar {
+    & > div#filterControls {
+      & > div#sortWrap {
+        & > label#sortLabel {
+          display: none;
+        }
+      }
+    }
   }
 }

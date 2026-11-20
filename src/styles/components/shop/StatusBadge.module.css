@@ -12,19 +12,19 @@ span#statusBadge {
   letter-spacing: 1px;
   text-transform: uppercase;
   white-space: nowrap;
-}
 
-span#statusBadge.statusBadgeSuccess {
-  background: var(--status-success-surface);
-  color: var(--status-success);
-}
+  &.statusBadgeSuccess {
+    background: var(--status-success-surface);
+    color: var(--status-success);
+  }
 
-span#statusBadge.statusBadgeWarning {
-  background: var(--status-warning-surface);
-  color: var(--status-warning);
-}
+  &.statusBadgeWarning {
+    background: var(--status-warning-surface);
+    color: var(--status-warning);
+  }
 
-span#statusBadge.statusBadgeCritical {
-  background: var(--status-critical-surface);
-  color: var(--status-critical);
+  &.statusBadgeCritical {
+    background: var(--status-critical-surface);
+    color: var(--status-critical);
+  }
 }

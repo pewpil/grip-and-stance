@@ -1,157 +1,165 @@
 div#categoriesPage {
   display: grid;
   gap: var(--spacing-24);
-}
 
-div#categoriesContent {
-  display: grid;
-  gap: var(--spacing-16);
-}
+  & > div#categoriesContent {
+    display: grid;
+    gap: var(--spacing-16);
 
-div#categoriesEmpty {
-  display: grid;
-  justify-items: center;
-  gap: var(--spacing-12);
-  padding-block: var(--spacing-24);
-}
+    & > div#categoriesEmpty {
+      display: grid;
+      justify-items: center;
+      gap: var(--spacing-12);
+      padding-block: var(--spacing-24);
 
-button#clearEmptyButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding-inline: var(--spacing-16);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 500;
+      & > button#clearEmptyButton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding-inline: var(--spacing-16);
+        border: var(--border-width-control) solid var(--border-strong);
+        border-radius: var(--radius-pill);
+        background: transparent;
+        color: var(--text);
+        font-size: var(--text-14);
+        line-height: var(--leading-14);
+        font-weight: 500;
 
-  &:hover {
-    background: var(--surface-hover);
+        &:hover {
+          background: var(--surface-hover);
+        }
+
+        &:active {
+          transform: scale(0.97);
+        }
+
+        &:focus-visible {
+          outline: var(--border-width-control) solid var(--focus);
+          outline-offset: var(--border-width-control);
+        }
+      }
+    }
   }
 
-  &:active {
-    transform: scale(0.97);
-  }
+  & > div#editorOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-24);
+    background: var(--scrim);
 
-  &:focus-visible {
-    outline: var(--border-width-control) solid var(--focus);
-    outline-offset: var(--border-width-control);
-  }
-}
+    & > section#editorPanel {
+      display: grid;
+      gap: var(--spacing-12);
+      width: min(100%, 27.5rem);
+      max-height: calc(100dvh - var(--spacing-48));
+      overflow-y: auto;
+      padding: var(--spacing-24);
+      border: var(--border-width-hairline) solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--elevation-overlay);
 
-div#editorOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: var(--spacing-24);
-  background: var(--scrim);
-}
+      & > h2#editorTitle {
+        font-family: var(--font-display-stack);
+        font-size: var(--text-24);
+        line-height: var(--leading-24);
+        font-weight: 400;
+        letter-spacing: -0.4px;
+        text-transform: uppercase;
+      }
 
-section#editorPanel {
-  display: grid;
-  gap: var(--spacing-12);
-  width: min(100%, 27.5rem);
-  max-height: calc(100dvh - var(--spacing-48));
-  overflow-y: auto;
-  padding: var(--spacing-24);
-  border: var(--border-width-hairline) solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--elevation-overlay);
-}
+      & > p#editorNote {
+        color: var(--text-secondary);
+        font-size: var(--text-12);
+        line-height: var(--leading-16);
+      }
 
-h2#editorTitle {
-  font-family: var(--font-display-stack);
-  font-size: var(--text-24);
-  line-height: var(--leading-24);
-  font-weight: 400;
-  letter-spacing: -0.4px;
-  text-transform: uppercase;
-}
+      & > form#editorForm {
+        display: grid;
+        gap: var(--spacing-12);
+        min-width: 0;
 
-p#editorNote {
-  color: var(--text-secondary);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-}
+        & > div#editorActions {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          gap: var(--spacing-8);
+          margin-top: var(--spacing-8);
 
-form#editorForm {
-  display: grid;
-  gap: var(--spacing-12);
-  min-width: 0;
-}
+          & > button,
+          & > a {
+            flex: 1 1 0;
+          }
 
-p#editorError {
-  padding: var(--spacing-8) var(--spacing-12);
-  border-radius: var(--radius-input);
-  background: var(--status-critical-surface);
-  color: var(--status-critical);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-}
+          & > button#editorCancel {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding-inline: var(--spacing-16);
+            border: var(--border-width-control) solid var(--border-strong);
+            border-radius: var(--radius-pill);
+            background: transparent;
+            color: var(--text);
+            font-size: var(--text-14);
+            line-height: var(--leading-14);
+            font-weight: 600;
 
-div#editorActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--spacing-8);
-  margin-top: var(--spacing-8);
-}
+            &:hover {
+              background: var(--surface-hover);
+            }
 
-div#editorActions > button,
-div#editorActions > a {
-  flex: 1 1 0;
-}
+            &:active {
+              transform: scale(0.97);
+            }
 
-button#editorCancel {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding-inline: var(--spacing-16);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 600;
+            &:focus-visible {
+              outline: var(--border-width-control) solid var(--focus);
+              outline-offset: var(--border-width-control);
+            }
 
-  &:hover {
-    background: var(--surface-hover);
-  }
+            &:disabled {
+              border-color: var(--border);
+              background: var(--bg-subtle);
+              color: var(--text-tertiary);
+              cursor: not-allowed;
+            }
+          }
+        }
+      }
 
-  &:active {
-    transform: scale(0.97);
-  }
-
-  &:focus-visible {
-    outline: var(--border-width-control) solid var(--focus);
-    outline-offset: var(--border-width-control);
-  }
-
-  &:disabled {
-    border-color: var(--border);
-    background: var(--bg-subtle);
-    color: var(--text-tertiary);
-    cursor: not-allowed;
+      & > p#editorError {
+        padding: var(--spacing-8) var(--spacing-12);
+        border-radius: var(--radius-input);
+        background: var(--status-critical-surface);
+        color: var(--status-critical);
+        font-size: var(--text-12);
+        line-height: var(--leading-16);
+      }
+    }
   }
 }
 
 @media (max-width: 47.99em) {
-  div#editorActions {
-    flex-direction: column-reverse;
-  }
+  div#categoriesPage {
+    & > div#editorOverlay {
+      & > section#editorPanel {
+        & > form#editorForm {
+          & > div#editorActions {
+            flex-direction: column-reverse;
 
-  div#editorActions > button,
-  div#editorActions > a {
-    width: 100%;
+            & > button,
+            & > a {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
   }
 }

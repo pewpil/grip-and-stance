@@ -9,68 +9,68 @@ section#emptyState {
   border-radius: var(--radius-card);
   background: var(--bg-subtle);
   text-align: center;
-}
 
-span#emptyIcon {
-  display: grid;
-  place-items: center;
-  width: var(--spacing-80);
-  height: var(--spacing-80);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
+  & > span#emptyIcon {
+    display: grid;
+    place-items: center;
+    width: var(--spacing-80);
+    height: var(--spacing-80);
+    border: var(--border-width-control) solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
 
-span#emptyIcon > img {
-  width: var(--spacing-32);
-  height: var(--spacing-32);
-}
-
-h2#emptyTitle {
-  font-family: var(--font-display-stack);
-  font-size: var(--text-24);
-  line-height: var(--leading-24);
-  font-weight: 400;
-  letter-spacing: -0.4px;
-  text-transform: uppercase;
-}
-
-p#emptyBody {
-  max-width: 26rem;
-  font-size: var(--text-14);
-  line-height: var(--leading-20);
-  color: var(--text-secondary);
-}
-
-a#emptyAction,
-button#emptyAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  margin-top: var(--spacing-8);
-  padding-inline: var(--spacing-32);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    background-color 100ms ease,
-    transform 100ms ease;
-
-  &:hover {
-    background: var(--accent-hover);
+    & > img {
+      width: var(--spacing-32);
+      height: var(--spacing-32);
+    }
   }
 
-  &:active {
-    transform: scale(0.97);
+  & > h2#emptyTitle {
+    font-family: var(--font-display-stack);
+    font-size: var(--text-24);
+    line-height: var(--leading-24);
+    font-weight: 400;
+    letter-spacing: -0.4px;
+    text-transform: uppercase;
   }
 
-  &:focus-visible {
-    outline-color: var(--focus);
+  & > p#emptyBody {
+    max-width: 26rem;
+    font-size: var(--text-14);
+    line-height: var(--leading-20);
+    color: var(--text-secondary);
+  }
+
+  & > a#emptyAction,
+  & > button#emptyAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: var(--spacing-8);
+    padding-inline: var(--spacing-32);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: var(--text-14);
+    line-height: var(--leading-14);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 100ms ease,
+      transform 100ms ease;
+
+    &:hover {
+      background: var(--accent-hover);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline-color: var(--focus);
+    }
   }
 }

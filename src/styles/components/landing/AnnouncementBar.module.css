@@ -1,102 +1,119 @@
 div#announcementBar {
   background: var(--surface-fixed-dark);
   color: var(--text-on-fixed-dark);
-}
 
-div#announcementInner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-4);
-  width: 100%;
-  max-width: 90rem;
-  min-height: 44px;
-  margin-inline: auto;
-  padding-inline: var(--spacing-4);
-}
+  & > div#announcementInner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    width: 100%;
+    max-width: 90rem;
+    min-height: 44px;
+    margin-inline: auto;
+    padding-inline: var(--spacing-4);
 
-p#announcementMessage {
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  letter-spacing: 0;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+    & > p#announcementMessage {
+      min-width: 0;
+      overflow: hidden;
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+      line-height: var(--leading-12);
+      letter-spacing: 0;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-overflow: ellipsis;
 
-span#announcementShort {
-  display: inline;
-}
+      & > span#announcementShort {
+        display: inline;
+      }
 
-span#announcementRegular,
-span#announcementExtra {
-  display: none;
-}
+      & > span#announcementRegular {
+        display: none;
 
-a#announcementLink {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  letter-spacing: 0;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
+        & > span#announcementExtra {
+          display: none;
+        }
+      }
+    }
 
-  &:hover {
-    text-decoration-thickness: 2px;
-  }
+    & > a#announcementLink {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      min-height: 44px;
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+      line-height: var(--leading-12);
+      letter-spacing: 0;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
 
-  &:focus-visible {
-    outline-color: var(--focus-on-fixed-dark);
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+
+      &:focus-visible {
+        outline-color: var(--focus-on-fixed-dark);
+      }
+    }
   }
 }
 
 /* 360px: the full Metro Manila message and the Track order link fit at 12px mono. */
 @media (min-width: 22.5em) {
-  span#announcementShort {
-    display: none;
-  }
+  div#announcementBar {
+    & > div#announcementInner {
+      & > p#announcementMessage {
+        & > span#announcementShort {
+          display: none;
+        }
 
-  span#announcementRegular {
-    display: inline;
+        & > span#announcementRegular {
+          display: inline;
+        }
+      }
+    }
   }
 }
 
 @media (min-width: 48em) {
-  div#announcementInner {
-    gap: var(--spacing-24);
-    padding-inline: var(--spacing-24);
-  }
+  div#announcementBar {
+    & > div#announcementInner {
+      gap: var(--spacing-24);
+      padding-inline: var(--spacing-24);
 
-  p#announcementMessage,
-  a#announcementLink {
-    letter-spacing: 1px;
-  }
+      & > p#announcementMessage,
+      & > a#announcementLink {
+        letter-spacing: 1px;
+      }
 
-  span#announcementExtra {
-    display: inline;
+      & > p#announcementMessage {
+        & > span#announcementRegular {
+          & > span#announcementExtra {
+            display: inline;
+          }
+        }
+      }
+    }
   }
 }
 
 @media (min-width: 64em) {
-  div#announcementInner {
-    padding-inline: var(--spacing-40);
-  }
+  div#announcementBar {
+    & > div#announcementInner {
+      padding-inline: var(--spacing-40);
 
-  a#announcementLink {
-    text-decoration: none;
-    text-underline-offset: 6px;
+      & > a#announcementLink {
+        text-decoration: none;
+        text-underline-offset: 6px;
 
-    &:hover {
-      text-decoration: underline;
+        &:hover {
+          text-decoration: underline;
+        }
+      }
     }
   }
 }

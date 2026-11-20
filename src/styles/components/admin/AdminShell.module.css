@@ -2,63 +2,75 @@ div#adminShell {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--text);
-}
 
-a#skipLink {
-  position: absolute;
-  top: var(--spacing-16);
-  left: var(--spacing-16);
-  z-index: 80;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: var(--spacing-16);
-  border-radius: var(--radius-pill);
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 600;
-  text-decoration: none;
-  transform: translateY(-200%);
+  & > a#skipLink {
+    position: absolute;
+    top: var(--spacing-16);
+    left: var(--spacing-16);
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--spacing-16);
+    border-radius: var(--radius-pill);
+    background: var(--surface-inverse);
+    color: var(--text-inverse);
+    font-size: var(--text-14);
+    line-height: var(--leading-14);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
 
-  &:focus-visible {
-    transform: translateY(0);
+    &:focus-visible {
+      transform: translateY(0);
+    }
+  }
+
+  & > button#scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--scrim);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--border-width-control) solid var(--focus-on-fixed-dark);
+      outline-offset: calc(var(--border-width-control) * -1);
+    }
+  }
+
+  & > div#adminColumn {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    min-width: 0;
+
+    & > main#adminMain {
+      flex: 1 0 auto;
+      min-width: 0;
+      width: 100%;
+      max-width: 64.5rem;
+      margin-inline: auto;
+      padding: var(--spacing-24) var(--spacing-24) var(--spacing-64);
+    }
+
+    & > p#logoutError {
+      margin: var(--spacing-16) var(--spacing-24) 0;
+      padding: var(--spacing-12) var(--spacing-16);
+      border: var(--border-width-hairline) solid var(--status-critical);
+      border-radius: var(--radius-input);
+      background: var(--status-critical-surface);
+      color: var(--text);
+      font-size: var(--text-14);
+      line-height: var(--leading-20);
+    }
   }
 }
 
-button#scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: var(--scrim);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: var(--border-width-control) solid var(--focus-on-fixed-dark);
-    outline-offset: calc(var(--border-width-control) * -1);
-  }
-}
-
-div#adminColumn {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-  min-width: 0;
-}
-
-main#adminMain {
-  flex: 1 0 auto;
-  min-width: 0;
-  width: 100%;
-  max-width: 64.5rem;
-  margin-inline: auto;
-  padding: var(--spacing-24) var(--spacing-24) var(--spacing-64);
-}
-
+/* Alternative root: rendered instead of div#adminShell while the session gate is loading, errored, or redirecting. */
 main#sessionGate {
   display: grid;
   place-items: center;
@@ -67,35 +79,24 @@ main#sessionGate {
   padding: var(--spacing-24);
   background: var(--bg);
   color: var(--text);
-}
 
-span#sessionSpinner {
-  width: 18px;
-  height: 18px;
-  border: var(--border-width-control) solid var(--border-strong);
-  border-right-color: transparent;
-  border-radius: var(--radius-pill);
-  animation: adminSessionSpin 800ms linear infinite;
-}
+  & > span#sessionSpinner {
+    width: 18px;
+    height: 18px;
+    border: var(--border-width-control) solid var(--border-strong);
+    border-right-color: transparent;
+    border-radius: var(--radius-pill);
+    animation: adminSessionSpin 800ms linear infinite;
+  }
 
-p#sessionGateText {
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-p#logoutError {
-  margin: var(--spacing-16) var(--spacing-24) 0;
-  padding: var(--spacing-12) var(--spacing-16);
-  border: var(--border-width-hairline) solid var(--status-critical);
-  border-radius: var(--radius-input);
-  background: var(--status-critical-surface);
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-20);
+  & > p#sessionGateText {
+    font-family: var(--font-mono-stack);
+    font-size: var(--text-12);
+    line-height: var(--leading-16);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
 }
 
 @keyframes adminSessionSpin {
@@ -105,39 +106,49 @@ p#logoutError {
 }
 
 @media (min-width: 48em) {
-  main#adminMain {
-    padding: var(--spacing-32) var(--spacing-32) var(--spacing-80);
-  }
+  div#adminShell {
+    & > div#adminColumn {
+      & > main#adminMain {
+        padding: var(--spacing-32) var(--spacing-32) var(--spacing-80);
+      }
 
-  p#logoutError {
-    margin-inline: var(--spacing-32);
+      & > p#logoutError {
+        margin-inline: var(--spacing-32);
+      }
+    }
   }
 }
 
 @media (min-width: 64em) {
-  div#adminColumn {
-    margin-left: 15.5rem;
-  }
+  div#adminShell {
+    & > div#adminColumn {
+      margin-left: 15.5rem;
+    }
 
-  button#scrim {
-    display: none;
-  }
+    & > button#scrim {
+      display: none;
+    }
 
-  main#adminMain {
-    padding: var(--spacing-40) var(--spacing-40) var(--spacing-96);
-  }
+    & > div#adminColumn > main#adminMain {
+      padding: var(--spacing-40) var(--spacing-40) var(--spacing-96);
+    }
 
-  p#logoutError {
-    margin-inline: var(--spacing-40);
+    & > div#adminColumn > p#logoutError {
+      margin-inline: var(--spacing-40);
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  a#skipLink {
-    transition: none;
+  div#adminShell {
+    & > a#skipLink {
+      transition: none;
+    }
   }
 
-  span#sessionSpinner {
-    animation: none;
+  main#sessionGate {
+    & > span#sessionSpinner {
+      animation: none;
+    }
   }
 }

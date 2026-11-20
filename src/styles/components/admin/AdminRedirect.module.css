@@ -12,47 +12,47 @@ section#adminRedirect {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--elevation-card);
-}
 
-p#redirectEyebrow {
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-h1#redirectTitle {
-  font-family: var(--font-display-stack);
-  font-size: var(--text-24);
-  line-height: var(--leading-24);
-  font-weight: 400;
-  text-transform: uppercase;
-}
-
-p#redirectBody {
-  font-size: var(--text-14);
-  line-height: var(--leading-20);
-  color: var(--text-secondary);
-}
-
-a#redirectLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent-text);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 600;
-  text-underline-offset: 4px;
-
-  &:hover {
-    text-decoration: underline;
+  & > p#redirectEyebrow {
+    font-family: var(--font-mono-stack);
+    font-size: var(--text-12);
+    line-height: var(--leading-12);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
   }
 
-  &:focus-visible {
-    outline: var(--border-width-control) solid var(--focus);
-    outline-offset: var(--border-width-control);
+  & > h1#redirectTitle {
+    font-family: var(--font-display-stack);
+    font-size: var(--text-24);
+    line-height: var(--leading-24);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+
+  & > p#redirectBody {
+    font-size: var(--text-14);
+    line-height: var(--leading-20);
+    color: var(--text-secondary);
+  }
+
+  & > a#redirectLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent-text);
+    font-size: var(--text-14);
+    line-height: var(--leading-14);
+    font-weight: 600;
+    text-underline-offset: 4px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--border-width-control) solid var(--focus);
+      outline-offset: var(--border-width-control);
+    }
   }
 }

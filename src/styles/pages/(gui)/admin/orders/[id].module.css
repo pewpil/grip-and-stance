@@ -1,190 +1,239 @@
 div#orderDetailPage {
   display: grid;
   gap: var(--spacing-24);
+
+  & > div#orderDetailContent {
+    display: grid;
+    gap: var(--spacing-24);
+
+    & > section#statusBand {
+      display: grid;
+      gap: var(--spacing-24);
+      padding: var(--spacing-24);
+      border: var(--border-width-hairline) solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+
+      & > div#statusSummary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-12);
+
+        & > h2#statusHeading {
+          font-family: var(--font-display-stack);
+          font-size: var(--text-20);
+          line-height: var(--leading-20);
+          font-weight: 400;
+          letter-spacing: -0.3px;
+          text-transform: uppercase;
+        }
+
+        & > h2#statusHeading {
+          margin-right: var(--spacing-4);
+          font-family: var(--font-mono-stack);
+          font-size: var(--text-12);
+          line-height: var(--leading-12);
+          letter-spacing: 1px;
+          color: var(--text-secondary);
+        }
+
+        & > p#cancelledNote {
+          color: var(--text-secondary);
+          font-size: var(--text-12);
+          line-height: var(--leading-16);
+        }
+      }
+    }
+
+    & > div#detailLayout {
+      display: grid;
+      gap: var(--spacing-24);
+      align-items: start;
+
+      & > div#detailMain {
+        display: grid;
+        gap: var(--spacing-24);
+        min-width: 0;
+
+        & > section#itemsSection {
+          display: grid;
+          gap: var(--spacing-16);
+          padding: var(--spacing-24);
+          border: var(--border-width-hairline) solid var(--border);
+          border-radius: var(--radius-card);
+          background: var(--surface);
+
+          & > h2#itemsHeading {
+            font-family: var(--font-display-stack);
+            font-size: var(--text-20);
+            line-height: var(--leading-20);
+            font-weight: 400;
+            letter-spacing: -0.3px;
+            text-transform: uppercase;
+          }
+
+          & > dl#totalsList {
+            display: grid;
+            gap: var(--spacing-8);
+            margin-top: var(--spacing-8);
+
+            & > div#totalRow {
+              display: flex;
+              align-items: baseline;
+              justify-content: space-between;
+              gap: var(--spacing-16);
+
+              & > dt,
+              & > dd {
+                color: var(--text-secondary);
+                font-size: var(--text-14);
+                line-height: var(--leading-20);
+              }
+
+              & > dd {
+                font-family: var(--font-mono-stack);
+                font-variant-numeric: tabular-nums;
+              }
+            }
+
+            & > div#totalRowFinal {
+              display: flex;
+              align-items: baseline;
+              justify-content: space-between;
+              gap: var(--spacing-16);
+            }
+
+            & > div#totalRowFinal {
+              padding-top: var(--spacing-8);
+              border-top: var(--border-width-hairline) solid var(--border);
+
+              & > dt {
+                font-size: var(--text-16);
+                line-height: var(--leading-16);
+                font-weight: 600;
+              }
+
+              & > dd {
+                font-family: var(--font-mono-stack);
+                font-size: var(--text-20);
+                line-height: var(--leading-20);
+                font-variant-numeric: tabular-nums;
+              }
+            }
+          }
+        }
+
+        & > section#customerCard {
+          display: grid;
+          gap: var(--spacing-16);
+          padding: var(--spacing-24);
+          border: var(--border-width-hairline) solid var(--border);
+          border-radius: var(--radius-card);
+          background: var(--surface);
+
+          & > h2#customerHeading {
+            font-family: var(--font-display-stack);
+            font-size: var(--text-20);
+            line-height: var(--leading-20);
+            font-weight: 400;
+            letter-spacing: -0.3px;
+            text-transform: uppercase;
+          }
+
+          & > dl#customerList {
+            display: grid;
+            gap: var(--spacing-12);
+
+            & > div {
+              display: grid;
+              gap: var(--spacing-4);
+            }
+
+            & > div > dt {
+              color: var(--text-secondary);
+              font-family: var(--font-mono-stack);
+              font-size: var(--text-12);
+              line-height: var(--leading-12);
+              letter-spacing: 1px;
+              text-transform: uppercase;
+            }
+
+            & > div > dd {
+              color: var(--text);
+              font-size: var(--text-14);
+              line-height: var(--leading-20);
+              overflow-wrap: anywhere;
+            }
+          }
+        }
+      }
+
+      & > aside#updateCard {
+        display: grid;
+        gap: var(--spacing-16);
+        padding: var(--spacing-24);
+        border: var(--border-width-hairline) solid var(--border);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+
+        & > h2#updateHeading {
+          font-family: var(--font-display-stack);
+          font-size: var(--text-20);
+          line-height: var(--leading-20);
+          font-weight: 400;
+          letter-spacing: -0.3px;
+          text-transform: uppercase;
+        }
+
+        & > div#updateStatus {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: var(--spacing-8);
+
+          & > p#updateLabel {
+            color: var(--text-secondary);
+            font-family: var(--font-mono-stack);
+            font-size: var(--text-12);
+            line-height: var(--leading-12);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+          }
+        }
+
+        & > button,
+        & > a {
+          width: 100%;
+        }
+
+        & > p#finalNote,
+        & > p#cancelBlocked,
+        & > p#cancelNote,
+        & > p#updateNote {
+          color: var(--text-secondary);
+          font-size: var(--text-12);
+          line-height: var(--leading-16);
+        }
+
+        & > p#updateNote {
+          padding-top: var(--spacing-8);
+          border-top: var(--border-width-hairline) solid var(--border);
+        }
+      }
+
+      & > aside#updateCard {
+        background: var(--surface-raised);
+      }
+    }
+  }
 }
 
-div#orderDetailContent {
-  display: grid;
-  gap: var(--spacing-24);
-}
-
-section#statusBand {
-  display: grid;
-  gap: var(--spacing-24);
-  padding: var(--spacing-24);
-  border: var(--border-width-hairline) solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-div#statusSummary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-12);
-}
-
-h2#statusHeading,
-h2#itemsHeading,
-h2#customerHeading,
-h2#updateHeading {
-  font-family: var(--font-display-stack);
-  font-size: var(--text-20);
-  line-height: var(--leading-20);
-  font-weight: 400;
-  letter-spacing: -0.3px;
-  text-transform: uppercase;
-}
-
-h2#statusHeading {
-  margin-right: var(--spacing-4);
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  letter-spacing: 1px;
-  color: var(--text-secondary);
-}
-
-p#cancelledNote {
-  color: var(--text-secondary);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-}
-
-div#detailLayout {
-  display: grid;
-  gap: var(--spacing-24);
-  align-items: start;
-}
-
-div#detailMain {
-  display: grid;
-  gap: var(--spacing-24);
-  min-width: 0;
-}
-
-section#itemsSection,
-section#customerCard,
-aside#updateCard {
-  display: grid;
-  gap: var(--spacing-16);
-  padding: var(--spacing-24);
-  border: var(--border-width-hairline) solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-aside#updateCard {
-  background: var(--surface-raised);
-}
-
-tr#itemRow > td:first-child {
-  font-weight: 600;
-}
-
-dl#totalsList {
-  display: grid;
-  gap: var(--spacing-8);
-  margin-top: var(--spacing-8);
-}
-
-div#totalRow,
-div#totalRowFinal {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-16);
-}
-
-div#totalRow > dt,
-div#totalRow > dd {
-  color: var(--text-secondary);
-  font-size: var(--text-14);
-  line-height: var(--leading-20);
-}
-
-div#totalRow > dd {
-  font-family: var(--font-mono-stack);
-  font-variant-numeric: tabular-nums;
-}
-
-div#totalRowFinal {
-  padding-top: var(--spacing-8);
-  border-top: var(--border-width-hairline) solid var(--border);
-}
-
-div#totalRowFinal > dt {
-  font-size: var(--text-16);
-  line-height: var(--leading-16);
-  font-weight: 600;
-}
-
-div#totalRowFinal > dd {
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-20);
-  line-height: var(--leading-20);
-  font-variant-numeric: tabular-nums;
-}
-
-dl#customerList {
-  display: grid;
-  gap: var(--spacing-12);
-}
-
-dl#customerList > div {
-  display: grid;
-  gap: var(--spacing-4);
-}
-
-dl#customerList dt {
-  color: var(--text-secondary);
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-dl#customerList dd {
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-20);
-  overflow-wrap: anywhere;
-}
-
-div#updateStatus {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-8);
-}
-
-p#updateLabel {
-  color: var(--text-secondary);
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-12);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-aside#updateCard > button,
-aside#updateCard > a {
-  width: 100%;
-}
-
-p#finalNote,
-p#cancelBlocked,
-p#cancelNote,
-p#updateNote {
-  color: var(--text-secondary);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-}
-
-p#updateNote {
-  padding-top: var(--spacing-8);
-  border-top: var(--border-width-hairline) solid var(--border);
+/* Row rendered by this page inside AdminTable's tbody; the table ancestors belong to AdminTable.module.css. */
+tr#itemRow {
+  & > td:first-child {
+    font-weight: 600;
+  }
 }
 
 @media (max-width: 47.99em) {
@@ -194,66 +243,72 @@ p#updateNote {
       "item item"
       "qty unit"
       "line line";
-  }
 
-  tr#itemRow > td:nth-child(1) {
-    grid-area: item;
-  }
+    & > td:nth-child(1) {
+      grid-area: item;
+    }
 
-  tr#itemRow > td:nth-child(2) {
-    grid-area: qty;
-    text-align: left;
-  }
+    & > td:nth-child(2) {
+      grid-area: qty;
+      text-align: left;
+    }
 
-  tr#itemRow > td:nth-child(3) {
-    grid-area: unit;
-    text-align: right;
-  }
+    & > td:nth-child(3) {
+      grid-area: unit;
+      text-align: right;
+    }
 
-  tr#itemRow > td:nth-child(4) {
-    grid-area: line;
-    text-align: left;
-  }
+    & > td:nth-child(4) {
+      grid-area: line;
+      text-align: left;
+    }
 
-  tr#itemRow > td:nth-child(2)::before {
-    content: "Qty";
-    display: block;
-    color: var(--text-secondary);
-    font-family: var(--font-mono-stack);
-    font-size: var(--text-12);
-  }
+    & > td:nth-child(2)::before {
+      content: "Qty";
+      display: block;
+      color: var(--text-secondary);
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+    }
 
-  tr#itemRow > td:nth-child(3)::before {
-    content: "Unit price";
-    display: block;
-    color: var(--text-secondary);
-    font-family: var(--font-mono-stack);
-    font-size: var(--text-12);
-  }
+    & > td:nth-child(3)::before {
+      content: "Unit price";
+      display: block;
+      color: var(--text-secondary);
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+    }
 
-  tr#itemRow > td:nth-child(4)::before {
-    content: "Line total";
-    display: block;
-    color: var(--text-secondary);
-    font-family: var(--font-mono-stack);
-    font-size: var(--text-12);
+    & > td:nth-child(4)::before {
+      content: "Line total";
+      display: block;
+      color: var(--text-secondary);
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+    }
   }
 }
 
 @media (min-width: 80em) {
-  div#detailLayout {
-    grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.5rem);
-    justify-content: space-between;
-  }
+  div#orderDetailPage {
+    & > div#orderDetailContent {
+      & > div#detailLayout {
+        grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.5rem);
+        justify-content: space-between;
 
-  aside#updateCard {
-    position: sticky;
-    top: calc(64px + var(--spacing-24));
+        & > aside#updateCard {
+          position: sticky;
+          top: calc(64px + var(--spacing-24));
+        }
+      }
+    }
   }
 }
 
 @media (min-width: 48em) {
-  tr#itemRow > td:first-child {
-    width: 46%;
+  tr#itemRow {
+    & > td:first-child {
+      width: 46%;
+    }
   }
 }

@@ -13,15 +13,15 @@ section#loadingState {
   line-height: var(--leading-16);
   letter-spacing: 1px;
   text-transform: uppercase;
-}
 
-span#loadingSpinner {
-  width: 14px;
-  height: 14px;
-  border: var(--border-width-control) solid var(--border-strong);
-  border-right-color: transparent;
-  border-radius: var(--radius-pill);
-  animation: loadingSpin 800ms linear infinite;
+  & > span#loadingSpinner {
+    width: 14px;
+    height: 14px;
+    border: var(--border-width-control) solid var(--border-strong);
+    border-right-color: transparent;
+    border-radius: var(--radius-pill);
+    animation: loadingSpin 800ms linear infinite;
+  }
 }
 
 @keyframes loadingSpin {

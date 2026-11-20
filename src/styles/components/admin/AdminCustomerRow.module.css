@@ -1,27 +1,29 @@
-tr#customerRow:hover {
-  background: var(--surface-hover);
-}
+tr#customerRow {
+  &:hover {
+    background: var(--surface-hover);
+  }
 
-p#customerName {
-  font-size: var(--text-14);
-  line-height: var(--leading-20);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
+  & > td > p#customerName {
+    font-size: var(--text-14);
+    line-height: var(--leading-20);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
 
-p#customerEmail {
-  color: var(--text-secondary);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-  overflow-wrap: anywhere;
-}
+  & > td > p#customerEmail {
+    color: var(--text-secondary);
+    font-size: var(--text-12);
+    line-height: var(--leading-16);
+    overflow-wrap: anywhere;
+  }
 
-td#customerContact {
-  color: var(--text-secondary);
-  font-family: var(--font-mono-stack);
-  font-size: var(--text-12);
-  line-height: var(--leading-16);
-  overflow-wrap: anywhere;
+  & > td#customerContact {
+    color: var(--text-secondary);
+    font-family: var(--font-mono-stack);
+    font-size: var(--text-12);
+    line-height: var(--leading-16);
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 47.99em) {
@@ -31,59 +33,61 @@ td#customerContact {
       "name name"
       "contact contact"
       "orders total";
-  }
 
-  tr#customerRow > td:nth-child(1) {
-    grid-area: name;
-  }
+    & > td:nth-child(1) {
+      grid-area: name;
+    }
 
-  tr#customerRow > td:nth-child(2) {
-    grid-area: contact;
-  }
+    & > td:nth-child(2) {
+      grid-area: contact;
+    }
 
-  tr#customerRow > td:nth-child(3) {
-    grid-area: orders;
-    text-align: left;
-  }
+    & > td:nth-child(3) {
+      grid-area: orders;
+      text-align: left;
+    }
 
-  tr#customerRow > td:nth-child(3)::before {
-    content: "Orders";
-    display: block;
-    color: var(--text-secondary);
-    font-family: var(--font-mono-stack);
-    font-size: var(--text-12);
-    line-height: var(--leading-16);
-  }
+    & > td:nth-child(3)::before {
+      content: "Orders";
+      display: block;
+      color: var(--text-secondary);
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+      line-height: var(--leading-16);
+    }
 
-  tr#customerRow > td:nth-child(4) {
-    grid-area: total;
-    text-align: right;
-  }
+    & > td:nth-child(4) {
+      grid-area: total;
+      text-align: right;
+    }
 
-  tr#customerRow > td:nth-child(4)::before {
-    content: "Completed";
-    display: block;
-    color: var(--text-secondary);
-    font-family: var(--font-mono-stack);
-    font-size: var(--text-12);
-    line-height: var(--leading-16);
+    & > td:nth-child(4)::before {
+      content: "Completed";
+      display: block;
+      color: var(--text-secondary);
+      font-family: var(--font-mono-stack);
+      font-size: var(--text-12);
+      line-height: var(--leading-16);
+    }
   }
 }
 
 @media (min-width: 48em) {
-  tr#customerRow > td:nth-child(1) {
-    width: 42%;
-  }
+  tr#customerRow {
+    & > td:nth-child(1) {
+      width: 42%;
+    }
 
-  tr#customerRow > td:nth-child(2) {
-    width: 26%;
-  }
+    & > td:nth-child(2) {
+      width: 26%;
+    }
 
-  tr#customerRow > td:nth-child(3) {
-    width: 12%;
-  }
+    & > td:nth-child(3) {
+      width: 12%;
+    }
 
-  tr#customerRow > td:nth-child(4) {
-    width: 20%;
+    & > td:nth-child(4) {
+      width: 20%;
+    }
   }
 }

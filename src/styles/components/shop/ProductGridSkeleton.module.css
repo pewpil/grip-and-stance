@@ -1,74 +1,78 @@
 section#productSkeleton {
   display: grid;
   gap: var(--spacing-16);
-}
 
-p#skeletonLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
+  & > p#skeletonLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
 
-div#skeletonGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--spacing-16);
-}
+  & > div#skeletonGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-16);
 
-div#skeletonCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8);
-  min-width: 0;
-}
+    & > div#skeletonCard {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-8);
+      min-width: 0;
 
-div#skeletonCard > span {
-  display: block;
-  border-radius: var(--radius-input);
-  background: var(--skeleton);
-}
+      & > span {
+        display: block;
+        border-radius: var(--radius-input);
+        background: var(--skeleton);
+      }
 
-div#skeletonCard > span.skeletonMedia {
-  aspect-ratio: 3 / 4;
-  border-radius: 0;
-}
+      & > span.skeletonMedia {
+        aspect-ratio: 3 / 4;
+        border-radius: 0;
+      }
 
-div#skeletonCard > span.skeletonBar {
-  height: 12px;
-}
+      & > span.skeletonBar {
+        height: 12px;
+      }
 
-div#skeletonCard > span.skeletonBar.skeletonBarShort {
-  width: 60%;
-}
+      & > span.skeletonBar.skeletonBarShort {
+        width: 60%;
+      }
 
-div#skeletonCard > span.skeletonBarName {
-  width: 90%;
-  height: 16px;
-}
+      & > span.skeletonBarName {
+        width: 90%;
+        height: 16px;
+      }
 
-div#skeletonCard > span.skeletonPill {
-  width: 100%;
-  height: 48px;
-  margin-top: var(--spacing-8);
-  border-radius: var(--radius-pill);
+      & > span.skeletonPill {
+        width: 100%;
+        height: 48px;
+        margin-top: var(--spacing-8);
+        border-radius: var(--radius-pill);
+      }
+    }
+  }
 }
 
 @media (min-width: 48em) {
-  div#skeletonGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  section#productSkeleton {
+    & > div#skeletonGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 }
 
 @media (min-width: 64em) {
-  div#skeletonGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--spacing-24);
+  section#productSkeleton {
+    & > div#skeletonGrid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--spacing-24);
+    }
   }
 }
 
@@ -84,7 +88,13 @@ div#skeletonCard > span.skeletonPill {
     }
   }
 
-  div#skeletonCard > span {
-    animation: skeletonPulse 1200ms linear infinite;
+  section#productSkeleton {
+    & > div#skeletonGrid {
+      & > div#skeletonCard {
+        & > span {
+          animation: skeletonPulse 1200ms linear infinite;
+        }
+      }
+    }
   }
 }

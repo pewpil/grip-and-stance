@@ -1,9 +1,9 @@
 div#formPage {
   display: grid;
   gap: var(--spacing-24);
-}
 
-div#formContent {
-  display: grid;
-  gap: var(--spacing-24);
+  & > div#formContent {
+    display: grid;
+    gap: var(--spacing-24);
+  }
 }

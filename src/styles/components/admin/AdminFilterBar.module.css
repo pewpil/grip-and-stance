@@ -6,58 +6,60 @@ section#adminFilterBar {
   gap: var(--spacing-12);
   padding-block: var(--spacing-16);
   border-bottom: var(--border-width-hairline) solid var(--border);
-}
 
-div#filterControls {
-  display: flex;
-  flex: 1 1 32rem;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--spacing-12);
-  min-width: 0;
-}
-
-button#clearButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding-inline: var(--spacing-16);
-  border: var(--border-width-control) solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-14);
-  line-height: var(--leading-14);
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    background-color var(--duration-100) ease,
-    transform var(--duration-100) ease;
-
-  &:hover {
-    background: var(--surface-hover);
+  & > div#filterControls {
+    display: flex;
+    flex: 1 1 32rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-12);
+    min-width: 0;
   }
 
-  &:active {
-    transform: scale(0.97);
-  }
+  & > button#clearButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: var(--spacing-16);
+    border: var(--border-width-control) solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--text-14);
+    line-height: var(--leading-14);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-100) ease,
+      transform var(--duration-100) ease;
 
-  &:focus-visible {
-    outline: var(--border-width-control) solid var(--focus);
-    outline-offset: var(--border-width-control);
-  }
+    &:hover {
+      background: var(--surface-hover);
+    }
 
-  &:disabled {
-    border-color: var(--border);
-    background: var(--bg-subtle);
-    color: var(--text-tertiary);
-    cursor: not-allowed;
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: var(--border-width-control) solid var(--focus);
+      outline-offset: var(--border-width-control);
+    }
+
+    &:disabled {
+      border-color: var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+    }
   }
 }
 
 @media (max-width: 47.99em) {
-  button#clearButton {
-    width: 100%;
+  section#adminFilterBar {
+    & > button#clearButton {
+      width: 100%;
+    }
   }
 }

@@ -40,69 +40,65 @@ a#adminButton {
     cursor: not-allowed;
     transform: none;
   }
-}
 
-button#adminButton.adminButtonPrimary,
-a#adminButton.adminButtonPrimary {
-  background: var(--accent);
-  color: var(--accent-contrast);
+  &.adminButtonPrimary {
+    background: var(--accent);
+    color: var(--accent-contrast);
 
-  &:hover {
-    background: var(--accent-hover);
+    &:hover {
+      background: var(--accent-hover);
+    }
   }
-}
 
-button#adminButton.adminButtonSecondary,
-a#adminButton.adminButtonSecondary {
-  border-color: var(--border-strong);
-  background: transparent;
-  color: var(--text);
+  &.adminButtonSecondary {
+    border-color: var(--border-strong);
+    background: transparent;
+    color: var(--text);
 
-  &:hover {
-    background: var(--surface-hover);
+    &:hover {
+      background: var(--surface-hover);
+    }
   }
-}
 
-button#adminButton.adminButtonDestructive,
-a#adminButton.adminButtonDestructive {
-  border-color: var(--status-critical);
-  background: transparent;
-  color: var(--status-critical);
+  &.adminButtonDestructive {
+    border-color: var(--status-critical);
+    background: transparent;
+    color: var(--status-critical);
 
-  &:hover {
-    background: var(--status-critical-surface);
+    &:hover {
+      background: var(--status-critical-surface);
+    }
   }
-}
 
-button#adminButton.adminButtonQuiet,
-a#adminButton.adminButtonQuiet {
-  min-height: 44px;
-  padding-inline: var(--spacing-12);
-  border-color: transparent;
-  background: transparent;
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  &.adminButtonQuiet {
+    min-height: 44px;
+    padding-inline: var(--spacing-12);
+    border-color: transparent;
+    background: transparent;
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 
-  &:hover {
-    background: var(--surface-hover);
-    transform: none;
+    &:hover {
+      background: var(--surface-hover);
+      transform: none;
+    }
   }
-}
 
-span#buttonLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-8);
-}
+  & > span#buttonLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
 
-span#buttonSpinner {
-  width: 14px;
-  height: 14px;
-  border: var(--border-width-control) solid currentColor;
-  border-right-color: transparent;
-  border-radius: var(--radius-pill);
-  animation: adminButtonSpin 800ms linear infinite;
+  & > span#buttonSpinner {
+    width: 14px;
+    height: 14px;
+    border: var(--border-width-control) solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-pill);
+    animation: adminButtonSpin 800ms linear infinite;
+  }
 }
 
 @keyframes adminButtonSpin {
@@ -112,7 +108,10 @@ span#buttonSpinner {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  span#buttonSpinner {
-    animation: none;
+  button#adminButton,
+  a#adminButton {
+    & > span#buttonSpinner {
+      animation: none;
+    }
   }
 }
