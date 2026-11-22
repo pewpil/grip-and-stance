@@ -17,6 +17,7 @@ import { ProductCard } from "../../components/landing/ProductCard";
 import { SectionHeader } from "../../components/landing/SectionHeader";
 import { EmptyState } from "../../components/shop/EmptyState";
 import { ProductGridSkeleton } from "../../components/shop/ProductGridSkeleton";
+import { demoFeaturedProducts } from "../../data/demo-products";
 import { categories } from "../../data/landing";
 import type { ProductListResult } from "../../lib/shop/contract";
 import { listProducts } from "../../server/shop/functions";
@@ -39,7 +40,8 @@ const featuredDemoLabels: Record<FeaturedDemoState, string> = {
 };
 
 const featuredDemoHints: Record<FeaturedDemoState, string> = {
-  success: "The first four products render from the server.",
+  success:
+    "Products render from the server, or from the local demo catalog when the server is unavailable.",
   loading: "The skeleton is rendered directly for this demo state.",
   error: "The error fallback with Try again is shown.",
   empty: "The page resolves with zero items and the grid is empty.",
@@ -96,6 +98,13 @@ export default function Home(): JSX.Element {
         total: 0,
         categories: [],
       });
+    }
+    if (import.meta.env.DEV) {
+      // Development success state: keep the demo usable without Postgres.
+      // Production always takes the plain server path below.
+      return listProducts({ sort: "featured" }).catch(
+        (): ProductListResult => demoFeaturedProducts,
+      );
     }
     return listProducts({ sort: "featured" });
   });
