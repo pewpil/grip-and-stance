@@ -1,5 +1,5 @@
 /**
- * Local demo catalog for the development `?featured=success` state.
+ * Local demo catalog used as the DEV server fallback for the featured products.
  *
  * DEVELOPMENT ONLY. `src/routes/(gui)/index.tsx` reaches for this catalog only
  * when the featured server call rejects in development, so the landing page can
