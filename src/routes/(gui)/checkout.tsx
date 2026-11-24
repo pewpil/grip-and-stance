@@ -114,13 +114,20 @@ export default function CheckoutPage(): JSX.Element {
   const [email, setEmail]: Signal<string> = createSignal<string>("");
   const [contact, setContact]: Signal<string> = createSignal<string>("");
   const [address, setAddress]: Signal<string> = createSignal<string>("");
-  const [payment, setPayment]: Signal<PaymentMethod> = createSignal<PaymentMethod>("cod");
+  const [payment, setPayment]: Signal<PaymentMethod> =
+    createSignal<PaymentMethod>("cod");
   const [notes, setNotes]: Signal<string> = createSignal<string>("");
-  const [submitting, setSubmitting]: Signal<boolean> = createSignal<boolean>(false);
-  const [idempotencyKey, setIdempotencyKey]: Signal<string> = createSignal<string>("");
-  const [banner, setBanner]: Signal<Banner | undefined> = createSignal<Banner>();
+  const [submitting, setSubmitting]: Signal<boolean> =
+    createSignal<boolean>(false);
+  const [idempotencyKey, setIdempotencyKey]: Signal<string> =
+    createSignal<string>("");
+  const [banner, setBanner]: Signal<Banner | undefined> =
+    createSignal<Banner>();
 
-  const [errors, setErrors]: [get: CheckoutErrors, set: StoreSetter<CheckoutErrors>] = createStore<CheckoutErrors>({
+  const [errors, setErrors]: [
+    get: CheckoutErrors,
+    set: StoreSetter<CheckoutErrors>,
+  ] = createStore<CheckoutErrors>({
     ...emptyCheckoutErrors,
   });
 
@@ -134,14 +141,17 @@ export default function CheckoutPage(): JSX.Element {
 
   const ready: () => boolean = () => idempotencyKey().length > 0;
 
-  const cartIssues: () => CartIssue[] = () => dedupeCartIssues(cartState.cart().issues);
+  const cartIssues: () => CartIssue[] = () =>
+    dedupeCartIssues(cartState.cart().issues);
   const needsReview: () => boolean = () =>
     cartIssues().length > 0 || banner()?.action?.href === "/bag";
 
   const fieldError: (value: string) => string | undefined = (value: string) =>
     value.length > 0 ? value : undefined;
 
-  const clearError: (key: keyof CheckoutErrors) => void = (key: keyof CheckoutErrors) => {
+  const clearError: (key: keyof CheckoutErrors) => void = (
+    key: keyof CheckoutErrors,
+  ) => {
     if (errors[key].length === 0) return;
     setErrors((draft) => {
       draft[key] = "";
@@ -168,7 +178,9 @@ export default function CheckoutPage(): JSX.Element {
     clearError("address");
   };
 
-  const changePayment: (value: PaymentMethod) => void = (value: PaymentMethod) => {
+  const changePayment: (value: PaymentMethod) => void = (
+    value: PaymentMethod,
+  ) => {
     setPayment(value);
     clearError("payment");
   };
@@ -187,7 +199,9 @@ export default function CheckoutPage(): JSX.Element {
       notes: notes(),
     });
 
-  const applyErrors: (next: CheckoutErrors) => void = (next: CheckoutErrors) => {
+  const applyErrors: (next: CheckoutErrors) => void = (
+    next: CheckoutErrors,
+  ) => {
     setErrors((draft) => {
       draft.name = next.name;
       draft.email = next.email;
@@ -257,7 +271,8 @@ export default function CheckoutPage(): JSX.Element {
       if (result.code === "validation") {
         const mapped: CheckoutErrors = { ...emptyCheckoutErrors };
         for (const [key, message] of Object.entries(result.fieldErrors)) {
-          const localKey: keyof CheckoutErrors | undefined = serverFieldKeys[key];
+          const localKey: keyof CheckoutErrors | undefined =
+            serverFieldKeys[key];
           if (localKey !== undefined) mapped[localKey] = message;
         }
         applyErrors(mapped);
@@ -371,10 +386,7 @@ export default function CheckoutPage(): JSX.Element {
                 <div id={style.checkoutLayout}>
                   <div id={style.formSections}>
                     <Show
-                      when={
-                        banner() !== undefined ||
-                        cartIssues().length > 0
-                      }
+                      when={banner() !== undefined || cartIssues().length > 0}
                     >
                       <div id={style.formNotices}>
                         <Show when={banner()}>

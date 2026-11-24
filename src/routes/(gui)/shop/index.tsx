@@ -29,10 +29,7 @@ import type {
 } from "../../../lib/shop/contract";
 import type { CartState } from "../../../lib/shop/cart-state";
 import { createCartState } from "../../../lib/shop/cart-state";
-import {
-  addToCart,
-  listProducts,
-} from "../../../server/shop/functions";
+import { addToCart, listProducts } from "../../../server/shop/functions";
 import style from "../../../styles/pages/(gui)/shop/index.module.css";
 
 const sortLabels: Record<SortOption, string> = {
@@ -43,13 +40,19 @@ const sortLabels: Record<SortOption, string> = {
 
 export default function ShopPage(): JSX.Element {
   const cartState: CartState = createCartState();
-  const [searchParams, setSearchParams]: [Partial<SearchParams>, (params: SetSearchParams, options?: Partial<NavigateOptions>) => void] = useSearchParams<SearchParams>();
+  const [searchParams, setSearchParams]: [
+    Partial<SearchParams>,
+    (params: SetSearchParams, options?: Partial<NavigateOptions>) => void,
+  ] = useSearchParams<SearchParams>();
 
   const [queryDraft, setQueryDraft]: Signal<string> = createSignal<string>("");
   const [query, setQuery]: Signal<string> = createSignal<string>("");
-  const [sort, setSort]: Signal<SortOption> = createSignal<SortOption>("featured");
-  const [announcement, setAnnouncement]: Signal<string> = createSignal<string>("");
-  const [addingId, setAddingId]: Signal<string | undefined> = createSignal<string>();
+  const [sort, setSort]: Signal<SortOption> =
+    createSignal<SortOption>("featured");
+  const [announcement, setAnnouncement]: Signal<string> =
+    createSignal<string>("");
+  const [addingId, setAddingId]: Signal<string | undefined> =
+    createSignal<string>();
 
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -72,15 +75,16 @@ export default function ShopPage(): JSX.Element {
     return typeof value === "string" && value.length > 0 ? value : "all";
   };
 
-  const listing: SourceAccessor<ProductListResult> = createMemo<ProductListResult>(() => {
-    const search: string = query().trim();
-    const category: string = selectedCategory();
-    return listProducts({
-      ...(search.length > 0 ? { search } : {}),
-      ...(category !== "all" ? { category } : {}),
-      sort: sort(),
+  const listing: SourceAccessor<ProductListResult> =
+    createMemo<ProductListResult>(() => {
+      const search: string = query().trim();
+      const category: string = selectedCategory();
+      return listProducts({
+        ...(search.length > 0 ? { search } : {}),
+        ...(category !== "all" ? { category } : {}),
+        sort: sort(),
+      });
     });
-  });
 
   const activeCount: () => number = () =>
     listing().categories.reduce(
@@ -103,7 +107,9 @@ export default function ShopPage(): JSX.Element {
     setSearchParams({ category: undefined });
   };
 
-  const addProduct: (productId: string) => Promise<void> = async (productId: string) => {
+  const addProduct: (productId: string) => Promise<void> = async (
+    productId: string,
+  ) => {
     if (addingId() !== undefined) return;
 
     setAddingId(productId);
@@ -111,7 +117,9 @@ export default function ShopPage(): JSX.Element {
       const result: CartMutationResult = cartState.applyMutation(
         await addToCart({ productId, quantity: 1 }),
       );
-      const product: ProductView | undefined = listing().items.find((item) => item.id === productId);
+      const product: ProductView | undefined = listing().items.find(
+        (item) => item.id === productId,
+      );
 
       if (!result.ok) {
         setAnnouncement(result.message);

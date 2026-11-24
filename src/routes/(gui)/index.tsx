@@ -76,38 +76,39 @@ export default function Home(): JSX.Element {
   const demoLoading: () => boolean = () =>
     import.meta.env.DEV && demoState() === "loading";
 
-  const featured: SourceAccessor<ProductListResult> = createMemo<ProductListResult>(() => {
-    const state: FeaturedDemoState = demoState();
+  const featured: SourceAccessor<ProductListResult> =
+    createMemo<ProductListResult>(async () => {
+      const state: FeaturedDemoState = demoState();
 
-    if (state === "loading") {
-      // Not rendered while demoLoading is true; resolve so nothing stays pending.
-      return Promise.resolve<ProductListResult>({
-        items: [],
-        total: 0,
-        categories: [],
-      });
-    }
-    if (state === "error") {
-      return Promise.reject<ProductListResult>(
-        new Error("Demo: new arrivals failed to load."),
-      );
-    }
-    if (state === "empty") {
-      return Promise.resolve<ProductListResult>({
-        items: [],
-        total: 0,
-        categories: [],
-      });
-    }
-    if (import.meta.env.DEV) {
-      // Development success state: keep the demo usable without Postgres.
-      // Production always takes the plain server path below.
-      return listProducts({ sort: "featured" }).catch(
-        (): ProductListResult => demoFeaturedProducts,
-      );
-    }
-    return listProducts({ sort: "featured" });
-  });
+      if (state === "loading") {
+        // Not rendered while demoLoading is true; resolve so nothing stays pending.
+        return Promise.resolve<ProductListResult>({
+          items: [],
+          total: 0,
+          categories: [],
+        });
+      }
+      if (state === "error") {
+        return Promise.reject<ProductListResult>(
+          new Error("Demo: new arrivals failed to load."),
+        );
+      }
+      if (state === "empty") {
+        return Promise.resolve<ProductListResult>({
+          items: [],
+          total: 0,
+          categories: [],
+        });
+      }
+      if (import.meta.env.DEV) {
+        // Development success state: keep the demo usable without Postgres.
+        // Production always takes the plain server path below.
+        return listProducts({ sort: "featured" }).catch(
+          (): ProductListResult => demoFeaturedProducts,
+        );
+      }
+      return listProducts({ sort: "featured" });
+    });
 
   return (
     <div id={style.page}>
@@ -132,7 +133,10 @@ export default function Home(): JSX.Element {
             action={{ label: "View all", href: "/shop" }}
           />
           <Show when={import.meta.env.DEV}>
-            <nav id={style.featuredDemo} aria-label="Featured products demo state">
+            <nav
+              id={style.featuredDemo}
+              aria-label="Featured products demo state"
+            >
               <span id={style.featuredDemoLabel}>Demo state</span>
               <For each={featuredDemoStates} keyed={false}>
                 {(state) => (
@@ -145,7 +149,9 @@ export default function Home(): JSX.Element {
                   </button>
                 )}
               </For>
-              <span id={style.featuredDemoHint}>{featuredDemoHints[demoState()]}</span>
+              <span id={style.featuredDemoHint}>
+                {featuredDemoHints[demoState()]}
+              </span>
             </nav>
           </Show>
           <Show
@@ -162,7 +168,14 @@ export default function Home(): JSX.Element {
                   />
                 )}
               >
-                <Loading fallback={<ProductGridSkeleton label="Loading new arrivals" count={4} />}>
+                <Loading
+                  fallback={
+                    <ProductGridSkeleton
+                      label="Loading new arrivals"
+                      count={4}
+                    />
+                  }
+                >
                   <Show when={featured()}>
                     {(result) => (
                       <div id={style.productGrid}>

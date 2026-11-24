@@ -9,12 +9,13 @@ const emailPattern: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Newsletter(): JSX.Element {
   const [email, setEmail]: Signal<string> = createSignal<string>("");
-  const [status, setStatus]: Signal<NewsletterStatus> = createSignal<NewsletterStatus>("idle");
+  const [status, setStatus]: Signal<NewsletterStatus> =
+    createSignal<NewsletterStatus>("idle");
   const [message, setMessage]: Signal<string> = createSignal<string>("");
 
-  const handleSubmit: (event: SubmitEvent & { currentTarget: HTMLFormElement; }) => void = (
+  const handleSubmit: (
     event: SubmitEvent & { currentTarget: HTMLFormElement },
-  ) => {
+  ) => void = (event: SubmitEvent & { currentTarget: HTMLFormElement }) => {
     event.preventDefault();
     const value: string = email().trim();
 
@@ -34,9 +35,9 @@ export function Newsletter(): JSX.Element {
     setMessage("You are on the list. Watch your inbox for the next drop.");
   };
 
-  const handleInput: (event: InputEvent & { currentTarget: HTMLInputElement; }) => void = (
+  const handleInput: (
     event: InputEvent & { currentTarget: HTMLInputElement },
-  ) => {
+  ) => void = (event: InputEvent & { currentTarget: HTMLInputElement }) => {
     setEmail(event.currentTarget.value);
 
     if (status() !== "idle") {
