@@ -180,7 +180,9 @@ export default function BagPage(): JSX.Element {
       <Loading
         fallback={
           <StoreLayout>
-            <LoadingState label="Loading your bag" />
+            <div id={style.bagPage} class={style.loadingPage}>
+              <LoadingState label="Loading your bag" />
+            </div>
           </StoreLayout>
         }
       >

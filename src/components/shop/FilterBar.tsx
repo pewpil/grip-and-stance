@@ -2,14 +2,14 @@ import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import chevronIcon from "../../assets/icons/icon-chevron-down.svg";
 import searchIcon from "../../assets/icons/icon-search.svg";
-import type { SortOption, StorefrontCategory } from "../../lib/shop/contract";
+import type { CategoryView, SortOption } from "../../lib/shop/contract";
 import style from "../../styles/components/shop/FilterBar.module.css";
 
 export type FilterBarProps = {
   query: string;
   category: string;
   sort: SortOption;
-  categories: readonly StorefrontCategory[];
+  categories: readonly CategoryView[];
   onQuery: (value: string) => void;
   onCategory: (slug: string) => void;
   onSort: (value: SortOption) => void;

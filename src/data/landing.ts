@@ -24,6 +24,8 @@ export type FooterLink = {
 export type ContactItem = {
   label: string;
   href?: string;
+  /** Rendered as the footer's sample note instead of a 44 px contact row. */
+  note?: boolean;
 };
 
 export type FooterColumn = {
@@ -84,10 +86,13 @@ export const footerColumns: readonly FooterColumn[] = [
     title: "Contact",
     openOnMobile: true,
     contact: [
-      { label: "hello@gripandstance.ph", href: "mailto:hello@gripandstance.ph" },
+      {
+        label: "hello@gripandstance.ph",
+        href: "mailto:hello@gripandstance.ph",
+      },
       { label: "+63 2 8123 4567", href: "tel:+63281234567" },
       { label: "Makati City, Metro Manila" },
-      { label: "Sample details for the assessment" },
+      { label: "Sample details are placeholders.", note: true },
     ],
   },
 ];

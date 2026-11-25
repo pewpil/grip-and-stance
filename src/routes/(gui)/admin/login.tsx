@@ -140,14 +140,16 @@ export default function AdminLoginPage(): JSX.Element {
       fallback={(_error, reset) => (
         <main id={style.loginPageSingle}>
           <div id={style.loginRedirect}>
-            <h1 id={style.loginErrorTitle}>Could not check the session</h1>
-            <p id={style.loginErrorBody}>
-              The admin session service did not answer. Check your connection
-              and try again.
-            </p>
-            <AdminButton variant="secondary" onClick={reset}>
-              Try again
-            </AdminButton>
+            <div id={style.loginErrorCard} role="alert">
+              <h1 id={style.loginErrorTitle}>Could not check the session</h1>
+              <p id={style.loginErrorBody}>
+                The admin session service did not answer. Check your connection
+                and try again.
+              </p>
+              <AdminButton variant="secondary" onClick={reset}>
+                Try again
+              </AdminButton>
+            </div>
           </div>
         </main>
       )}

@@ -11,6 +11,7 @@ export type ProductCardProps = {
 
 export function ProductCard(props: ProductCardProps): JSX.Element {
   const soldOut: () => boolean = () => !props.product.available;
+  const longName: () => boolean = () => props.product.name.length > 15;
   const imageSrc: () => string | undefined = () => resolveProductImage(props.product.image);
   const href: () => string = () => `/shop/${props.product.slug}`;
 
@@ -44,7 +45,7 @@ export function ProductCard(props: ProductCardProps): JSX.Element {
         </Show>
       </figure>
       <span>Grip &amp; Stance</span>
-      <h3>
+      <h3 class={{ [style.productNameLong]: longName() }}>
         <a href={href()}>{props.product.name}</a>
       </h3>
       <p>{props.product.category.name}</p>

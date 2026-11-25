@@ -295,7 +295,37 @@ export default function AdminCategoriesPage(): JSX.Element {
       )}
     >
       <div id={style.categoriesPage}>
-        <Loading fallback={<AdminTableSkeleton />}>
+        <Loading
+          fallback={
+            <div id={style.categoriesContent}>
+              <AdminPageHeader
+                eyebrow="Categories"
+                title="Categories"
+                meta="Loading the category list and product counts…"
+              >
+                <AdminButton variant="primary" onClick={openCreate}>
+                  New category
+                </AdminButton>
+              </AdminPageHeader>
+
+              <AdminFilterBar
+                label="Filter categories"
+                canClear={filtersActive()}
+                onClear={clearFilters}
+              >
+                <AdminSearchField
+                  label="Search categories"
+                  placeholder="Search categories"
+                  value={queryDraft()}
+                  onInput={setQueryDraft}
+                  onCommit={commitSearch}
+                />
+              </AdminFilterBar>
+
+              <AdminTableSkeleton />
+            </div>
+          }
+        >
           <Show when={failure()}>
             {(result) => (
               <AdminReadFallback

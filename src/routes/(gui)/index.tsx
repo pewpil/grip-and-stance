@@ -65,7 +65,11 @@ export default function Home(): JSX.Element {
           >
             <Loading
               fallback={
-                <ProductGridSkeleton label="Loading new arrivals" count={4} />
+                <ProductGridSkeleton
+                  label="Loading new arrivals"
+                  count={4}
+                  layout="featured"
+                />
               }
             >
               <Show when={featured()}>

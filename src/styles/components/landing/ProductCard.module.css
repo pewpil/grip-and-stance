@@ -180,3 +180,55 @@ article#productCard {
     }
   }
 }
+
+/*
+ * FigCraft `Landing/Product card, Size=Mobile`: 163 × 377. Media 217,
+ * brand at 229, name at 247, category at 273, price at 297, CTA at 333.
+ * The CTA stays a 44 px target; the name keeps a 44 px hit area without
+ * adding 20 px to the 24 px text row.
+ */
+@media (max-width: 63.99em) {
+  article#productCard {
+    & > figure {
+      aspect-ratio: auto;
+      height: 13.5625rem;
+    }
+
+    & > span {
+      margin-top: var(--spacing-12);
+    }
+
+    & > h3 {
+      position: relative;
+      margin-top: 0.125rem;
+
+      /* Design names stay 16/24. Longer catalogue names step down to keep a
+         single 24 px line and the 377 px card height without truncation. */
+      &.productNameLong {
+        font-size: var(--text-14);
+        letter-spacing: -0.04em;
+      }
+
+      & > a {
+        display: inline;
+        min-height: 0;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: -10px 0;
+        }
+      }
+    }
+
+    & > p {
+      margin-top: 0.125rem;
+    }
+
+    & > a,
+    & > button {
+      min-height: 44px;
+    }
+  }
+}
+

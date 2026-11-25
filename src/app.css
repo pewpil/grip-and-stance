@@ -30,6 +30,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Reserve the scrollbar gutter so locking body overflow for a dialog or
+   * drawer does not shift centred layouts horizontally. */
+  scrollbar-gutter: stable;
 }
 
 body,

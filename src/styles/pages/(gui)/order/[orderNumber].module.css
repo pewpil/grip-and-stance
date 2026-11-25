@@ -4,6 +4,11 @@ div#orderPage {
   margin-inline: auto;
   padding: var(--spacing-32) var(--spacing-24) var(--spacing-64);
 
+  /* X4: 64 top / 64 bottom at 390; horizontal page padding stays. */
+  &.loadingPage {
+    padding-block: var(--spacing-64);
+  }
+
   & > article#confirmationPanel {
     display: flex;
     flex-direction: column;
@@ -217,5 +222,10 @@ div#orderPage {
 @media (min-width: 64em) {
   div#orderPage {
     padding: var(--spacing-40) var(--spacing-40) var(--spacing-96);
+
+    /* X4: 64 top / 96 bottom on desktop. */
+    &.loadingPage {
+      padding-block: var(--spacing-64) var(--spacing-96);
+    }
   }
 }

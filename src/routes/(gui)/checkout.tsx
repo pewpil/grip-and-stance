@@ -337,7 +337,9 @@ export default function CheckoutPage(): JSX.Element {
       <Loading
         fallback={
           <StoreLayout>
-            <LoadingState label="Loading checkout" />
+            <div id={style.checkoutPage} class={style.loadingPage}>
+              <LoadingState label="Loading checkout" />
+            </div>
           </StoreLayout>
         }
       >

@@ -151,7 +151,64 @@ export default function AdminProductsPage(): JSX.Element {
       )}
     >
       <div id={style.productsPage}>
-        <Loading fallback={<AdminTableSkeleton />}>
+        <Loading
+          fallback={
+            <div id={style.productsContent}>
+              <AdminPageHeader
+                eyebrow="Products"
+                title="Products"
+                meta="Loading products, statuses, and stock…"
+              />
+
+              <div id={style.productsFilterRow}>
+                <div id={style.productsFilterBar}>
+                  <AdminFilterBar
+                    label="Filter products"
+                    canClear={filtersActive()}
+                    onClear={clearFilters}
+                  >
+                    <AdminSearchField
+                      label="Search products"
+                      placeholder="Search products"
+                      value={queryDraft()}
+                      onInput={setQueryDraft}
+                      onCommit={commitSearch}
+                    />
+                    <AdminSelect
+                      label="Category"
+                      value={categoryId()}
+                      options={[{ value: "", label: "All categories" }]}
+                      onChange={(value) => {
+                        setCategoryId(value);
+                        setPage(1);
+                        resetLoadMore();
+                      }}
+                    />
+                    <AdminSelect
+                      label="Status"
+                      value={status()}
+                      options={statusOptions}
+                      onChange={(value) => {
+                        if (!isAdminProductStatus(value)) return;
+                        setStatus(value);
+                        setPage(1);
+                        resetLoadMore();
+                      }}
+                    />
+                  </AdminFilterBar>
+                </div>
+
+                <div id={style.productsAddAction}>
+                  <AdminButton href="/admin/products/new" variant="primary">
+                    Add product
+                  </AdminButton>
+                </div>
+              </div>
+
+              <AdminTableSkeleton />
+            </div>
+          }
+        >
           <Show when={failure()}>
             {(result) => (
               <AdminReadFallback
@@ -169,52 +226,58 @@ export default function AdminProductsPage(): JSX.Element {
                   eyebrow="Products"
                   title="Products"
                   meta={`${current().totals.total} products · ${current().totals.active} active · ${current().totals.inactive} inactive · ${current().totals.outOfStock} out of stock`}
-                >
-                  <AdminButton href="/admin/products/new" variant="primary">
-                    Add product
-                  </AdminButton>
-                </AdminPageHeader>
+                />
 
-                <AdminFilterBar
-                  label="Filter products"
-                  canClear={filtersActive()}
-                  onClear={clearFilters}
-                >
-                  <AdminSearchField
-                    label="Search products"
-                    placeholder="Search products"
-                    value={queryDraft()}
-                    onInput={setQueryDraft}
-                    onCommit={commitSearch}
-                  />
-                  <AdminSelect
-                    label="Category"
-                    value={categoryId()}
-                    options={[
-                      { value: "", label: "All categories" },
-                      ...categoryList().map((category) => ({
-                        value: category.id,
-                        label: category.name,
-                      })),
-                    ]}
-                    onChange={(value) => {
-                      setCategoryId(value);
-                      setPage(1);
-                      resetLoadMore();
-                    }}
-                  />
-                  <AdminSelect
-                    label="Status"
-                    value={status()}
-                    options={statusOptions}
-                    onChange={(value) => {
-                      if (!isAdminProductStatus(value)) return;
-                      setStatus(value);
-                      setPage(1);
-                      resetLoadMore();
-                    }}
-                  />
-                </AdminFilterBar>
+                <div id={style.productsFilterRow}>
+                  <div id={style.productsFilterBar}>
+                    <AdminFilterBar
+                      label="Filter products"
+                      canClear={filtersActive()}
+                      onClear={clearFilters}
+                    >
+                      <AdminSearchField
+                        label="Search products"
+                        placeholder="Search products"
+                        value={queryDraft()}
+                        onInput={setQueryDraft}
+                        onCommit={commitSearch}
+                      />
+                      <AdminSelect
+                        label="Category"
+                        value={categoryId()}
+                        options={[
+                          { value: "", label: "All categories" },
+                          ...categoryList().map((category) => ({
+                            value: category.id,
+                            label: category.name,
+                          })),
+                        ]}
+                        onChange={(value) => {
+                          setCategoryId(value);
+                          setPage(1);
+                          resetLoadMore();
+                        }}
+                      />
+                      <AdminSelect
+                        label="Status"
+                        value={status()}
+                        options={statusOptions}
+                        onChange={(value) => {
+                          if (!isAdminProductStatus(value)) return;
+                          setStatus(value);
+                          setPage(1);
+                          resetLoadMore();
+                        }}
+                      />
+                    </AdminFilterBar>
+                  </div>
+
+                  <div id={style.productsAddAction}>
+                    <AdminButton href="/admin/products/new" variant="primary">
+                      Add product
+                    </AdminButton>
+                  </div>
+                </div>
 
                 <Show
                   when={current().items.length > 0}
@@ -271,15 +334,17 @@ export default function AdminProductsPage(): JSX.Element {
                   </AdminTable>
                 </Show>
 
-                <AdminPagination
-                  total={current().total}
-                  page={current().page}
-                  pageSize={current().pageSize}
-                  totalPages={current().totalPages}
-                  label="products"
-                  onPage={setPage}
-                  onLoadMore={loadMore}
-                />
+                <Show when={current().total > 0}>
+                  <AdminPagination
+                    total={current().total}
+                    page={current().page}
+                    pageSize={current().pageSize}
+                    totalPages={current().totalPages}
+                    label="products"
+                    onPage={setPage}
+                    onLoadMore={loadMore}
+                  />
+                </Show>
               </div>
             )}
           </Show>

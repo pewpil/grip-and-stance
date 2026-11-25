@@ -63,7 +63,9 @@ export default function OrderPage(): JSX.Element {
       <Loading
         fallback={
           <StoreLayout>
-            <LoadingState label="Checking your order" />
+            <div id={style.orderPage} class={style.loadingPage}>
+              <LoadingState label="Checking your order" />
+            </div>
           </StoreLayout>
         }
       >

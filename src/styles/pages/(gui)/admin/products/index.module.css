@@ -6,6 +6,29 @@ div#productsPage {
     display: grid;
     gap: var(--spacing-16);
 
+    & > div#productsFilterRow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--spacing-12);
+
+      & > div#productsFilterBar {
+        flex: 1 1 30rem;
+        min-width: 0;
+      }
+
+      & > div#productsAddAction {
+        flex: 0 0 auto;
+        min-width: 10.625rem;
+
+        & > a,
+        & > button {
+          width: 100%;
+          min-height: var(--spacing-48);
+        }
+      }
+    }
+
     & > div#productsEmpty {
       display: grid;
       justify-items: center;
@@ -37,6 +60,18 @@ div#productsPage {
         &:focus-visible {
           outline: var(--border-width-control) solid var(--focus);
           outline-offset: var(--border-width-control);
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 47.99em) {
+  div#productsPage {
+    & > div#productsContent {
+      & > div#productsFilterRow {
+        & > div#productsAddAction {
+          width: 100%;
         }
       }
     }

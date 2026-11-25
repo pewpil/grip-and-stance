@@ -4,10 +4,21 @@ import type { JSX } from "@solidjs/web";
 import {
   footerColumns,
   socialLinks,
+  type ContactItem,
   type FooterColumn,
 } from "../../data/landing";
 import style from "../../styles/components/landing/Footer.module.css";
 import { BrandMark } from "./BrandMark";
+
+/** The footer's single sample note, rendered outside the accordion rows. */
+const footerNote: string | undefined = footerColumns
+  .flatMap((column: FooterColumn) => column.contact ?? [])
+  .find((item: ContactItem) => item.note === true)?.label;
+
+/** Contact rows only; the sample note is not a 44 px disclosure row. */
+const contactRows: (column: FooterColumn) => readonly ContactItem[] = (
+  column: FooterColumn,
+) => (column.contact ?? []).filter((item: ContactItem) => item.note !== true);
 
 export function Footer(): JSX.Element {
   const [isDesktop, setIsDesktop]: Signal<boolean> = createSignal<boolean>(false);
@@ -64,20 +75,27 @@ export function Footer(): JSX.Element {
                   <Show
                     when={column.links}
                     fallback={
-                      <ul id={style.footerContact}>
-                        <For each={column.contact}>
-                          {(item) => (
-                            <li>
-                              <Show
-                                when={item.href}
-                                fallback={<span>{item.label}</span>}
-                              >
-                                {(href) => <a href={href()}>{item.label}</a>}
-                              </Show>
-                            </li>
+                      <Show when={column.contact}>
+                        <ul id={style.footerContact}>
+                          <For each={contactRows(column)}>
+                            {(item) => (
+                              <li>
+                                <Show
+                                  when={item.href}
+                                  fallback={<span>{item.label}</span>}
+                                >
+                                  {(href) => <a href={href()}>{item.label}</a>}
+                                </Show>
+                              </li>
+                            )}
+                          </For>
+                        </ul>
+                        <Show when={footerNote}>
+                          {(note) => (
+                            <p id={style.footerContactNote}>{note()}</p>
                           )}
-                        </For>
-                      </ul>
+                        </Show>
+                      </Show>
                     }
                   >
                     {(links) => (
@@ -98,7 +116,14 @@ export function Footer(): JSX.Element {
           </div>
         </div>
 
+        <Show when={footerNote}>
+          {(note) => <p id={style.footerSampleNote}>{note()}</p>}
+        </Show>
+
         <div id={style.footerLegal}>
+          {/* Design-record exception: the footer data has no Help/Company
+              columns or Privacy/Terms destinations, so those links are not
+              rendered. See design/customer-ui.md §11.22. */}
           <p>© 2026 Grip &amp; Stance</p>
           <p id={style.footerNote}>Prices in PHP, VAT included</p>
         </div>

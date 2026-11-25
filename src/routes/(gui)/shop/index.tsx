@@ -23,6 +23,7 @@ import { ShopProductCard } from "../../../components/shop/ShopProductCard";
 import { StoreLayout } from "../../../components/shop/StoreLayout";
 import type {
   CartMutationResult,
+  CategoryView,
   ProductListResult,
   ProductView,
   SortOption,
@@ -37,6 +38,13 @@ const sortLabels: Record<SortOption, string> = {
   "price-asc": "Price low–high",
   "price-desc": "Price high–low",
 };
+
+/** PL4 chips while the listing read is pending; FilterBar uses slug/name only. */
+const pendingCategories: readonly CategoryView[] = [
+  { id: "training", slug: "training", name: "Training" },
+  { id: "running", slug: "running", name: "Running" },
+  { id: "court", slug: "court", name: "Court" },
+];
 
 export default function ShopPage(): JSX.Element {
   const cartState: CartState = createCartState();
@@ -158,7 +166,36 @@ export default function ShopPage(): JSX.Element {
       <Loading
         fallback={
           <StoreLayout>
-            <ProductGridSkeleton label="Loading products" />
+            <div id={style.shopPage}>
+              <Breadcrumb
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Shop", href: "/shop" },
+                  { label: "All products" },
+                ]}
+              />
+
+              <header id={style.pageHeader}>
+                <div>
+                  <p id={style.eyebrow}>Shop / All products</p>
+                  <h1>Shop all</h1>
+                </div>
+              </header>
+
+              <FilterBar
+                query={queryDraft()}
+                category={selectedCategory()}
+                sort={sort()}
+                categories={pendingCategories}
+                onQuery={changeQuery}
+                onCategory={chooseCategory}
+                onSort={setSort}
+              />
+
+              <div id={style.loadingGrid}>
+                <ProductGridSkeleton label="Loading products" layout="shop" />
+              </div>
+            </div>
           </StoreLayout>
         }
       >

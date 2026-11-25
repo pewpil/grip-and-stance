@@ -116,7 +116,47 @@ export default function AdminOrdersPage(): JSX.Element {
       )}
     >
       <div id={style.ordersPage}>
-        <Loading fallback={<AdminTableSkeleton />}>
+        <Loading
+          fallback={
+            <div id={style.ordersContent}>
+              <AdminPageHeader
+                eyebrow="Orders"
+                title="Orders"
+                meta="Loading the order list and newest-first figures…"
+              />
+
+              <AdminFilterBar
+                label="Filter orders"
+                canClear={filtersActive()}
+                onClear={clearFilters}
+              >
+                <AdminSearchField
+                  label="Search orders"
+                  placeholder="Search orders"
+                  value={queryDraft()}
+                  onInput={setQueryDraft}
+                  onCommit={commitSearch}
+                />
+                <AdminSelect
+                  label="Status"
+                  value={status()}
+                  options={statusOptions}
+                  onChange={(value) => {
+                    if (!isOrderStatusFilter(value)) return;
+                    setStatus(value);
+                    setPage(1);
+                    resetLoadMore();
+                  }}
+                />
+                <AdminButton variant="secondary" onClick={retry}>
+                  Refresh
+                </AdminButton>
+              </AdminFilterBar>
+
+              <AdminTableSkeleton />
+            </div>
+          }
+        >
           <Show when={failure()}>
             {(result) => (
               <AdminReadFallback
@@ -216,15 +256,17 @@ export default function AdminOrdersPage(): JSX.Element {
                   </AdminTable>
                 </Show>
 
-                <AdminPagination
-                  total={current().total}
-                  page={current().page}
-                  pageSize={current().pageSize}
-                  totalPages={current().totalPages}
-                  label="orders"
-                  onPage={setPage}
-                  onLoadMore={loadMore}
-                />
+                <Show when={current().total > 0}>
+                  <AdminPagination
+                    total={current().total}
+                    page={current().page}
+                    pageSize={current().pageSize}
+                    totalPages={current().totalPages}
+                    label="orders"
+                    onPage={setPage}
+                    onLoadMore={loadMore}
+                  />
+                </Show>
               </div>
             )}
           </Show>

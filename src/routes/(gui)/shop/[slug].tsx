@@ -128,7 +128,9 @@ export default function ProductPage(): JSX.Element {
       <Loading
         fallback={
           <StoreLayout>
-            <LoadingState label="Loading product" />
+            <div id={style.detailsPage} class={style.loadingPage}>
+              <LoadingState label="Loading product" />
+            </div>
           </StoreLayout>
         }
       >
@@ -151,7 +153,7 @@ export default function ProductPage(): JSX.Element {
               }
             >
               {(current) => (
-                <div id={style.detailsContent}>
+                <div>
                   <div id={style.productLayout}>
                     <figure id={style.productMedia}>
                       <Show

@@ -1,4 +1,17 @@
 section#productSkeleton {
+  /*
+   * `Shop/SkeletonCard` is 163 × 377 mobile (media 217, bars 92, pill 44)
+   * and 322 × 604 desktop (media 430, bars 106, pill 44), with a 12 px
+   * between-block gap. The bar block is the flexible middle row, so its
+   * height is derived from the card height rather than hard-coded.
+   */
+  --skeleton-card-height: 23.5625rem;
+  --skeleton-media-height: 13.5625rem;
+  --skeleton-pill-height: 2.75rem;
+  --skeleton-bar-wide: 12.5rem; /* 200 px design bar */
+  --skeleton-bar-short: 7.5rem; /* 120 px design bar */
+  --skeleton-bars-gap: var(--spacing-8); /* 8 px design gap */
+
   display: grid;
   gap: var(--spacing-16);
 
@@ -19,42 +32,64 @@ section#productSkeleton {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-16);
 
-    & > div#skeletonCard {
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-8);
-      min-width: 0;
+    /* Mirrors the landing featured grid in pages/(gui)/index.module.css. */
+    &.skeletonGridFeatured {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      /* Featured rows: 377 + 24 + 377; shop keeps its 16 px row gap. */
+      gap: var(--spacing-24) var(--spacing-16);
+    }
 
-      & > span {
+    & > div#skeletonCard {
+      display: grid;
+      grid-template-rows:
+        var(--skeleton-media-height)
+        minmax(0, 1fr)
+        var(--skeleton-pill-height);
+      gap: var(--spacing-12);
+      min-width: 0;
+      height: var(--skeleton-card-height);
+
+      & > span:first-child {
         display: block;
-        border-radius: var(--radius-input);
+        min-height: 0;
         background: var(--skeleton);
       }
 
-      & > span.skeletonMedia {
-        aspect-ratio: 3 / 4;
-        border-radius: 0;
+      & > span:nth-child(2) {
+        display: grid;
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        gap: var(--skeleton-bars-gap);
+        min-height: 0;
+        overflow: hidden;
+
+        & > span {
+          display: block;
+          width: var(--skeleton-bar-wide);
+          max-width: 100%;
+          min-height: 0;
+          border-radius: var(--radius-input);
+          background: var(--skeleton);
+        }
+
+        & > span.skeletonBarShort {
+          width: var(--skeleton-bar-short);
+        }
       }
 
-      & > span.skeletonBar {
-        height: 12px;
-      }
-
-      & > span.skeletonBar.skeletonBarShort {
-        width: 60%;
-      }
-
-      & > span.skeletonBarName {
-        width: 90%;
-        height: 16px;
-      }
-
-      & > span.skeletonPill {
-        width: 100%;
-        height: 48px;
-        margin-top: var(--spacing-8);
+      & > span:last-child {
+        display: block;
+        min-height: 0;
         border-radius: var(--radius-pill);
+        background: var(--skeleton);
       }
+    }
+  }
+}
+
+@media (max-width: 22.5em) {
+  section#productSkeleton {
+    & > div#skeletonGrid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
@@ -69,9 +104,26 @@ section#productSkeleton {
 
 @media (min-width: 64em) {
   section#productSkeleton {
+    --skeleton-card-height: 37.75rem;
+    --skeleton-media-height: 26.875rem;
+    --skeleton-bars-gap: 0.625rem; /* 10 px design gap */
+
+    & > div#skeletonGrid {
+      gap: var(--spacing-24);
+
+      /* Mirrors the landing featured grid at the desktop breakpoint. */
+      &.skeletonGridFeatured {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        gap: var(--spacing-24);
+      }
+    }
+  }
+}
+
+@media (min-width: 90em) {
+  section#productSkeleton {
     & > div#skeletonGrid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--spacing-24);
     }
   }
 }

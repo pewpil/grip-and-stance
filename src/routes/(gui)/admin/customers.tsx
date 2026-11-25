@@ -72,7 +72,24 @@ export default function AdminCustomersPage(): JSX.Element {
       )}
     >
       <div id={style.customersPage}>
-        <Loading fallback={<AdminTableSkeleton />}>
+        <Loading
+          fallback={
+            <div id={style.customersContent}>
+              <AdminPageHeader
+                eyebrow="Customers"
+                title="Customers"
+                meta="Loading the customer list and derived order figures…"
+              />
+
+              <p id={style.customersNote}>
+                Total value counts Completed orders only. Cancelled orders
+                still count as orders. The latest submitted contact wins.
+              </p>
+
+              <AdminTableSkeleton />
+            </div>
+          }
+        >
           <Show when={failure()}>
             {(result) => (
               <AdminReadFallback
@@ -132,15 +149,17 @@ export default function AdminCustomersPage(): JSX.Element {
                   </AdminTable>
                 </Show>
 
-                <AdminPagination
-                  total={total()}
-                  page={currentPage()}
-                  pageSize={pageSize()}
-                  totalPages={totalPages()}
-                  label="customers"
-                  onPage={setPage}
-                  onLoadMore={loadMore}
-                />
+                <Show when={total() > 0}>
+                  <AdminPagination
+                    total={total()}
+                    page={currentPage()}
+                    pageSize={pageSize()}
+                    totalPages={totalPages()}
+                    label="customers"
+                    onPage={setPage}
+                    onLoadMore={loadMore}
+                  />
+                </Show>
               </div>
             )}
           </Show>

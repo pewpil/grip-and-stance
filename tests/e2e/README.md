@@ -5,6 +5,8 @@ Playwright specs under this directory:
 | Spec | Needs a database | What it covers |
 | --- | --- | --- |
 | `smoke.spec.ts` | No | The home page responds with the Grip & Stance title. |
+| `reflow.spec.ts` | No | The mobile footer's expanded contact accordion keeps its 176 px content height and the sample note stays outside the rows. |
+| `shop-loading.spec.ts` | No | `/shop` keeps its breadcrumb, heading and filter bar while loading; the skeleton keeps the shop grid columns, gaps and 604/377 card with 106/92 bar block. |
 | `customer.spec.ts` | Yes | Listing → add to bag → bag → checkout → confirmation. |
 | `admin.spec.ts` | Yes | Admin login, product create/edit/delete, delete-block, order advance/cancel. |
 
