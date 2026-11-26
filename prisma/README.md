@@ -80,8 +80,8 @@ rolls the whole seed back. `GS-2026-0148` is asserted as 3 lines / 4 pieces and
 the product name and unit price at seed time.
 
 `image` values point at the repository's garment SVGs
-(`src/assets/garments/*.svg`) as placeholder references until the storefront
-maps product images.
+(`src/assets/garments/*.svg`), and the storefront resolves them through
+`src/lib/shop/imagery.ts`.
 
 ## Model notes
 

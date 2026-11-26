@@ -43,17 +43,19 @@ export function FilterBar(props: FilterBarProps): JSX.Element {
           >
             All
           </button>
-          <For each={props.categories}>
+          <For each={props.categories} keyed={(category) => category.id}>
             {(category) => (
               <button
-                class={{ [style.chipSelected]: props.category === category.slug }}
+                class={{
+                  [style.chipSelected]: props.category === category().slug,
+                }}
                 type="button"
                 aria-pressed={
-                  props.category === category.slug ? "true" : "false"
+                  props.category === category().slug ? "true" : "false"
                 }
-                onClick={() => props.onCategory(category.slug)}
+                onClick={() => props.onCategory(category().slug)}
               >
-                {category.name}
+                {category().name}
               </button>
             )}
           </For>

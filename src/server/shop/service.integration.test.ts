@@ -1,13 +1,15 @@
 /**
  * Postgres integration tests — skipped unless a real test database is ready.
  *
- *   DATABASE_URL="postgresql://…/grip_and_stance_test" npm run db:deploy
- *   DATABASE_URL="postgresql://…/grip_and_stance_test" npm run db:seed
- *   RUN_DB_TESTS=1 DATABASE_URL="postgresql://…/grip_and_stance_test" npm test
+ * Gate: RUN_DB_TESTS=1 with DATABASE_URL set. `dotenv/config` loads .env, so
+ * the URL can also come from the project environment:
  *
- * These cases mutate stock and orders. Never point them at production data.
- * CI/Postgres setup is a follow-up for devops; this suite has NOT been run in
- * an environment without Postgres (local Postgres was unavailable).
+ *   set -a; . ./.env; set +a
+ *   RUN_DB_TESTS=1 npx vitest run src/server/shop/service.integration.test.ts
+ *
+ * The suite mutates stock and orders and does NOT check the database name.
+ * Use a separate test database and never point it at the demo/production
+ * database.
  */
 import 'dotenv/config';
 

@@ -3,10 +3,9 @@
 Server-side customer and admin behaviour for Grip & Stance. The wired customer
 storefront and admin dashboard both call these functions through the Solid
 server-function transport. This backend is not a prototype adapter; the GUI
-uses these functions directly. The remaining deployment blocker is the
-database: the committed migration and seed have not been applied in this
-environment (local Postgres is unavailable and Docker access is denied), so a
-runtime instance needs `npm run db:deploy` and `npm run db:seed` first.
+uses these functions directly. The local database is provisioned and the
+committed migration and seed have been applied; a fresh environment still needs
+`npm run db:deploy` and `npm run db:seed` before use.
 
 ## Modules
 
@@ -270,7 +269,7 @@ reset, and model notes. Never run `prisma migrate reset` without explicit
 approval.
 
 The initial migration includes `orders.idempotency_key` and its unique index;
-it has not been applied to this environment.
+it has been applied to the local database.
 
 ## Tests
 
@@ -297,9 +296,11 @@ RUN_DB_TESTS=1 DATABASE_URL="postgresql://…/grip_and_stance_test" npm test
 It covers listing, checkout/stock/cart/snapshots, idempotent retry,
 confirmation privacy, the transition chain, cancellation restock exactly once,
 overview/customers, and snapshot survival after a product edit, and cleans up
-after itself. **It has not been run in this environment**: local Postgres is not
-running and the Docker socket is not permitted. CI/Postgres setup is a `devops`
-follow-up. Do not point it at production.
+after itself. It is gated by `RUN_DB_TESTS=1` and a set `DATABASE_URL` (the
+file loads `.env` via `dotenv/config`), and it has been run successfully
+against local Postgres. It does not check the database name, so point it at a
+separate test database and never run it against the demo or any shared
+database. Do not point it at production.
 
 ## Integration notes
 

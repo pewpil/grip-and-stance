@@ -284,16 +284,21 @@ export default function AdminOrderDetailPage(): JSX.Element {
                           </tr>
                         }
                       >
-                        <For each={current().items}>
+                        <For
+                          each={current().items}
+                          keyed={(item) =>
+                            item.productId ?? `${item.name}:${item.unitPriceCents}`
+                          }
+                        >
                           {(item) => (
                             <tr id={style.itemRow}>
-                              <td>{item.name}</td>
-                              <td data-align="right">{item.quantity}</td>
+                              <td>{item().name}</td>
+                              <td data-align="right">{item().quantity}</td>
                               <td data-align="right">
-                                {formatPeso(item.unitPriceCents)}
+                                {formatPeso(item().unitPriceCents)}
                               </td>
                               <td data-align="right">
-                                {formatPeso(item.lineTotalCents)}
+                                {formatPeso(item().lineTotalCents)}
                               </td>
                             </tr>
                           )}

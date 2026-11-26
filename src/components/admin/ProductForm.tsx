@@ -92,11 +92,13 @@ export function ProductForm(props: ProductFormProps): JSX.Element {
   /**
    * The route remounts this form per product id. Signals still start empty so
    * nothing reads `props.initial` in the component body; the first settle (and
-   * any later id change, should the route keep the instance) seeds the fields
-   * from the current product instead of a value captured at creation time.
+   * any later product change, should the route keep the instance) seeds the
+   * fields from the product passed by the caller instead of a value captured at
+   * creation time.
    */
-  const seedFromProduct: () => void = () => {
-    const product: AdminProductView | null = props.initial;
+  const seedFromProduct: (product: AdminProductView | null) => void = (
+    product: AdminProductView | null,
+  ) => {
     setName(product?.name ?? "");
     setCategoryId(product?.category.id ?? "");
     setPrice(product ? formatPesoInput(product.priceCents) : "");
@@ -116,12 +118,12 @@ export function ProductForm(props: ProductFormProps): JSX.Element {
     setBanner(undefined);
   };
 
-  onSettled(seedFromProduct);
+  onSettled(() => seedFromProduct(props.initial));
 
-  createEffect<string | undefined>(
-    () => props.initial?.id,
-    () => {
-      seedFromProduct();
+  createEffect<AdminProductView | null>(
+    () => props.initial,
+    (product) => {
+      seedFromProduct(product);
     },
     { defer: true },
   );

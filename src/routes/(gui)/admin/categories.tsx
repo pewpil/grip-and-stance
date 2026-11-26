@@ -405,10 +405,10 @@ export default function AdminCategoriesPage(): JSX.Element {
                       </tr>
                     }
                   >
-                    <For each={filtered()}>
+                    <For each={filtered()} keyed={(category) => category.id}>
                       {(category) => (
                         <AdminCategoryRow
-                          category={category}
+                          category={category()}
                           onEdit={openEdit}
                           onDelete={setDeleteTarget}
                         />
